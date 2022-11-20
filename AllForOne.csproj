@@ -1,0 +1,491 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{5D97796E-44BA-4518-9F40-2F562E62C2C0}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>AllForOne</RootNamespace>
+    <AssemblyName>AllForOne</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="log4net">
+      <HintPath>..\DreamPoeBot\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="MahApps.Metro">
+      <HintPath>..\DreamPoeBot\MahApps.Metro.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\DreamPoeBot\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Tlaprof">
+      <HintPath>..\DreamPoeBot\Tlaprof.exe</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AutoLogin\AutoLogin.cs" />
+    <Compile Include="AutoLogin\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="AutoLogin\Settings.cs" />
+    <Compile Include="AutoPassives\AssignPassivesTask.cs" />
+    <Compile Include="AutoPassives\AutoPassives.cs" />
+    <Compile Include="AutoPassives\AutoPassivesSettings.cs" />
+    <Compile Include="AutoPassives\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="BankiMover\DefaultMover.cs" />
+    <Compile Include="BankiMover\DefaultMoverGui.xaml.cs">
+      <DependentUpon>DefaultMoverGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="BankiMover\DefaultMoverSettings.cs" />
+    <Compile Include="BankiRoutine\BankiRoutine.cs" />
+    <Compile Include="BankiRoutine\BankiRoutineGui.xaml.cs">
+      <DependentUpon>BankiRoutineGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="BankiRoutine\BankiRoutineSettings.cs" />
+    <Compile Include="ChaosExaltRecipe\Class1.cs" />
+    <Compile Include="ChaosExaltRecipe\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ChaosExaltRecipe\RecipeData.cs" />
+    <Compile Include="ChaosExaltRecipe\RecipeItemType.cs" />
+    <Compile Include="ChaosExaltRecipe\SellChaosRecipeTask.cs" />
+    <Compile Include="ChaosExaltRecipe\SellElderExaltRecipeTask.cs" />
+    <Compile Include="ChaosExaltRecipe\SellShaperExaltRecipeTask.cs" />
+    <Compile Include="ChaosExaltRecipe\Settings.cs" />
+    <Compile Include="ChaosExaltRecipe\StashChaosRecipeTask.cs" />
+    <Compile Include="ChaosExaltRecipe\StashElderExaltRecipeTask.cs" />
+    <Compile Include="ChaosExaltRecipe\StashShaperExaltRecipeTask.cs" />
+    <Compile Include="ChaosExaltRecipe\Statistics.cs" />
+    <Compile Include="ChaosRecipe\ChaosRecipe.cs" />
+    <Compile Include="ChaosRecipe\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ChaosRecipe\RecipeData.cs" />
+    <Compile Include="ChaosRecipe\RecipeItemType.cs" />
+    <Compile Include="ChaosRecipe\SellMisc.cs" />
+    <Compile Include="ChaosRecipe\SellRecipeTask.cs" />
+    <Compile Include="ChaosRecipe\Settings.cs" />
+    <Compile Include="ChaosRecipe\StashRecipeTask.cs" />
+    <Compile Include="FlaskPlugin\FlaskPlugin.cs" />
+    <Compile Include="FlaskPlugin\FlaskPluginSettings.cs" />
+    <Compile Include="FlaskPlugin\Flasks.cs" />
+    <Compile Include="FlaskPlugin\FlaskTask.cs" />
+    <Compile Include="FlaskPlugin\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="GCMover\GCMover.cs" />
+    <Compile Include="GCMover\GCMoverGui.xaml.cs">
+      <DependentUpon>GCMoverGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="GCMover\GCMoverSettings.cs" />
+    <Compile Include="GCRoutine\GCRoutine.cs" />
+    <Compile Include="GCRoutine\GCRoutineGui.xaml.cs">
+      <DependentUpon>GCRoutineGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="GCRoutine\GCRoutineSettings.cs" />
+    <Compile Include="GemLeveler\GemLeveler.cs" />
+    <Compile Include="GemLeveler\GemLevelerSettings.cs" />
+    <Compile Include="GemLeveler\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ItemFilterEditor\Category.cs" />
+    <Compile Include="ItemFilterEditor\ConfigurableItemEvaluator.cs" />
+    <Compile Include="ItemFilterEditor\Enums.cs" />
+    <Compile Include="ItemFilterEditor\Filter.cs" />
+    <Compile Include="ItemFilterEditor\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ItemFilterEditor\ItemFilterEditor.cs" />
+    <Compile Include="ItemFilterEditor\ItemFilterEditorSettings.cs" />
+    <Compile Include="Monoliths\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Monoliths\HandleMonolithsTask.cs" />
+    <Compile Include="Monoliths\MonolithCache.cs" />
+    <Compile Include="Monoliths\MonolithData.cs" />
+    <Compile Include="Monoliths\Monoliths.cs" />
+    <Compile Include="Monoliths\MonolithsSettings.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="QuestBot\BanditHelper.cs" />
+    <Compile Include="QuestBot\CorruptedAreaTask.cs" />
+    <Compile Include="QuestBot\GemItemNames.cs" />
+    <Compile Include="QuestBot\GrindingHandler.cs" />
+    <Compile Include="QuestBot\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="QuestBot\Helpers.cs" />
+    <Compile Include="QuestBot\OpenWaypointTask.cs" />
+    <Compile Include="QuestBot\QuestBot.cs" />
+    <Compile Include="QuestBot\QuestHandler.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A10_Q1_SafePassage.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A10_Q2_NoLoveForOldGhosts.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A10_Q3_VilentaVengeance.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A10_Q4_MapToTsoatha.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A10_Q5_DeathAndRebirth.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A10_Q6_EndToHunger.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A1_Q1_EnemyAtTheGate.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A1_Q2_MercyMission.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A1_Q3_DirtyJob.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A1_Q4_BreakingSomeEggs.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A1_Q5_DwellerOfTheDeep.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A1_Q6_CagedBrute.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A1_Q7_MaroonedMariner.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A1_Q8_SirensCadence.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A2_Q1_SharpAndCruel.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A2_Q2_WayForward.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A2_Q3_GreatWhiteBeast.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A2_Q4_IntrudersInBlack.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A2_Q5_ThroughSacredGround.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A2_Q6_DealWithBandits.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A2_Q7_ShadowOfVaal.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A3_Q1_LostInLove.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A3_Q2_VictarioSecrets.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A3_Q3_GemlingQueen.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A3_Q4_SeverRightHand.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A3_Q5_PietyPets.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A3_Q6_SwigOfHope.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A3_Q7_FixtureOfFate.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A3_Q8_SceptreOfGod.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A4_Q1_BreakingSeal.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A4_Q2_IndomitableSpirit.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A4_Q3_KingOfFury.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A4_Q4_KingOfDesire.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A4_Q5_EternalNightmare.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A5_Q1_ReturnToOriath.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A5_Q2_InServiceToScience.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A5_Q3_KeyToFreedom.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A5_Q4_DeathToPurity.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A5_Q5_KingFeast.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A5_Q6_KitavaTorments.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A5_Q7_RavenousGod.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A6_Q1_FallenFromGrace.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A6_Q2_BestelEpic.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A6_Q3_FatherOfWar.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A6_Q4_EssenceOfUmbra.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A6_Q5_ClovenOne.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A6_Q6_PuppetMistress.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A6_Q7_BrineKing.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q1_SilverLocket.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q2_EssenceOfArtist.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q3_WebOfSecrets.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q4_MasterOfMillionFaces.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q5_InMemoryOfGreust.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q6_LightingTheWay.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q7_QueenOfDespair.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q8_KisharaStar.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A7_Q9_MotherOfSpiders.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A8_Q1_EssenceOfHag.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A8_Q2_LoveIsDead.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A8_Q3_GemlingLegion.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A8_Q4_WingsOfVastiri.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A8_Q5_ReflectionOfTerror.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A8_Q6_LunarEclipse.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A9_Q1_StormBlade.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A9_Q2_QueenOfSands.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A9_Q3_FastisFortuna.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A9_Q4_RulerOfHighgate.cs" />
+    <Compile Include="QuestBot\QuestHandlers\A9_Q5_RecurringNightmare.cs" />
+    <Compile Include="QuestBot\QuestItemMetadata.cs" />
+    <Compile Include="QuestBot\QuestManager.cs" />
+    <Compile Include="QuestBot\Quests.cs" />
+    <Compile Include="QuestBot\QuestTask.cs" />
+    <Compile Include="QuestBot\ReturnAfterDeathTask.cs" />
+    <Compile Include="QuestBot\SellMiscTask.cs" />
+    <Compile Include="QuestBot\Settings.cs" />
+    <Compile Include="QuestBot\SpecialObjectTask.cs" />
+    <Compile Include="QuestBot\TownQuestgiversLogic.cs" />
+    <Compile Include="QuestBot\TravelToHideoutTask.cs" />
+    <Compile Include="ShaperBot\CastAuraTask.cs" />
+    <Compile Include="ShaperBot\CheckFragmentTask.cs" />
+    <Compile Include="ShaperBot\ClearAfterFinishTask.cs" />
+    <Compile Include="ShaperBot\CombatTask.cs" />
+    <Compile Include="ShaperBot\DeviceAreaTask.cs" />
+    <Compile Include="ShaperBot\FallbackTask.cs" />
+    <Compile Include="ShaperBot\FinishMapTask.cs" />
+    <Compile Include="ShaperBot\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ShaperBot\KillBossTask.cs" />
+    <Compile Include="ShaperBot\MapData.cs" />
+    <Compile Include="ShaperBot\MapExplorationTask.cs" />
+    <Compile Include="ShaperBot\MapExtensions.cs" />
+    <Compile Include="ShaperBot\MapSettings.cs" />
+    <Compile Include="ShaperBot\OpenShaperRealmTask.cs" />
+    <Compile Include="ShaperBot\PostCombatHookTask.cs" />
+    <Compile Include="ShaperBot\ProximityTriggerTask.cs" />
+    <Compile Include="ShaperBot\SellMiscTask.cs" />
+    <Compile Include="ShaperBot\ShaperBot.cs" />
+    <Compile Include="ShaperBot\ShaperBotSettings.cs" />
+    <Compile Include="ShaperBot\SpecialObjectTask.cs" />
+    <Compile Include="ShaperBot\Statistics.cs" />
+    <Compile Include="ShaperBot\TrackMobTask.cs" />
+    <Compile Include="ShaperBot\TransitionTriggerTask.cs" />
+    <Compile Include="ShaperBot\TravelToHideoutTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\AreaInfo.cs" />
+    <Compile Include="SimpleEXtensionsShaper\BotStructure.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CachedObjects\CachedItem.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CachedObjects\CachedObject.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CachedObjects\CachedStrongbox.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CachedObjects\CachedTransition.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CachedObjects\CachedWorldItem.cs" />
+    <Compile Include="SimpleEXtensionsShaper\ClassExtensions.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\AssignMoveSkillTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\CastAuraTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\ClearCursorTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\CombatTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\CurrencyRestockTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\FallbackTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\HandleBlockingChestsTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\HandleBlockingObjectTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\IdTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\LeaveAreaTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\LootItemTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\OpenChestTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\PostCombatHookTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\SellTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\SortInventoryTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\StashTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\VendoringModules\CurrencyExchange.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\VendoringModules\VendoringModule.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CommonTasks\VendorTask.cs" />
+    <Compile Include="SimpleEXtensionsShaper\CurrencyNames.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Enums.cs" />
+    <Compile Include="SimpleEXtensionsShaper\ErrorManager.cs" />
+    <Compile Include="SimpleEXtensionsShaper\ErrorReporter.cs" />
+    <Compile Include="SimpleEXtensionsShaper\EventArgs.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Events.cs" />
+    <Compile Include="SimpleEXtensionsShaper\EXtensions.cs" />
+    <Compile Include="SimpleEXtensionsShaper\GlobalLog.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Global\CombatAreaCache.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Global\ComplexExplorer.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Global\ResurrectionLogic.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Global\StuckDetection.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Global\TrackMobLogic.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Global\Travel.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Interval.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Inventories.cs" />
+    <Compile Include="SimpleEXtensionsShaper\ITaskManagerHolder.cs" />
+    <Compile Include="SimpleEXtensionsShaper\MapNames.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Move.cs" />
+    <Compile Include="SimpleEXtensionsShaper\PlayerAction.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Positions\Position.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Positions\StaticPositions.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Positions\TgtPosition.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Positions\WalkablePosition.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Positions\WorldPosition.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Settings.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Tgt.cs" />
+    <Compile Include="SimpleEXtensionsShaper\TownNpcs.cs" />
+    <Compile Include="SimpleEXtensionsShaper\Wait.cs" />
+    <Compile Include="SimpleEXtensionsShaper\World.cs" />
+    <Compile Include="SimpleEXtensions\AreaInfo.cs" />
+    <Compile Include="SimpleEXtensions\BotStructure.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedItem.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedObject.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedStrongbox.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedTransition.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedWorldItem.cs" />
+    <Compile Include="SimpleEXtensions\ClassExtensions.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\AssignMoveSkillTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\CastAuraTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\ClearCursorTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\CombatTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\CurrencyRestockTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\FallbackTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\HandleBlockingChestsTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\HandleBlockingObjectTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\IdTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\LeaveAreaTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\LootItemTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\OpenChestTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\PostCombatHookTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\ReturnAfterTownrunTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\SellTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\SortInventoryTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\StashTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\VendoringModules\CurrencyExchange.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\VendoringModules\VendoringModule.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\VendorTask.cs" />
+    <Compile Include="SimpleEXtensions\CurrencyNames.cs" />
+    <Compile Include="SimpleEXtensions\Enums.cs" />
+    <Compile Include="SimpleEXtensions\ErrorManager.cs" />
+    <Compile Include="SimpleEXtensions\ErrorReporter.cs" />
+    <Compile Include="SimpleEXtensions\EventArgs.cs" />
+    <Compile Include="SimpleEXtensions\Events.cs" />
+    <Compile Include="SimpleEXtensions\EXtensions.cs" />
+    <Compile Include="SimpleEXtensions\GlobalLog.cs" />
+    <Compile Include="SimpleEXtensions\Global\CombatAreaCache.cs" />
+    <Compile Include="SimpleEXtensions\Global\ComplexExplorer.cs" />
+    <Compile Include="SimpleEXtensions\Global\ResurrectionLogic.cs" />
+    <Compile Include="SimpleEXtensions\Global\StuckDetection.cs" />
+    <Compile Include="SimpleEXtensions\Global\TrackMobLogic.cs" />
+    <Compile Include="SimpleEXtensions\Global\Travel.cs" />
+    <Compile Include="SimpleEXtensions\Interval.cs" />
+    <Compile Include="SimpleEXtensions\Inventories.cs" />
+    <Compile Include="SimpleEXtensions\ITaskManagerHolder.cs" />
+    <Compile Include="SimpleEXtensions\MapNames.cs" />
+    <Compile Include="SimpleEXtensions\Move.cs" />
+    <Compile Include="SimpleEXtensions\PlayerAction.cs" />
+    <Compile Include="SimpleEXtensions\Positions\Position.cs" />
+    <Compile Include="SimpleEXtensions\Positions\StaticPositions.cs" />
+    <Compile Include="SimpleEXtensions\Positions\TgtPosition.cs" />
+    <Compile Include="SimpleEXtensions\Positions\WalkablePosition.cs" />
+    <Compile Include="SimpleEXtensions\Positions\WorldPosition.cs" />
+    <Compile Include="SimpleEXtensions\RarityColors.cs" />
+    <Compile Include="SimpleEXtensions\Settings.cs" />
+    <Compile Include="SimpleEXtensions\Tgt.cs" />
+    <Compile Include="SimpleEXtensions\TownNpcs.cs" />
+    <Compile Include="SimpleEXtensions\Wait.cs" />
+    <Compile Include="SimpleEXtensions\World.cs" />
+    <Compile Include="TryOutNew\AffixData.cs" />
+    <Compile Include="TryOutNew\AffixSettings.cs" />
+    <Compile Include="TryOutNew\CastAuraTask.cs" />
+    <Compile Include="TryOutNew\CheckForCurrency.cs" />
+    <Compile Include="TryOutNew\CheckFragmentTask.cs" />
+    <Compile Include="TryOutNew\DeviceAreaTask.cs" />
+    <Compile Include="TryOutNew\EnterTrialTask.cs" />
+    <Compile Include="TryOutNew\FinishMapTask.cs" />
+    <Compile Include="TryOutNew\GeneralSettings.cs" />
+    <Compile Include="TryOutNew\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="TryOutNew\KillBossTask.cs" />
+    <Compile Include="TryOutNew\MapBot.cs" />
+    <Compile Include="TryOutNew\MapData.cs" />
+    <Compile Include="TryOutNew\MapExplorationTask.cs" />
+    <Compile Include="TryOutNew\MapExtensions.cs" />
+    <Compile Include="TryOutNew\MapSettings.cs" />
+    <Compile Include="TryOutNew\OpenMapTask.cs" />
+    <Compile Include="TryOutNew\OpenShaperRealmTask.cs" />
+    <Compile Include="TryOutNew\ProximityTriggerTask.cs" />
+    <Compile Include="TryOutNew\SellMapTask.cs" />
+    <Compile Include="TryOutNew\SellMiscTask.cs" />
+    <Compile Include="TryOutNew\SextantTask.cs" />
+    <Compile Include="TryOutNew\SpecialObjectTask.cs" />
+    <Compile Include="TryOutNew\Statistics.cs" />
+    <Compile Include="TryOutNew\TakeMapTask.cs" />
+    <Compile Include="TryOutNew\TrackMobTask.cs" />
+    <Compile Include="TryOutNew\TransitionTriggerTask.cs" />
+    <Compile Include="TryOutNew\TravelToHideoutTask.cs" />
+    <Compile Include="TryOutNew\TravelToLabTask.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="AutoLogin\Gui.xaml">
+      <SubType>Designer</SubType>
+      <Generator>XamlIntelliSenseFileGenerator</Generator>
+    </Page>
+    <Page Include="AutoPassives\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="BankiMover\DefaultMoverGui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="BankiRoutine\BankiRoutineGui.xaml">
+      <SubType>Designer</SubType>
+      <Generator>XamlIntelliSenseFileGenerator</Generator>
+    </Page>
+    <Page Include="ChaosExaltRecipe\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ChaosRecipe\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="FlaskPlugin\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="GCMover\GCMoverGui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="GCRoutine\GCRoutineGui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="GemLeveler\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ItemFilterEditor\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Monoliths\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="QuestBot\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ShaperBot\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="TryOutNew\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

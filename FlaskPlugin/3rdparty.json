@@ -1,0 +1,15 @@
+{
+  "AssemblyName": "FlaskPlugin",
+  "FileList": [
+    "FlaskPlugin.cs",
+    "Gui.baml",
+    "Gui.g.cs",
+    "Gui.xaml",
+    "Gui.xaml.cs",
+    "FlaskPluginSettings.cs",
+    "FlaskTask.cs",
+    "Flasks.cs"
+  ],
+  "Dependencies": [],
+  "References": []
+}
