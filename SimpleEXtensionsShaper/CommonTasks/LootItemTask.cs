@@ -46,6 +46,7 @@ namespace AllForOne.SimpleEXtensionsShaper.CommonTasks
 
             //var refPos = FollowBot.Leader != null ? FollowBot.Leader.Position : LokiPoe.Me.Position;
 
+            await PlayerAction.EnableAlwaysHighlight();
 			validItems = allItems.FindAll(i => !i.Ignored && !i.Unwalkable);
 			var itToFarCount = allItems.Count - validItems.Count;
             
@@ -54,6 +55,11 @@ namespace AllForOne.SimpleEXtensionsShaper.CommonTasks
             {
                 if (itToFarCount > 0)
                 {
+                    foreach (var ittem in allItems)
+                    {
+                        items.Remove(ittem);
+                        _item = null;
+                    }
                     GlobalLog.Warn($"[LootItemTask] {itToFarCount} will be ignored B/C they are to far away. (Increase MaxLootDistance or bring the Leader closerto them.)");
                 }
 				return false;
@@ -72,13 +78,70 @@ namespace AllForOne.SimpleEXtensionsShaper.CommonTasks
             //    return true;
             //}
 
-            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares))
+            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares) && _item.Position.Name != CurrencyNames.Mirror && _item.Position.Name != CurrencyNames.MirrorShard && _item.Position.Name != CurrencyNames.Exalted && _item.Position.Name != CurrencyNames.Divine && _item.Position.Name != CurrencyNames.FracturingOrb && _item.Position.Name != CurrencyNames.FracturingShard && _item.Rarity != Rarity.Quest)
             {
                 GlobalLog.Warn($"[LootItemTask] No room in inventory for {_item.Position.Name}");
                 _item.Ignored = true;
                 _item = null;
                 return true;
             }
+
+            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares) && _item.Position.Name == CurrencyNames.Mirror && _item.Position.Name == CurrencyNames.MirrorShard && _item.Position.Name == CurrencyNames.Exalted && _item.Position.Name == CurrencyNames.Divine && _item.Position.Name != CurrencyNames.FracturingOrb && _item.Position.Name != CurrencyNames.FracturingShard)
+            {
+                await Coroutines.FinishCurrentAction();
+
+                if (!await Inventories.OpenInventory())
+                {
+                    ErrorManager.ReportError();
+                    return true;
+                }
+
+                var firstRarePos = Inventories.InventoryItems
+                    .Where(i => i.Rarity == Rarity.Normal || i.Rarity == Rarity.Magic || i.Rarity == Rarity.Rare || i.Name.ContainsIgnorecase("wisdom") || i.Name.ContainsIgnorecase("transmut") || i.Name.ContainsIgnorecase("augment")).ToList()[0].LocationTopLeft;
+
+                if (!await LokiPoe.InGameState.InventoryUi.InventoryControl_Main.PickItemToCursor(firstRarePos, false))
+                {
+                    ErrorManager.ReportError();
+                }
+
+                await Coroutines.CloseBlockingWindows();
+
+                await Wait.For(() => !LokiPoe.InGameState.InventoryUi.IsOpened, "inventory panel closing");
+
+                await Wait.LatencySleep();
+
+                MouseManager.PressLMB();
+                await Coroutines.FinishCurrentAction();
+            }
+
+            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares) && _item.Rarity == Rarity.Quest)
+            {
+                await Coroutines.FinishCurrentAction();
+
+                if (!await Inventories.OpenInventory())
+                {
+                    ErrorManager.ReportError();
+                    return true;
+                }
+
+                var firstRarePos = Inventories.InventoryItems
+                    .Where(i => (i.Rarity == Rarity.Normal || i.Rarity == Rarity.Magic || i.Rarity == Rarity.Rare) && (i.Size.X >= _item.Size.X && i.Size.Y >= _item.Size.Y)).ToList()[0].LocationTopLeft;
+
+                if (!await LokiPoe.InGameState.InventoryUi.InventoryControl_Main.PickItemToCursor(firstRarePos, false))
+                {
+                    ErrorManager.ReportError();
+                }
+
+                await Coroutines.CloseBlockingWindows();
+
+                await Wait.For(() => !LokiPoe.InGameState.InventoryUi.IsOpened, "inventory panel closing");
+
+                await Wait.LatencySleep();
+
+                MouseManager.PressLMB();
+                await Coroutines.FinishCurrentAction();
+            }
+
 			await Coroutines.CloseBlockingWindows();
 
 			WalkablePosition pos = _item.Position;

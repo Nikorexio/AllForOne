@@ -1430,6 +1430,24 @@ namespace AllForOne.SimpleEXtensions.Global
             if (tgtPos.IsFar)
             {
                 tgtPos.Come();
+                if (ErrorManager.GetErrorCount("Find transition") >= 2)
+                {
+                    var trans = LokiPoe.ObjectManager.Objects.Closest(x => x.Metadata.Contains("AreaTransition")) as AreaTransition;
+                    if (!await PlayerAction.TakeTransition(trans, false))
+                    {
+                        ErrorManager.ReportError();
+                        return;
+                    }
+
+                    await Wait.LatencySleep();
+
+                    trans = LokiPoe.ObjectManager.Objects.Closest(x => x.Metadata.Contains("AreaTransition")) as AreaTransition;
+                    if (!await PlayerAction.TakeTransition(trans, true))
+                    {
+                        ErrorManager.ReportError();
+                        return;
+                    }
+                }
                 return;
             }
 

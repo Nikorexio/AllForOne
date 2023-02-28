@@ -18,6 +18,47 @@ namespace AllForOne.SimpleEXtensions.Global
             Events.AreaChanged += (sender, args) => CurrentTarget = null;
         }
 
+        private static bool HandleSanctumJump(int range = -1)
+        {
+            if (CombatAreaCache.Current.AreaTransitions.Count > 0)
+            {
+                var cachedMonsters = CombatAreaCache.Current.Monsters;
+                //GlobalLog.Warn("HERE");
+                var transition = CombatAreaCache.Current.AreaTransitions.ClosestT(t => t.Type == TransitionType.Local);
+                //GlobalLog.Warn("RIGHT");
+                if (transition != null)
+                {
+                    if (transition.Position.Distance < 100)
+                    {
+                        // GlobalLog.Warn("NOW");
+                        if (transition.Object.Metadata.Contains("SanctumReturnPortal"))
+                        {
+                            GlobalLog.Warn("FUCK");
+                            //CombatAreaCache.Current.AreaTransitions.Remove(transition);
+                            GlobalLog.Warn("HELL");
+                            foreach (var monster in cachedMonsters)
+                            {
+                                if (CurrentTarget == null)
+                                {
+                                    CurrentTarget = range == -1
+                                        ? cachedMonsters.ClosestValid()
+                                        : cachedMonsters.ClosestValid(m => m.Position.Distance <= range);
+
+                                    if (CurrentTarget == null)
+                                        return false;
+                                }
+                                CurrentTarget.Unwalkable = true;
+                                CurrentTarget = null;
+                            }
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
         public static async Task<bool> Execute(int range = -1)
         {
             var cachedMonsters = CombatAreaCache.Current.Monsters;
@@ -51,6 +92,10 @@ namespace AllForOne.SimpleEXtensions.Global
                 if (!PlayerMoverManager.MoveTowards(pos))
                 {
                     GlobalLog.Error($"[TrackMobTask] Fail to move to {pos}. Marking this monster as unwalkable.");
+                    if (HandleSanctumJump(range))
+                    {
+                        return true;
+                    }
                     CurrentTarget.Unwalkable = true;
                     CurrentTarget = null;
                 }

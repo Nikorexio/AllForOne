@@ -2,6 +2,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Windows.Data;
 using DreamPoeBot.Loki;
 using DreamPoeBot.Loki.Common;
 using DreamPoeBot.Loki.Game;
@@ -32,6 +33,7 @@ namespace AllForOne.GemLeveler
 				_skillGemsToLevelList = new ObservableCollection<string>();
 			}
 		}
+
 
 		private bool _debugStatements;
 		private ObservableCollection<string> _globalNameIgnoreList;
@@ -107,16 +109,18 @@ namespace AllForOne.GemLeveler
 		{
 			get
 			{
-				return _skillGemsToLevelList;
+                return _skillGemsToLevelList;
 			}
 			set
 			{
-				if (value.Equals(_skillGemsToLevelList))
+                if (value.Equals(_skillGemsToLevelList))
 				{
 					return;
-				}
+				} 
 				_skillGemsToLevelList = value;
-				NotifyPropertyChanged(() => SkillGemsToLevelList);
+                //var lockObject = new object();
+                //BindingOperations.EnableCollectionSynchronization(_skillGemsToLevelList, lockObject );
+                NotifyPropertyChanged(() => SkillGemsToLevelList);
 			}
 		}
 
@@ -191,7 +195,8 @@ namespace AllForOne.GemLeveler
 				Name = name;
 				InventorySlot = slot;
 				SocketIndex = socketIndex;
-				SerializationString = string.Format("{0} [{1}: {2}]", Name, InventorySlot, SocketIndex);
+				//SerializationString = string.Format("{0} [{1}: {2}]", Name, InventorySlot, SocketIndex);
+				SerializationString = ($"{Name}");
 			}
 
 			public Item InventoryItem
@@ -223,6 +228,22 @@ namespace AllForOne.GemLeveler
 				}
 			}
 		}
+
+        public void AddAllSkillGem()
+        {
+            foreach (var item in AllSkillGems)
+            {
+                var str = item;
+
+                if (string.IsNullOrEmpty(str))
+                    continue;
+
+                if (Instance.SkillGemsToLevelList.Contains(str))
+                    continue;
+
+                Instance.SkillGemsToLevelList.Add(str);
+            }
+        }
 
 		private static IEnumerable<Inventory> UsableInventories => new[]
 		{

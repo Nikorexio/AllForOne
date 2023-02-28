@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using AllForOne.ShaperBot;
 using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Game;
@@ -32,6 +33,18 @@ namespace AllForOne.SimpleEXtensionsShaper
             }
         }
 
+        public static void TowardsWalkableShaper(Vector2i pos, string destination)
+        {
+            if (!Towards(pos, destination))
+            {
+                GlobalLog.Error($"[MoveTowardsWalkable] Unexpected error. Fail to move towards {destination} at {pos}");
+                KillBossTask._currentTarget.Unwalkable = true;
+                KillBossTask._currentTarget = null;
+                
+                //ErrorManager.ReportError();
+            }
+        }
+
         public static async Task AtOnce(Vector2i pos, string destination, int minDistance = 20)
         {
             if (LokiPoe.MyPosition.Distance(pos) <= minDistance)
@@ -58,6 +71,34 @@ namespace AllForOne.SimpleEXtensionsShaper
             }
             await Coroutines.FinishCurrentAction();
         }
+
+        public static async Task AtOnceShaper(Vector2i pos, string destination, int minDistance = 20)
+        {
+            if (LokiPoe.MyPosition.Distance(pos) <= minDistance)
+                return;
+
+            while (LokiPoe.MyPosition.Distance(pos) > minDistance)
+            {
+                if (LogInterval.Elapsed)
+                {
+                    await Coroutines.CloseBlockingWindows();
+                    GlobalLog.Debug($"[MoveAtOnce] Moving to {destination} at {pos} (distance: {LokiPoe.MyPosition.Distance(pos)})");
+                }
+
+                if (!LokiPoe.IsInGame || LokiPoe.Me.IsDead || BotManager.IsStopping)
+                    return;
+                if (!await OpenDoor())
+                {
+                    GlobalLog.Error($"[MoveAtOnce] Unable to open door while moving to {destination} at {pos}");
+                    ErrorManager.ReportError();
+                    continue;
+                }
+                TowardsWalkableShaper(pos, destination);
+                await Wait.Sleep(50);
+            }
+            await Coroutines.FinishCurrentAction();
+        }
+
         private static async Task<bool> OpenDoor()
         {
             var door = LokiPoe.ObjectManager.Objects.Closest<TriggerableBlockage>(IsClosedDoor);

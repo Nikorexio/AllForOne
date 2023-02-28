@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Input;
+using AllForOne.SimpleEXtensions;
+using AllForOne.SimpleEXtensions.CachedObjects;
+using AllForOne.SimpleEXtensions.Positions;
 using DreamPoeBot.BotFramework;
 using DreamPoeBot.Common;
 using DreamPoeBot.DreamPoe;
@@ -34,11 +39,35 @@ namespace AllForOne.GCRoutine
 
         private bool _needsUpdate;
         private readonly Stopwatch _totemoneStopwatch = Stopwatch.StartNew();
+        private readonly Stopwatch _movementStopwatch = Stopwatch.StartNew();
         private readonly Stopwatch _moltenShellStopwatch = Stopwatch.StartNew();
         private readonly Stopwatch _shaperBeamDuration = Stopwatch.StartNew();
         private readonly Stopwatch _shaperSlamBeforeTp = Stopwatch.StartNew();
         private readonly Stopwatch _shaperKillingBalls = Stopwatch.StartNew();
         private readonly Stopwatch _shaperBulletHell = Stopwatch.StartNew();
+        private Stopwatch suicideStopwatch = Stopwatch.StartNew();
+        private const int BEACON_COOLDOWN = 1000;
+        private const int SUICIDE_COOLDOWN = 1000;
+        private const int SCAN_RADIUS = 100;
+        int dangerRadius = 0;
+
+        private static Dictionary<string, int> Threats = new Dictionary<string, int>
+        {
+            { "Metadata/Effects/Spells/monsters_effects/elemental_beacon_v2", 30 },
+            { "Metadata/Projectiles/LightningTrap", 20 },
+            { "MonsterTotemArchemesisObelisk", 20 },
+            { "Metadata/Monsters/LeagueAffliction/Volatile/AfflictionVolatile", 20 },
+            { "LegionMarakethBossSnipeProjectile", 20 },
+            { "TrapFireRune", 20 },
+            { "AfflictionDeamonPhysicalLeapSlam", 30 },
+            { "LightningClone", 20 },
+            { "Monsters/SaplingMonster/Objects/seed_Thorn", 20 },
+            { "FlameBubbleVolatileSpawnDaemon", 20 },
+            { "/LeagueArchnemesis/ToxicVolatile", 20 },
+            //{ "/super_blackhole/rig", 15},
+            {"/ao/meteor_fall.ao", 25},
+            { "/Hydra/frost_bolt/projectile.ao", 10}
+        };
 
         public JsonSettings Settings => GCRoutineSettings.Instance;
         public UserControl Control => _gui ?? (_gui = new GCRoutineGui());
@@ -67,20 +96,6 @@ namespace AllForOne.GCRoutine
             if (logic.Id == "hook_combat")
             {
                 //Here we can execute some combat setup actions, like trigger a Stance, cast a aura we absolutly need to be active 100 % of the time, etc etc.
-
-                //if (!LokiPoe.Me.HasBuff("Flesh") || !LokiPoe.Me.HasBuff("Stone"))
-                //{
-                //    var skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.Name == "Flesh and Stone");
-                //    if (!LokiPoe.Me.HasBuff("Stone") && !LokiPoe.Me.HasBuff("Blood Stance"))
-                //    {
-                //        var err1 = LokiPoe.InGameState.SkillBarHud.Use(skill.Slot, true);
-                //        if (err1 == LokiPoe.InGameState.UseResult.None)
-                //        {
-                //            return LogicResult.Provided;
-                //        }
-                //    }
-
-                //}
 
                 if (!LokiPoe.Me.HasBuff("Blood Stance"))
                 {
@@ -112,47 +127,29 @@ namespace AllForOne.GCRoutine
 
                 // No monsters, we can execute non-critical combat logic, like buffs, auras, etc...
                 // For this example, just going to continue executing bot logic.
-                
-                //if (GeneralCry != -1)
+
+                //if (_moltenShellSlot != -1 && _moltenShellStopwatch.ElapsedMilliseconds >= 4000)
                 //{
-                //    var skill = LokiPoe.InGameState.SkillBarHud.Slot(GeneralCry);
-                //    //  && cachedTargetDistance < GCRoutineSettings.Instance.CombatRange
-                //    if (skill.CanUse())
+                //    var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
+                //    if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse())
                 //    {
-                //        var err1 = LokiPoe.InGameState.SkillBarHud.Use(GeneralCry, false, false);
-                //        if (err1 == LokiPoe.InGameState.UseResult.None)
+                //        if (NumberOfMobsNear(LokiPoe.Me, GCRoutineSettings.Instance.CombatRange) > 0)
                 //        {
-                //            return LogicResult.Provided;
+                //            //await Coroutines.FinishCurrentAction(false);
+
+                //            var err1 = LokiPoe.InGameState.SkillBarHud.Use(_moltenShellSlot, false, false);
+
+                //            _moltenShellStopwatch.Restart();
+
+                //            if (err1 == LokiPoe.InGameState.UseResult.None)
+                //            {
+                //                await Coroutines.FinishCurrentAction(true);
+
+                //                return LogicResult.Provided;
+                //            }
                 //        }
                 //    }
-                //    //if (cachedTargetPosition != null)
-                //    //{
-                //    //    PlayerMoverManager.Current.MoveTowards(cachedTargetPosition);
-                //    //}
                 //}
-
-                if (_moltenShellSlot != -1 && _moltenShellStopwatch.ElapsedMilliseconds >= 4000)
-                {
-                    var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
-                    if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse())
-                    {
-                        if (NumberOfMobsNear(LokiPoe.Me, GCRoutineSettings.Instance.CombatRange) > 0)
-                        {
-                            //await Coroutines.FinishCurrentAction(false);
-
-                            var err1 = LokiPoe.InGameState.SkillBarHud.Use(_moltenShellSlot, false, false);
-
-                            _moltenShellStopwatch.Restart();
-
-                            if (err1 == LokiPoe.InGameState.UseResult.None)
-                            {
-                                await Coroutines.FinishCurrentAction(true);
-
-                                return LogicResult.Provided;
-                            }
-                        }
-                    }
-                }
 
                 if (bestTarget == null)
                 {
@@ -160,15 +157,41 @@ namespace AllForOne.GCRoutine
                     {
                         return LogicResult.Provided;
                     }
-                    
+
                     return await CombatLogicEnd();
                 }
 
+                IEnumerable<CachedNetworkObject> surroundingObjects;
                 var cachedTargetName = bestTarget.Name;
                 var cachedTargetPosition = bestTarget.Position;
                 var cachedTargetDistance = bestTarget.Distance;
                 var cachedNumberOfMobsNearTarget = NumberOfMobsNear(bestTarget, 20);
                 var cachedProxShield = bestTarget.HasProximityShield || bestTarget.Metadata == "Metadata/Monsters/Tukohama/TukohamaShieldTotem";
+                {
+                    surroundingObjects = LokiPoe.ObjectManager.Objects
+                        .Where(o => o.Distance <= SCAN_RADIUS)
+                        .OrderBy(m => m.Distance)
+                        .Select(o => new CachedNetworkObject()
+                        {
+                            Name = o.Name,
+                            Distance = o.Distance,
+                            Position = new Vector2i(o.Position.X, o.Position.Y),
+                            Metadata = o.Metadata,
+                            AnimatedPropertiesMetadata = o.AnimatedPropertiesMetadata
+                        });
+                }
+                var dangerousObjects = surroundingObjects.Where(o =>
+                {
+                    foreach (var variable in Threats.Keys)
+                    {
+                        if (o.Metadata.ContainsIgnorecase(variable))
+                            return true;
+                        if (o.AnimatedPropertiesMetadata.ContainsIgnorecase(variable))
+                            return true;
+                    }
+
+                    return false;
+                });
 
                 var canMove = true;
 
@@ -225,7 +248,7 @@ namespace AllForOne.GCRoutine
                 var moveskillrange = GCRoutineSettings.Instance.MoveSkillRange;
 
                 var movement = false;
-                if (GCRoutineSettings.Instance.MovementSlot != -1 && bestTarget.Rarity==Rarity.Unique)
+                if (GCRoutineSettings.Instance.MovementSlot != -1 && _movementStopwatch.ElapsedMilliseconds >= 3500)
                 {
                     movement = true;
                 }
@@ -244,7 +267,8 @@ namespace AllForOne.GCRoutine
                             {
                             }
                             //await Coroutines.FinishCurrentAction(false);
-                            return LogicResult.Provided;
+                            _movementStopwatch.Restart();
+                            //return LogicResult.Provided;
 
                         }
                         //else там было rangelocation
@@ -274,8 +298,8 @@ namespace AllForOne.GCRoutine
                             if (!PlayerMoverManager.MoveTowards(cachedTargetPosition))
                             {
                             }
-
-                            return LogicResult.Provided;
+                            _movementStopwatch.Restart();
+                            //return LogicResult.Provided;
                         }
                     }
                 }
@@ -290,7 +314,8 @@ namespace AllForOne.GCRoutine
                         if (err1 != LokiPoe.InGameState.UseResult.None)
                         {
                         }
-                        return LogicResult.Provided;
+                        _movementStopwatch.Restart();
+                        //return LogicResult.Provided;
 
                     }
                     else
@@ -298,36 +323,36 @@ namespace AllForOne.GCRoutine
                         if (!PlayerMoverManager.MoveTowards(cachedTargetPosition))
                         {
                         }
-
-                        return LogicResult.Provided;
+                        _movementStopwatch.Restart();
+                        //return LogicResult.Provided;
                     }
                 }
                 #endregion
 
                 #region EvadeDangerousPools
 
-                DangersPools = LokiPoe.ObjectManager.Objects.Where(x => x.AnimatedPropertiesMetadata.Contains("/super_blackhole/rig")).ToList();
+                //DangersPools = LokiPoe.ObjectManager.Objects.Where(x => x.AnimatedPropertiesMetadata.Contains("/super_blackhole/rig")).ToList();
                 
-                if (DangersPools != null && DangersPools.Count != 0)
-                {
-                    Log.Debug($"Шары в зоне вообще блин или как? Ну и сколько их:{DangersPools.Count}");
-                    foreach (var pool in DangersPools)
-                    {
-                        Log.Debug($"Позиция шара и расстояние до него: {pool.Position},{pool.Distance}");
-                        if (pool.Distance <= 13)
-                        {
-                            //((pool.Position.X - evade.X) ^ 2 + (pool.Position.Y - evade.Y) ^
-                            //2) > 25
-                            Vector2i evade = CalcSafePositionFromPool(pool.Position.X,pool.Position.Y);
-                            if (evade.Distance(pool.Position) > 13)
-                            {
-                                Log.Debug($"А вот сейчас должны уходить в сторону от лужи... {evade}");
+                //if (DangersPools != null && DangersPools.Count != 0)
+                //{
+                //    Log.Warn($"Шары в зоне вообще блин или как? Ну и сколько их:{DangersPools.Count}");
+                //    foreach (var pool in DangersPools)
+                //    {
+                //        Log.Warn($"Позиция шара и расстояние до него: {pool.Position},{pool.Distance}");
+                //        if (pool.Distance <= 13)
+                //        {
+                //            //((pool.Position.X - evade.X) ^ 2 + (pool.Position.Y - evade.Y) ^
+                //            //2) > 25
+                //            Vector2i evade = CalcSafePositionFromPool(pool.Position.X,pool.Position.Y);
+                //            if (evade.Distance(pool.Position) > 13)
+                //            {
+                //                Log.Warn($"А вот сейчас должны уходить в сторону от лужи... {evade}");
 
-                                PlayerMoverManager.MoveTowards(evade);
-                            }
-                        }
-                    }
-                }
+                //                PlayerMoverManager.MoveTowards(evade);
+                //            }
+                //        }
+                //    }
+                //}
 
                 #endregion
 
@@ -337,7 +362,7 @@ namespace AllForOne.GCRoutine
                     if (skill.CanUse() && !LokiPoe.Me.HasBloodRageBuff && cachedTargetDistance < GCRoutineSettings.Instance.CombatRange)
                     {
                         var err1 = LokiPoe.InGameState.SkillBarHud.Use(_bloodRageSlot, false, false);
-                        if (err1 == LokiPoe.InGameState.UseResult.None)
+                        if (err1 != LokiPoe.InGameState.UseResult.None)
                         {
                             return LogicResult.Provided;
                         }
@@ -349,11 +374,11 @@ namespace AllForOne.GCRoutine
                     var skill = LokiPoe.InGameState.SkillBarHud.Slot(_berserkSlot);
                     if (LokiPoe.Me.HasBuff("Rage"))
                     {
-                        if (skill.CanUse() && LokiPoe.Me.GetBuff(BuffDefinitionsEnum.rage).Charges >= 24 &&
+                        if (skill.CanUse() /*&& LokiPoe.Me.GetBuff(BuffDefinitionsEnum.rage).Charges >= 24*/ &&
                             cachedTargetDistance < GCRoutineSettings.Instance.CombatRange)
                         {
                             var err1 = LokiPoe.InGameState.SkillBarHud.Use(_berserkSlot, false, false);
-                            if (err1 == LokiPoe.InGameState.UseResult.None)
+                            if (err1 != LokiPoe.InGameState.UseResult.None)
                             {
                                 return LogicResult.Provided;
                             }
@@ -361,28 +386,10 @@ namespace AllForOne.GCRoutine
                     }
                 }
 
-                //if (GeneralCry != -1)
-                //{
-                //    var skill = LokiPoe.InGameState.SkillBarHud.Slot(GeneralCry);
-                //    //  && cachedTargetDistance < GCRoutineSettings.Instance.CombatRange
-                //    if (skill.CanUse())
-                //    {
-                //        var err1 = LokiPoe.InGameState.SkillBarHud.Use(GeneralCry, false, false);
-                //        if (err1 == LokiPoe.InGameState.UseResult.None)
-                //        {
-                //            return LogicResult.Provided;
-                //        }
-                //    }
-                //    //if (cachedTargetPosition != null)
-                //    //{
-                //    //    PlayerMoverManager.Current.MoveTowards(cachedTargetPosition);
-                //    //}
-                //}
-
                 if (_moltenShellSlot != -1 && _moltenShellStopwatch.ElapsedMilliseconds >= 4000)
                 {
                     var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
-                    if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse())
+                    if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse() && bestTarget.Distance <= 60)
                     {
                         if (NumberOfMobsNear(LokiPoe.Me, GCRoutineSettings.Instance.CombatRange) > 0)
                         {
@@ -392,9 +399,9 @@ namespace AllForOne.GCRoutine
 
                             _moltenShellStopwatch.Restart();
 
-                            if (err1 == LokiPoe.InGameState.UseResult.None)
+                            if (err1 != LokiPoe.InGameState.UseResult.None)
                             {
-                                await Coroutines.FinishCurrentAction(true);
+                                await Coroutines.FinishCurrentAction(false);
 
                                 return LogicResult.Provided;
                             }
@@ -545,7 +552,7 @@ namespace AllForOne.GCRoutine
                 {
                     int totemslotone = -1;
 
-                    if (_totemoneStopwatch.ElapsedMilliseconds >= GCRoutineSettings.Instance.TotemOneDelay && bestTarget.Rarity == Rarity.Unique &&
+                    if (_totemoneStopwatch.ElapsedMilliseconds >= GCRoutineSettings.Instance.TotemOneDelay && bestTarget != null && bestTarget.Rarity == Rarity.Rare &&
                         bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
                         !bestTarget.CurrentAction.Skill.InternalName.Contains("eam") && !bestTarget.CurrentAction.Skill.InternalName.Contains("Slam") && !bestTarget.CurrentAction.Skill.InternalName.Contains("rojectile"))
                     {
@@ -593,20 +600,50 @@ namespace AllForOne.GCRoutine
                     }
                 }
 
-                //if (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null && (bestTarget.CurrentAction.Skill.InternalName.Contains("ullet") && bestTarget.Name.Contains("Shaper"))
-                //{
-                //    _shaperBulletHell.Restart();
+                #region Dodger
 
-                //    Log.Debug("BULLET HELL, BALLS ARE EVERYWHERE");
-                //    var safePosition = LokiPoe.ObjectManager.GetObjectByName<Monster>("Zana, Master Cartographer").Position;
-                //    Log.Debug($"Where we going... {safePosition}");
-                //    while (_shaperBulletHell.ElapsedMilliseconds < 5100)
-                //    {
-                //        PlayerMoverManager.Current.MoveTowards(safePosition);
-                //        await Coroutines.FinishCurrentAction(false);
-                //    }
-                //}
-                if (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null && bestTarget.CurrentAction.Skill.InternalName.Contains("Slam") && _shaperSlamBeforeTp.ElapsedMilliseconds >= 750)
+                if (dangerousObjects.Any())
+                {
+                    var nearestThreat = dangerousObjects.ClosestN();
+                    if (nearestThreat != null && nearestThreat.Distance <= 90)
+                    {
+                        foreach (var VARIABLE in Threats)
+                        {
+                            if (nearestThreat.Metadata.ContainsIgnorecase(VARIABLE.Key))
+                                dangerRadius = VARIABLE.Value;
+                            if (nearestThreat.AnimatedPropertiesMetadata.ContainsIgnorecase(VARIABLE.Key))
+                                dangerRadius = VARIABLE.Value;
+                        }
+                        Log.Warn($"Name: {nearestThreat.Name}, " +
+                                 $"Metadata: {nearestThreat.Metadata}, " +
+                                 $"Position: {nearestThreat.Position}, " +
+                                 $"Safe Distance: {dangerRadius}");
+                        if (nearestThreat.Distance <= dangerRadius)
+                        {
+                            List<Vector2> positions = dangerousObjects.Select(o => o.Position.ToVector2()).ToList();
+                            Vector2 dangerCenter = getAveragePoint(positions);
+                            Log.Warn($"Danger center {dangerCenter}");
+                            double escapeAngle = GetAngleBetweenPoints(dangerCenter, LokiPoe.Me.Position.ToVector2());
+                            Vector2i newPosition = CalcSafePositionDanger(escapeAngle, dangerRadius+2);
+                            Log.Warn($"Safe position {newPosition}");
+                            if (newPosition != LokiPoe.Me.Position)
+                            {
+                                PlayerMoverManager.MoveTowards(newPosition);// Does not seem to work when the character is busy.
+                                var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, newPosition, false);
+
+                                if (err1 != LokiPoe.InGameState.UseResult.None)
+                                {
+                                    return LogicResult.Unprovided;
+                                }
+                                //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+                                PlayerMoverManager.Current.MoveTowards(newPosition);
+                                return LogicResult.Provided;
+                            }
+                        }
+                    }
+                }
+
+                if (bestTarget != null && bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null && bestTarget.CurrentAction.Skill.InternalName.Contains("Slam") && _shaperSlamBeforeTp.ElapsedMilliseconds >= 750)
                 {
                     //1650 ideal
                     _shaperSlamBeforeTp.Restart();
@@ -618,44 +655,55 @@ namespace AllForOne.GCRoutine
 
                     Log.Debug($"Where Slam was aimed {bestTarget.CurrentAction.Destination}");
                     double escapeAngle = GetAngleBetweenPoints(bestTarget.CurrentAction.Destination.ToVector2(), LokiPoe.Me.Position.ToVector2());
-                    Vector2i point = CalcSafePositionFromPool(LokiPoe.Me.Position.X,LokiPoe.Me.Position.Y,escapeAngle, 50);
+                    Vector2i point = CalcSafePositionFromPool(LokiPoe.Me.Position.X, LokiPoe.Me.Position.Y, escapeAngle, 50);
                     Log.Debug($"Where we going... {point}");
                     if (point != bestTarget.CurrentAction.Destination)
                     {
                         if (_moltenShellSlot != -1 && _moltenShellStopwatch.ElapsedMilliseconds >= 4000)
+                        {
+                            var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
+                            if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse())
                             {
-                                var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
-                                if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse())
+                                if (NumberOfMobsNear(LokiPoe.Me, GCRoutineSettings.Instance.CombatRange) > 0)
                                 {
-                                    if (NumberOfMobsNear(LokiPoe.Me, GCRoutineSettings.Instance.CombatRange) > 0)
+                                    //await Coroutines.FinishCurrentAction(false);
+
+                                    var err2 = LokiPoe.InGameState.SkillBarHud.Use(_moltenShellSlot, false, false);
+
+                                    _moltenShellStopwatch.Restart();
+
+                                    if (err2 != LokiPoe.InGameState.UseResult.None)
                                     {
-                                        //await Coroutines.FinishCurrentAction(false);
+                                        await Coroutines.FinishCurrentAction(false);
 
-                                        var err2 = LokiPoe.InGameState.SkillBarHud.Use(_moltenShellSlot, false, false);
-
-                                        _moltenShellStopwatch.Restart();
-
-                                        if (err2 == LokiPoe.InGameState.UseResult.None)
-                                        {
-                                            await Coroutines.FinishCurrentAction(true);
-
-                                            return LogicResult.Provided;
-                                        }
+                                        return LogicResult.Provided;
                                     }
                                 }
                             }
-                            //movementskill = EnsurceCast(GCRoutineSettings.Instance.MovementSlot);
-                            var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, point, false);
+                        }
+                        //movementskill = EnsurceCast(GCRoutineSettings.Instance.MovementSlot);
+                        var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, point, false);
 
-                            if (err1 != LokiPoe.InGameState.UseResult.None)
-                            {
-                                return LogicResult.Unprovided;
+                        if (err1 != LokiPoe.InGameState.UseResult.None)
+                        {
+                            return LogicResult.Unprovided;
                         }
 
-                            //await Wait.For(() => (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
-                            //                      !bestTarget.CurrentAction.Skill.InternalName.Contains("eleport"))
-                            //    ,
-                            //    "wait while he land...", 50, 500);
+                        while (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
+                               bestTarget.CurrentAction.Skill.InternalName.Contains("Slam"))
+                        {
+                            bestTarget = CombatTargeting.Targets<Monster>().Single(x => x.Rarity == Rarity.Unique);
+                            PlayerMoverManager.MoveTowards(point);
+                        }
+                        Vector2i pointt = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(bestTarget.Position,
+                            cachedTargetDistance + 10);
+
+                        LokiPoe.InGameState.SkillBarHud.UseAt(3, false, pointt, false);
+                        return LogicResult.Provided;
+                        //await Wait.For(() => (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
+                        //                      !bestTarget.CurrentAction.Skill.InternalName.Contains("eleport"))
+                        //    ,
+                        //    "wait while he land...", 50, 500);
                         //while (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null && bestTarget.CurrentAction.Skill.InternalName.Contains("Slam"))
                         //{
                         //    Log.Debug($"Still going, because he don't finished his slam... {point}");
@@ -663,10 +711,10 @@ namespace AllForOne.GCRoutine
                         //}
                     }
                 }
-                if (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
+                if (bestTarget != null && bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
                     bestTarget.CurrentAction.Skill.InternalName.Contains("eam") && bestTarget.Name.Contains("Shaper") &&
                     (((bestTarget.CurrentAction.Destination.X - LokiPoe.Me.Position.X) ^ 2 + (bestTarget.CurrentAction.Destination.Y - LokiPoe.Me.Position.Y) ^
-                        2) <= 81) &&
+                      2) <= 81) &&
                     _shaperBeamDuration.ElapsedMilliseconds >= 3900)
                 {
                     _shaperBeamDuration.Restart();
@@ -676,10 +724,10 @@ namespace AllForOne.GCRoutine
                     Vector2i point = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(bestTarget.Position,
                         cachedTargetDistance + 12);
                     Vector2i pointt = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(bestTarget.Position,
-                        cachedTargetDistance + 11);
+                        cachedTargetDistance + 10);
                     if (ExilePather.IsWalkable(point) || ExilePather.IsWalkable(pointt))
                     {
-                        
+
                         double escapeAngle = GetAngleBetweenPoints(bestTarget.Position.ToVector2(),
                             LokiPoe.Me.Position.ToVector2());
 
@@ -700,9 +748,9 @@ namespace AllForOne.GCRoutine
 
                                         _moltenShellStopwatch.Restart();
 
-                                        if (err2 == LokiPoe.InGameState.UseResult.None)
+                                        if (err2 != LokiPoe.InGameState.UseResult.None)
                                         {
-                                            await Coroutines.FinishCurrentAction(true);
+                                            await Coroutines.FinishCurrentAction(false);
 
                                             return LogicResult.Provided;
                                         }
@@ -731,27 +779,39 @@ namespace AllForOne.GCRoutine
                                     return LogicResult.Unprovided;
                                 }
 
-                                await Coroutines.FinishCurrentAction(false);
+                                Log.Debug($"по идее прыгаем за спину от луча?... {point}");
+                                LokiPoe.InGameState.SkillBarHud.UseAt(3, false, pointt, false);
+                                LokiPoe.InGameState.SkillBarHud.UseAt(3, false, pointt, false);
+                                while (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
+                                       bestTarget.CurrentAction.Skill.InternalName.Contains("eam"))
+                                {
+                                    bestTarget = CombatTargeting.Targets<Monster>().Single(x => x.Rarity == Rarity.Unique);
+                                    PlayerMoverManager.MoveTowards(pointt);
+                                }
+                                return LogicResult.Provided;
+
+                                //await Coroutines.FinishCurrentAction(false);
                             }
                             Log.Debug($"прыгаем в безопасность от луча... {point1}");
                             var err3 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, point1, false);
-                                if (err3 != LokiPoe.InGameState.UseResult.None)
-                                {
-                                    return LogicResult.Unprovided;
-                            }
-                            Log.Debug($"по идее двигаемся за спину от луча?... {point}");
-                            while (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
-                                   bestTarget.CurrentAction.Skill.InternalName.Contains("eam"))
+                            if (err3 != LokiPoe.InGameState.UseResult.None)
                             {
-                                PlayerMoverManager.MoveTowards(point);
+                                return LogicResult.Unprovided;
                             }
-                        
-                            await Coroutines.FinishCurrentAction(false);
+                            LokiPoe.InGameState.SkillBarHud.UseAt(3, false, pointt, false);
+                            LokiPoe.InGameState.SkillBarHud.UseAt(3, false, pointt, false);
+                            while (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null &&
+                                       bestTarget.CurrentAction.Skill.InternalName.Contains("eam"))
+                                {
+                                    bestTarget = CombatTargeting.Targets<Monster>().Single(x => x.Rarity == Rarity.Unique);
+                                    PlayerMoverManager.MoveTowards(pointt);
+                                }
+                            return LogicResult.Provided;
                         }
 
                     }
                 }
-                if (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null && bestTarget.CurrentAction.Skill.InternalName.Contains("rojectile") && _shaperKillingBalls.ElapsedMilliseconds >= 1300 && bestTarget.Name.Contains("Shaper"))
+                if (bestTarget != null && bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null && bestTarget.CurrentAction.Skill.InternalName.Contains("rojectile") && _shaperKillingBalls.ElapsedMilliseconds >= 1300 && bestTarget.Name.Contains("Shaper"))
                 {
                     _shaperKillingBalls.Restart();
 
@@ -777,9 +837,9 @@ namespace AllForOne.GCRoutine
 
                                     _moltenShellStopwatch.Restart();
 
-                                    if (err2 == LokiPoe.InGameState.UseResult.None)
+                                    if (err2 != LokiPoe.InGameState.UseResult.None)
                                     {
-                                        await Coroutines.FinishCurrentAction(true);
+                                        await Coroutines.FinishCurrentAction(false);
 
                                         return LogicResult.Provided;
                                     }
@@ -805,12 +865,12 @@ namespace AllForOne.GCRoutine
                         }
                         Log.Debug($"Прыгаем в безопасность от шаров... {point}");
                         var err3 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, point, false);
-                            if (err3 != LokiPoe.InGameState.UseResult.None)
-                            {
-                                return LogicResult.Unprovided;
-                            }
+                        if (err3 != LokiPoe.InGameState.UseResult.None)
+                        {
+                            return LogicResult.Unprovided;
+                        }
 
-                            await Coroutines.FinishCurrentAction(false);
+                        await Coroutines.FinishCurrentAction(false);
                     }
                     else
                     {
@@ -825,7 +885,7 @@ namespace AllForOne.GCRoutine
                     }
                 }
 
-                if (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null && bestTarget.CurrentAction.Skill.InternalName.Contains("ummon") && bestTarget.Name.Contains("Daresso"))
+                if (bestTarget != null && bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null && bestTarget.CurrentAction.Skill.InternalName.Contains("ummon") && bestTarget.Name.Contains("Daresso"))
                 {
                     Log.Debug($"Where Daresso was looking {bestTarget.CurrentAction.Destination} Where am i {LokiPoe.Me.Position}");
                     double escapeAngle = GetAngleBetweenPoints(bestTarget.CurrentAction.Destination.ToVector2(), LokiPoe.Me.Position.ToVector2());
@@ -844,7 +904,7 @@ namespace AllForOne.GCRoutine
 
                                 _moltenShellStopwatch.Restart();
 
-                                if (err2 == LokiPoe.InGameState.UseResult.None)
+                                if (err2 != LokiPoe.InGameState.UseResult.None)
                                 {
                                     await Coroutines.FinishCurrentAction(true);
 
@@ -867,16 +927,9 @@ namespace AllForOne.GCRoutine
                         PlayerMoverManager.MoveTowards(point);
                     }
                 }
-                
-                //PlayerMoverManager.MoveTowards(cachedTargetPosition);
 
-                //var randomPos = cachedTargetPosition + new Vector2i(LokiPoe.Random.Next(-5, 5), LokiPoe.Random.Next(-5, 5));
+                #endregion
 
-                //var err = LokiPoe.InGameState.SkillBarHud.BeginUseAt(slot, false, randomPos);
-                //if (err != LokiPoe.InGameState.UseResult.None)
-                //{
-                //    Log.WarnFormat("[Logic] BeginUseAt returned {0}.", err);
-                //}
                 Vector2i CalcSafePosition(double escapeAngle, int safeDistance)
                 {
                     Vector2i result = new Vector2i();
@@ -908,25 +961,65 @@ namespace AllForOne.GCRoutine
                     return result;
                 }
 
-                    double escapeAngle1 = GetAngleBetweenPoints(bestTarget.Position.ToVector2(), LokiPoe.Me.Position.ToVector2());
-                    Vector2i point2 = GetPointOnCircle(bestTarget.Position.X, bestTarget.Position.Y, escapeAngle1, 20);
-                    if (ExilePather.IsWalkable(point2) && (((bestTarget.CurrentAction.Destination.X - LokiPoe.Me.Position.X) ^ 2 + (bestTarget.CurrentAction.Destination.Y - LokiPoe.Me.Position.Y) ^
-                                                            2) > 25) && bestTarget.CurrentAction.Skill != null &&
-                        !bestTarget.CurrentAction.Skill.InternalName.Contains("eam") && !bestTarget.CurrentAction.Skill.InternalName.Contains("rojectile"))
+                double escapeAngle1 = GetAngleBetweenPoints(bestTarget.Position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+                Vector2i point2 = GetPointOnCircle(bestTarget.Position.X, bestTarget.Position.Y, escapeAngle1, 20);
+                if (ExilePather.IsWalkable(point2))// && (((bestTarget.CurrentAction.Destination.X - LokiPoe.Me.Position.X) ^ 2 + (bestTarget.CurrentAction.Destination.Y - LokiPoe.Me.Position.Y) ^
+                                                     //   2) > 25)) //&& bestTarget.CurrentAction.Skill != null &&
+                    //!bestTarget.CurrentAction.Skill.InternalName.Contains("eam") && !bestTarget.CurrentAction.Skill.InternalName.Contains("rojectile"))
+                {
+                    Log.Debug($"Where we going... {point2}");
+                    PlayerMoverManager.MoveTowards(point2);
+                }
+                else
+                {
+                    Log.Debug($"Движемся Иначе... {LokiPoe.MyPosition.GetPointAtDistanceAfterThis(bestTarget.Position, cachedTargetDistance + 12)}");
+                    PlayerMoverManager.Current.MoveTowards(LokiPoe.MyPosition.GetPointAtDistanceAfterThis(bestTarget.Position,
+                        cachedTargetDistance + 12));
+                }
+
+                return LogicResult.Provided;
+            }
+            return LogicResult.Unprovided;
+        }
+
+        public void SwitchMover(string to)
+        {
+            BackgroundWorker bg = new BackgroundWorker();
+            bg.DoWork += (sender, args) =>
+            {
+                var sw = Stopwatch.StartNew();
+                while (BotManager.IsRunning)
+                {
+                    if (sw.ElapsedMilliseconds > 3100)
+                        break;
+                }
+                if (!BotManager.IsRunning)
+                {
+                    GlobalLog.Debug($"[SwitchMoverMethod] waiting 500ms before bot switching");
+                    foreach (var Mover in PlayerMoverManager.PlayerMovers)
                     {
-                        Log.Debug($"Where we going... {point2}");
-                        PlayerMoverManager.MoveTowards(point2);
+                        GlobalLog.Debug($"{Mover} it's Name: {Mover.Name}");
+                    }
+
+                    var mover = PlayerMoverManager.PlayerMovers.FirstOrDefault(p => p.Name == to);
+                    Thread.Sleep(3000);
+
+                    if (mover != null)
+                    {
+                        var currentName = PlayerMoverManager.Current.Name;
+                        PlayerMoverManager.Current = mover;
+                        GlobalLog.Debug($"[SwitchMoverMethod] from: {currentName} to {mover.Name}");
+                        BotManager.Start();
+                        Utility.BroadcastMessage(this, "botswitch_event", $"from: {currentName} to {mover.Name}");
                     }
                     else
                     {
-                        Log.Debug($"Движемся Иначе... {LokiPoe.MyPosition.GetPointAtDistanceAfterThis(bestTarget.Position, cachedTargetDistance + 12)}");
-                    PlayerMoverManager.Current.MoveTowards(LokiPoe.MyPosition.GetPointAtDistanceAfterThis(bestTarget.Position,
-                        cachedTargetDistance + 12));
+                        GlobalLog.Error("cant switch bot, just stopping");
                     }
-
-                    return LogicResult.Provided;
-            }
-            return LogicResult.Unprovided;
+                }
+            };
+            bg.RunWorkerAsync();
+            BotManager.Stop();
         }
 
         public MessageResult Message(Message message)
@@ -994,6 +1087,15 @@ namespace AllForOne.GCRoutine
             return Math.Atan2(pt2.Y - pt1.Y, pt2.X - pt1.X);
         }
 
+        public static Vector2 getAveragePoint(List<Vector2> pts)
+        {
+            return new Vector2()
+            {
+                X = pts.Average(p => p.X),
+                Y = pts.Average(p => p.Y)
+            };
+        }
+
         public static Vector2i GetPointOnCircle(int centerX, int centerY, double angle, int radius)
         {
             int xOncircle = centerX + (int)(radius * Math.Cos(angle));
@@ -1014,6 +1116,33 @@ namespace AllForOne.GCRoutine
                 {
                     skipPos = !ExilePather.IsWalkable(pos) ||
                               !ExilePather.CanObjectSee(LokiPoe.Me, pos, true);
+                }
+                catch
+                {
+                    skipPos = true;
+                }
+                if (skipPos) continue;
+                result = pos;
+                break;
+
+            }
+            return result;
+        }
+
+        public static Vector2i CalcSafePositionDanger(double escapeAngle, int safeDistance)
+        {
+            Vector2i result = new Vector2i();
+            for (int angleModificator = 0; angleModificator < 36; angleModificator++)
+            {
+                //We prioritize a route as close to our escape angle as possible
+                double angle = escapeAngle + (Math.Ceiling((double)angleModificator / 2) * 0.174533 * (angleModificator % 2 == 0 ? 1 : -1));
+                Vector2i pos = GetPointOnCircle(LokiPoe.Me.Position.X, LokiPoe.Me.Position.Y, angle, safeDistance);
+                bool skipPos = false;
+                try
+                {
+                    skipPos = !ExilePather.IsWalkable(pos) ||
+                              !ExilePather.CanObjectSee(LokiPoe.Me, pos, true) ||
+                              ClosedDoorBetween(LokiPoe.Me, pos, 10, 10, true);
                 }
                 catch
                 {

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using AllForOne.SimpleEXtensions;
 using DreamPoeBot.BotFramework;
 using DreamPoeBot.Common;
 using log4net;
@@ -12,6 +13,8 @@ using DreamPoeBot.Loki.Bot.Pathfinding;
 using DreamPoeBot.Loki.Common;
 using DreamPoeBot.Loki.Game;
 using Logger = DreamPoeBot.Loki.Common.Logger;
+using AllForOne.SimpleEXtensions.CachedObjects;
+using DreamPoeBot.Loki.Game.Objects;
 
 namespace AllForOne.GCMover
 {
@@ -38,6 +41,28 @@ namespace AllForOne.GCMover
         private LokiPoe.TerrainDataEntry[,] _tgts;
         
         private uint _tgtSeed;
+
+        private const int BEACON_COOLDOWN = 1000;
+        private const int SUICIDE_COOLDOWN = 1000;
+        private const int SCAN_RADIUS = 60;
+        int dangerRadius = 0;
+
+        private static Dictionary<string, int> Threats = new Dictionary<string, int>
+        {
+            { "Metadata/Effects/Spells/monsters_effects/elemental_beacon_v2", 30 },
+            { "Metadata/Projectiles/LightningTrap", 20 },
+            { "MonsterTotemArchemesisObelisk", 20 },
+            { "Metadata/Monsters/LeagueAffliction/Volatile/AfflictionVolatile", 20 },
+            { "LegionMarakethBossSnipeProjectile", 20 },
+            { "TrapFireRune", 20 },
+            { "AfflictionDeamonPhysicalLeapSlam", 30 },
+            { "LightningClone", 20 },
+            { "Monsters/SaplingMonster/Objects/seed_Thorn", 20 },
+            { "FlameBubbleVolatileSpawnDaemon", 20 },
+            { "/LeagueArchnemesis/ToxicVolatile", 20 },
+            { "/super_blackhole/rig", 15},
+            { "/Hydra/frost_bolt/projectile.ao", 10}
+        };
 
         private LokiPoe.TerrainDataEntry TgtUnderPlayer
         {
@@ -176,6 +201,40 @@ namespace AllForOne.GCMover
             }
             var canUseMoveSkill = true;
 
+            IEnumerable<CachedNetworkObject> surroundingObjects;
+            {
+                surroundingObjects = LokiPoe.ObjectManager.Objects
+                    .Where(o => o.Distance <= SCAN_RADIUS)
+                    .OrderBy(m => m.Distance)
+                    .Select(o => new CachedNetworkObject()
+                    {
+                        Name = o.Name,
+                        Distance = o.Distance,
+                        Position = new Vector2i(o.Position.X, o.Position.Y),
+                        Metadata = o.Metadata,
+                        AnimatedPropertiesMetadata = o.AnimatedPropertiesMetadata
+                    });
+            }
+            var dangerousObjects = surroundingObjects.Where(o =>
+            {
+                foreach (var variable in Threats.Keys)
+                {
+                    if (o.Metadata.ContainsIgnorecase(variable))
+                        return true;
+                }
+
+                return false;
+            });
+            //var pools = surroundingObjects.Where(o =>
+            //{
+            //    foreach (var variable in Threats.Keys)
+            //    {
+            //        if(o.AnimatedPropertiesMetadata.ContainsIgnorecase(variable))
+            //            return true;
+            //    }
+
+            //    return false;
+            //});
             var cwa = LokiPoe.CurrentWorldArea;
             var specialMoveRange = GCMoverSettings.Instance.MoveRange;
             if (cwa.IsTown)
@@ -294,6 +353,100 @@ namespace AllForOne.GCMover
                 BlacklistedLocations.Add(hitPoint);
             }
 
+            if (dangerousObjects.Any())
+            {
+                var nearestThreat = dangerousObjects.ClosestN();
+                    if (nearestThreat != null && nearestThreat.Distance <= 70)
+                    {
+                        foreach (var VARIABLE in Threats)
+                        {
+                            if (nearestThreat.Metadata.ContainsIgnorecase(VARIABLE.Key))
+                                dangerRadius = VARIABLE.Value;
+                            if (nearestThreat.AnimatedPropertiesMetadata.ContainsIgnorecase(VARIABLE.Key))
+                                dangerRadius = VARIABLE.Value;
+                        }
+                        Log.Warn("[GCMOVER] " +
+                                 $"Name: {nearestThreat.Name}, " +
+                                 $"Metadata: {nearestThreat.Metadata}, " +
+                                 $"Position: {nearestThreat.Position}, " +
+                                 $"Safe Distance: {dangerRadius}");
+                        if (nearestThreat.Distance <= dangerRadius)
+                        {
+                            List<Vector2> positions = dangerousObjects.Select(o => o.Position.ToVector2()).ToList();
+                            Vector2 dangerCenter = getAveragePoint(positions);
+                            Log.Warn($"Danger center {dangerCenter}");
+                            double escapeAngle = GetAngleBetweenPoints(dangerCenter, LokiPoe.Me.Position.ToVector2());
+                            Vector2i newPosition = CalcSafePositionDanger(escapeAngle, dangerRadius+3);
+                            Log.Warn($"Safe position {newPosition}");
+                            if (newPosition != LokiPoe.Me.Position)
+                            {
+                                //PlayerMoverManager.MoveTowards(newPosition);// Does not seem to work when the character is busy.
+                                var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, newPosition, false);
+
+                                if (err1 != LokiPoe.InGameState.UseResult.None)
+                                {
+                                }
+
+                                point = newPosition;
+                                //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+                                //PlayerMoverManager.Current.MoveTowards(newPosition);
+                            }
+                        }
+                    }
+            }
+
+            //if (pools.Any())
+            //{
+            //    var nearestPool = pools.ClosestN();
+            //        if (nearestPool != null && nearestPool.Distance <= 40)
+            //        {
+            //            foreach (var VARIABLE in Threats)
+            //            {
+            //                if (nearestPool.AnimatedPropertiesMetadata.ContainsIgnorecase(VARIABLE.Key))
+            //                    dangerRadius = VARIABLE.Value;
+            //            }
+            //            Log.Warn("[GCMOVER] " +
+            //                     $"Name: {nearestPool.Name}, " +
+            //                     $"Metadata: {nearestPool.Metadata}, " +
+            //                     $"Position: {nearestPool.Position}, " +
+            //                     $"Safe Distance: {dangerRadius}");
+            //            if (nearestPool.Distance <= dangerRadius)
+            //            {
+            //                List<Vector2i> positions = pools.Select(o => o.Position).ToList();
+            //                foreach (var VARIABLE in positions)
+            //                {
+            //                    ExilePather.PolyPathfinder.AddObstacle(VARIABLE,dangerRadius);
+            //                    ExilePather.PolyPathfinder.UpdateObstacles();
+            //                }
+            //                foreach (var varObstacle in ExilePather.PolyPathfinder.Obstacles)
+            //                {
+            //                    if (!positions.Contains(varObstacle.Key))
+            //                    {
+            //                        ExilePather.PolyPathfinder.RemoveObstacle(varObstacle.Key);
+            //                    }
+            //                }
+            //                //Vector2 dangerCenter = GetAveragePoint(positions);
+            //                //Log.Warn($"Danger center {dangerCenter}");
+            //                //double escapeAngle = GetAngleBetweenPoints(dangerCenter, LokiPoe.Me.Position.ToVector2());
+            //                //Vector2i newPosition = CalcSafePositionDanger(escapeAngle, dangerRadius+3);
+            //                //Log.Warn($"Safe position {newPosition}");
+            //                //if (newPosition != LokiPoe.Me.Position)
+            //                //{
+            //                //    //PlayerMoverManager.MoveTowards(newPosition);// Does not seem to work when the character is busy.
+            //                //    var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, newPosition, false);
+
+            //                //    if (err1 != LokiPoe.InGameState.UseResult.None)
+            //                //    {
+            //                //    }
+
+            //                //    point = newPosition;
+            //                //    //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+            //                //    //PlayerMoverManager.Current.MoveTowards(newPosition);
+            //                //}
+            //            }
+            //        }
+            //}
+
             // check Act6/BeaconPayload, This is an example of how to check game Object and react to theyr state.
             if (LokiPoe.LocalData.WorldArea.Id == "2_6_14")
             {
@@ -396,6 +549,82 @@ namespace AllForOne.GCMover
 
             }
             return true;
+        }
+
+        public static double GetAngleBetweenPoints(Vector2 pt1, Vector2 pt2)
+        {
+            return Math.Atan2(pt2.Y - pt1.Y, pt2.X - pt1.X);
+        }
+
+        public static Vector2 getAveragePoint(List<Vector2> pts)
+        {
+            return new Vector2()
+            {
+                X = pts.Average(p => p.X),
+                Y = pts.Average(p => p.Y)
+            };
+        }
+
+        public static Vector2i GetPointOnCircle(int centerX, int centerY, double angle, int radius)
+        {
+            int xOncircle = centerX + (int)(radius * Math.Cos(angle));
+            int yOncircle = centerY + (int)(radius * Math.Sin(angle));
+            return new Vector2i(xOncircle, yOncircle);
+        }
+
+        public static Vector2i CalcSafePositionDanger(double escapeAngle, int safeDistance)
+        {
+            Vector2i result = new Vector2i();
+            for (int angleModificator = 0; angleModificator < 36; angleModificator++)
+            {
+                //We prioritize a route as close to our escape angle as possible
+                double angle = escapeAngle + (Math.Ceiling((double)angleModificator / 2) * 0.174533 * (angleModificator % 2 == 0 ? 1 : -1));
+                Vector2i pos = GetPointOnCircle(LokiPoe.Me.Position.X, LokiPoe.Me.Position.Y, angle, safeDistance);
+                bool skipPos = false;
+                try
+                {
+                    skipPos = !ExilePather.IsWalkable(pos) ||
+                              !ExilePather.CanObjectSee(LokiPoe.Me, pos, true) ||
+                              ClosedDoorBetween(LokiPoe.Me, pos, 10, 10, true);
+                }
+                catch
+                {
+                    skipPos = true;
+                }
+                if (skipPos) continue;
+                result = pos;
+                break;
+
+            }
+            return result;
+        }
+
+        public static bool ClosedDoorBetween(NetworkObject start, Vector2i end, int distanceFromPoint = 10, int stride = 10, bool dontLeaveFrame = false)
+        {
+            return ClosedDoorBetween(start.Position, end, distanceFromPoint, stride, dontLeaveFrame);
+        }
+
+        public static bool ClosedDoorBetween(Vector2i start, Vector2i end, int distanceFromPoint = 10, int stride = 10, bool dontLeaveFrame = false)
+        {
+            // We need to store positions and not objects to avoid frame leaving issues.
+            var doorPositions = LokiPoe.ObjectManager.AnyDoors.Where(d => !d.IsOpened).Select(d => d.Position).ToList();
+            if (!doorPositions.Any())
+                return false;
+
+            var path = ExilePather.GetPointsOnSegment(start, end, dontLeaveFrame);
+
+            for (var i = 0; i < path.Count; i += stride)
+            {
+                foreach (var doorPosition in doorPositions)
+                {
+                    if (doorPosition.Distance(path[i]) <= distanceFromPoint)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         //private static TaskManager GetCurrentBotTaskManager()

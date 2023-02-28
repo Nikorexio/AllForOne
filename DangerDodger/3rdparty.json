@@ -1,0 +1,21 @@
+{
+  "AssemblyName": "DangerDodger",
+  "FileList": [
+    "DangerDodger.cs",
+    "DangerDodgerSettings.cs",
+    "Gui.baml",
+    "Gui.g.cs",
+    "Gui.xaml",
+    "Gui.xaml.cs",
+    "Classes\\BossInfo.cs",
+    "Classes\\CachedMonster.cs",
+    "Classes\\CachedNetworkObject.cs",
+    "Classes\\CheckBoxListItem.cs",
+    "Data\\BossesData.json",
+    "Utils\\BossDataExtractor.cs",
+    "Utils\\GeometryHelper.cs",
+    "Utils\\MoveHelper.cs"
+  ],
+  "Dependencies": [],
+  "References": []
+}

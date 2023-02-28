@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using AllForOne.SimpleEXtensions;
+using AllForOne.TryOutNew;
 using log4net;
 using DreamPoeBot.Loki;
 using DreamPoeBot.Loki.Bot;
@@ -115,7 +117,13 @@ namespace AllForOne.ItemFilterEditor
 
 			// New feature to limit picking up SoW/Portal based on inventory count. This is just a hardcoded feature and ideally would be
 			// more flexible in the next item filter version.
-			if (type == MyEvaluationType.PickUp && (ItemFilterEditorSettings.Instance.LimitWisdomPickup || ItemFilterEditorSettings.Instance.LimitPortalPickup))
+			if (type == MyEvaluationType.PickUp && (ItemFilterEditorSettings.Instance.LimitWisdomPickup ||
+                                                    ItemFilterEditorSettings.Instance.LimitPortalPickup ||
+                                                    ItemFilterEditorSettings.Instance.LimitVaalPickup ||
+                                                    ItemFilterEditorSettings.Instance.LimitRegalPickup ||
+                                                    ItemFilterEditorSettings.Instance.LimitChromaticPickup ||
+                                                    ItemFilterEditorSettings.Instance.LimitFusingPickup ||
+                                                    ItemFilterEditorSettings.Instance.LimitHorizonPickup))
 			{
 				if (item.HasMetadataFlags(MetadataFlags.CurrencyIdentification)) // Scroll of Wisdom
 				{
@@ -133,7 +141,7 @@ namespace AllForOne.ItemFilterEditor
 				else if (item.HasMetadataFlags(MetadataFlags.CurrencyPortal)) // Portal Scroll
 				{
 					var mainInv = LokiPoe.InstanceInfo.GetPlayerInventoryBySlot(InventorySlot.Main);
-					var portalCount = mainInv.GetTotalItemQuantityByMetadataFlags(MetadataFlags.CurrencyPortal);
+                    var portalCount = mainInv.GetTotalItemQuantityByMetadataFlags(MetadataFlags.CurrencyPortal);
 					if (portalCount + item.StackCount > ItemFilterEditorSettings.Instance.PortalPickupLimit)
 					{
 						if (ItemFilterEditorSettings.Instance.DebugPickupLimit)
@@ -143,6 +151,66 @@ namespace AllForOne.ItemFilterEditor
 						return false;
 					}
 				}
+                else if (item.HasMetadataFlags(MetadataFlags.CurrencyCorrupt)) // Vaal Orb
+                {
+                    var vaalCount = CheckForCurrency.Currencies[CurrencyNames.Vaal];
+                    if (vaalCount + item.StackCount > ItemFilterEditorSettings.Instance.VaalPickupLimit)
+                    {
+                        if (ItemFilterEditorSettings.Instance.DebugPickupLimit)
+                        {
+                            Log.Debug($"[ConfigurableItemEvaluator.Match] Not looting [{item.WorldItemId}] {item.FullName} because we already have {vaalCount} / {ItemFilterEditorSettings.Instance.VaalPickupLimit} in the inventory.");
+                        }
+                        return false;
+                    }
+                }
+                else if (item.HasMetadataFlags(MetadataFlags.CurrencyUpgradeMagicToRare) || item.HasMetadataFlags(MetadataFlags.CurrencyUpgradeMagicToRareShard)) // Regal Orb
+                {
+                    var regalCount = CheckForCurrency.Currencies[CurrencyNames.Regal];
+                    if (regalCount + item.StackCount > ItemFilterEditorSettings.Instance.RegalPickupLimit)
+                    {
+                        if (ItemFilterEditorSettings.Instance.DebugPickupLimit)
+                        {
+                            Log.Debug($"[ConfigurableItemEvaluator.Match] Not looting [{item.WorldItemId}] {item.FullName} because we already have {regalCount} / {ItemFilterEditorSettings.Instance.RegalPickupLimit} in the inventory.");
+                        }
+                        return false;
+                    }
+                }
+                else if (item.HasMetadataFlags(MetadataFlags.CurrencyRerollSocketColours)) // Chromatic Orb
+                {
+                    var chromaticCount = CheckForCurrency.Currencies[CurrencyNames.Chromatic];
+                    if (chromaticCount + item.StackCount > ItemFilterEditorSettings.Instance.ChromaticPickupLimit)
+                    {
+                        if (ItemFilterEditorSettings.Instance.DebugPickupLimit)
+                        {
+                            Log.Debug($"[ConfigurableItemEvaluator.Match] Not looting [{item.WorldItemId}] {item.FullName} because we already have {chromaticCount} / {ItemFilterEditorSettings.Instance.ChromaticPickupLimit} in the inventory.");
+                        }
+                        return false;
+                    }
+                }
+                else if (item.HasMetadataFlags(MetadataFlags.CurrencyRerollSocketLinks)) // Fusing Orb
+                {
+                    var fusingCount = CheckForCurrency.Currencies[CurrencyNames.Fusing];
+                    if (fusingCount + item.StackCount > ItemFilterEditorSettings.Instance.FusingPickupLimit)
+                    {
+                        if (ItemFilterEditorSettings.Instance.DebugPickupLimit)
+                        {
+                            Log.Debug($"[ConfigurableItemEvaluator.Match] Not looting [{item.WorldItemId}] {item.FullName} because we already have {fusingCount} / {ItemFilterEditorSettings.Instance.FusingPickupLimit} in the inventory.");
+                        }
+                        return false;
+                    }
+                }
+                else if (item.HasMetadataFlags(MetadataFlags.CurrencyRerollMapType) || item.HasMetadataFlags(MetadataFlags.CurrencyRerollMapTypeShard)) // Horizon Orb
+                {
+                    var horizonCount = CheckForCurrency.Currencies[CurrencyNames.Horizon];
+                    if (horizonCount + item.StackCount > ItemFilterEditorSettings.Instance.HorizonPickupLimit)
+                    {
+                        if (ItemFilterEditorSettings.Instance.DebugPickupLimit)
+                        {
+                            Log.Debug($"[ConfigurableItemEvaluator.Match] Not looting [{item.WorldItemId}] {item.FullName} because we already have {horizonCount} / {ItemFilterEditorSettings.Instance.HorizonPickupLimit} in the inventory.");
+                        }
+                        return false;
+                    }
+                }
 			}
 
 			// Pfft, who needs fancy logic when it'll be an O(n) operation no matter what. Might as well keep things simple and easy to read.

@@ -11,8 +11,12 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 {
     public class IdTask : ITask
     {
+        private static bool Available = true;
+
         public async Task<bool> Run()
         {
+            if (!Available)
+                return false;
             var area = World.CurrentArea;
             if (!area.IsTown && !area.IsHideoutArea)
                 return false;
@@ -62,8 +66,9 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 }
                 if (result == WithdrawResult.Unavailable)
                 {
-                    GlobalLog.Error("[IdTask] There are no id scrolls in all tabs assigned to them. Now stopping the bot because it cannot continue.");
-                    BotManager.Stop();
+                    GlobalLog.Warn("[IdTask] There are no id scrolls in all tabs assigned to them. Now stopping the bot because it cannot continue.");
+                    Available = false;
+                    //BotManager.Stop();
                     return true;
                 }
             }
@@ -141,6 +146,10 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 
         public MessageResult Message(Message message)
         {
+            if (message.Id == Events.Messages.AreaChanged)
+            {
+                Available = true;
+            }
             return MessageResult.Unprocessed;
         }
 

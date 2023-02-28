@@ -1,11 +1,14 @@
 ﻿using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using AllForOne.SimpleEXtensions.CachedObjects;
 using DreamPoeBot.BotFramework;
+using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.GameData;
-
+using DreamPoeBot.Loki.Game.Objects;
 using PurchaseUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.PurchaseUi;
 
 namespace AllForOne.SimpleEXtensions.CommonTasks.VendoringModules
@@ -13,6 +16,8 @@ namespace AllForOne.SimpleEXtensions.CommonTasks.VendoringModules
     internal class CurrencyExchange : VendoringModule
     {
         public static readonly List<CurrencyInfo> CurrencyToBuy = new List<CurrencyInfo>();
+
+        public static bool RegretExchangeAvailable = true;
 
         public override async Task Execute()
         {
@@ -91,8 +96,8 @@ namespace AllForOne.SimpleEXtensions.CommonTasks.VendoringModules
 
             //using (Coroutines.LatencyWait())
             //{
-                while (currency.Amount > 0)
-                {
+            while (currency.Amount > 0)
+            {
                     if (BotManager.IsStopping)
                     {
                         GlobalLog.Debug("[CurrencyPurchase] Bot is stopping. Now breaking from purchase loop.");
@@ -112,16 +117,30 @@ namespace AllForOne.SimpleEXtensions.CommonTasks.VendoringModules
                     GlobalLog.Info($"Purchasing \"{name}\" ({currency.Amount})");
 
                     await Wait.LatencySleep();
-                    var moved = PurchaseUi.InventoryControl.FastMove(id);
-                    if (moved != FastMoveResult.None)
+                    if (currency.Amount >= item.MaxStackCount)
                     {
-                        GlobalLog.Error($"[CurrencyPurchase] Fail to purchase. Error: \"{moved}\".");
-                        return false;
+                        var moved = Inventories.FastMoveFromVendorNoAffinity(id);
+                        if (moved != FastMoveResult.None)
+                        {
+                            GlobalLog.Error($"[CurrencyPurchase] Fail to purchase. Error: \"{moved}\".");
+                            return false;
+                        }
+
+                        currency.Amount -= item.MaxStackCount;
+                    }
+                    else
+                    {
+                        var moved = PurchaseUi.InventoryControl.FastMove(id);
+                        if (moved != FastMoveResult.None)
+                        {
+                            GlobalLog.Error($"[CurrencyPurchase] Fail to purchase. Error: \"{moved}\".");
+                            return false;
+                        }
+
+                        --currency.Amount;
                     }
 
-                    --currency.Amount;
-
-                }
+            }
             //}
             if (currency.Amount == 0)
                 CurrencyToBuy.RemoveAt(0);
@@ -140,9 +159,19 @@ namespace AllForOne.SimpleEXtensions.CommonTasks.VendoringModules
             //    GlobalLog.Warn($"ALMOST HERE: {name}");
             //    return;
             //}
+            if (Inventories.GetCurrencyAmountInStashTab("Orb of Alchemy") >= 60)
+            {
+                GlobalLog.Warn("Orb of Alchemy"+" : "+Inventories.GetCurrencyAmountInStashTab("Orb of Alchemy")+$" {RegretExchangeAvailable}");
+                RegretExchangeAvailable = false;
+            }
+            else
+            {
+                GlobalLog.Warn("Orb of Alchemy"+" : "+Inventories.GetCurrencyAmountInStashTab("Orb of Alchemy")+$" {RegretExchangeAvailable}");
+                RegretExchangeAvailable = true;
+            }
 
             int amount = Inventories.GetCurrencyAmountInStashTab(name);
-            GlobalLog.Warn(name+" : "+amount);
+            //GlobalLog.Warn(name+" : "+amount);
             if (amount >= es.Min + es.Save)
             {
                 var exchange = VendorExchanges[name];

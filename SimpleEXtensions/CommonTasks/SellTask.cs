@@ -24,7 +24,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 if (c == ItemClasses.QuestItem || c == ItemClasses.PantheonSoul)
                     continue;
 
-                if (item.Metadata.Contains("QuestContracts"))
+                if ((item.Metadata.Contains("QuestContracts") && !item.Metadata.Contains("HeistContractQuestKuraiRepeatable") || item.Metadata.Contains("HeistCoin")) )
                     continue;
 
                 if (item.HasMicrotransitionAttachment || item.HasSkillGemsEquipped)

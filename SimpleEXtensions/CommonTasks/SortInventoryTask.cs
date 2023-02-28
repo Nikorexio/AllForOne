@@ -94,7 +94,6 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
         private static Position GetMovePosForCursorItem(Item item)
         {
             var itemName = item.Name;
-
             var currency = Settings.Instance.InventoryCurrencies.FirstOrDefault(i => i.Name == itemName);
             if (currency != null && HasFixedPosition(currency))
             {

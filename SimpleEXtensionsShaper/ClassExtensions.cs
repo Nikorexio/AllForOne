@@ -115,8 +115,8 @@ namespace AllForOne.SimpleEXtensionsShaper
 
         public static T Fresh<T>(this T obj) where T : NetworkObject
         {
-            return LokiPoe.ObjectManager.Objects.Find(o => o.Id == obj.Id) as T;
-            //return LokiPoe.ObjectManager.Objects.Find(o => o.Position == obj.Position) as T;
+            //return LokiPoe.ObjectManager.Objects.Find(o => o.Id == obj.Id) as T;
+            return LokiPoe.ObjectManager.Objects.Find(o => o.Position == obj.Position) as T;
         }
 
         public static T FreshPortal<T>(this T obj) where T : NetworkObject

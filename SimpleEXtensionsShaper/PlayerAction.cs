@@ -234,7 +234,7 @@ namespace AllForOne.SimpleEXtensionsShaper
         }
         public static async Task<bool> TpToTown(bool forceNewPortal = false, bool repeatUntilInTown = true)
         {
-            if (ErrorManager.GetErrorCount("TpToTown") > 5)
+            if (ErrorManager.GetErrorCount("TpToTown") > 2)
             {
                 GlobalLog.Debug("[TpToTown] We failed to take a portal to town more than 5 times. Now going to log out.");
                 return await Logout();

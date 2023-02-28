@@ -1,4 +1,5 @@
 ﻿using DreamPoeBot.Loki;
+using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Common;
 using Newtonsoft.Json;
 
@@ -37,7 +38,6 @@ namespace AllForOne.TryOutNew
         public int ShaperInfluencePriority { get; set; }
         public int ElderInfluencePriority { get; set; }
         public bool AtlasExplorationEnabled { get; set; }
-
         public Upgrade MagicUpgrade { get; set; } = new Upgrade {TierEnabled = true};
         public Upgrade RareUpgrade { get; set; } = new Upgrade();
         public Upgrade ChiselUpgrade { get; set; } = new Upgrade();

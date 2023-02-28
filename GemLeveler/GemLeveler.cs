@@ -121,11 +121,7 @@ namespace AllForOne.GemLeveler
 				if (LokiPoe.Me.IsDead)
 					return LogicResult.Unprovided;
 
-				// Can't level skill gems under this scenario either.
-				if (LokiPoe.InGameState.IsTopMostOverlayActive)
-					return LogicResult.Unprovided;
-
-				// Can't level skill gems under this scenario either.
+                // Can't level skill gems under this scenario either.
 				if (LokiPoe.InGameState.SkillsUi.IsOpened)
 					return LogicResult.Unprovided;
 
@@ -147,7 +143,8 @@ namespace AllForOne.GemLeveler
 					}
 
 					// Now look though the list of skillgem strings to level, and see if the current gem matches any of them.
-					var ss = string.Format("{0} [{1}: {2}]", gem.Name, inv.PageSlot, holder.GetSocketIndexOfGem(gem));
+					//var ss = string.Format("{0} [{1}: {2}]", gem.Name, inv.PageSlot, holder.GetSocketIndexOfGem(gem));
+                    var ss = string.Format("{0}", gem.Name);
 					foreach (var str in GemLevelerSettings.Instance.SkillGemsToLevelList)
 					{
 						if (str.Equals(ss, StringComparison.OrdinalIgnoreCase))

@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Data.Common;
+using AllForOne.QuestBot;
 using AllForOne.SimpleEXtensions.CommonTasks;
 using DreamPoeBot.Loki;
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Common;
+using DreamPoeBot.Loki.Components;
+using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.GameData;
+using DreamPoeBot.Loki.Game.Objects;
 using Newtonsoft.Json;
 
 namespace AllForOne.SimpleEXtensions
@@ -30,6 +35,307 @@ namespace AllForOne.SimpleEXtensions
                 {
                     new InventoryCurrency(CurrencyNames.Wisdom, 5, 12, 39),
                     new InventoryCurrency(CurrencyNames.Portal, 5, 11, 39),
+                };
+            }
+
+            if (Head == null)
+            {
+                Head = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (LeftHand == null)
+            {
+                LeftHand = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (RightHand == null)
+            {
+                RightHand = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Chest == null)
+            {
+                Chest = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Gloves == null)
+            {
+                Gloves = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Boots == null)
+            {
+                Boots = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Belt == null)
+            {
+                Belt = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Neck == null)
+            {
+                Neck = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (LeftRing == null)
+            {
+                LeftRing = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (RightRing == null)
+            {
+                RightRing = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Flask_1 == null)
+            {
+                Flask_1 = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Flask_2 == null)
+            {
+                Flask_2 = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Flask_3 == null)
+            {
+                Flask_3 = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Flask_4 == null)
+            {
+                Flask_4 = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+            if (Flask_5 == null)
+            {
+                Flask_5 = new ObservableCollection<EquippedItem>
+                {
+                    new EquippedItem(),
+                };
+            }
+
+            if (GemsEquipped == null)
+            {
+                GemsEquipped = new ObservableCollection<GemsInItems>();
+            }
+
+            if (GemsToBuy_lvl_1_12 == null)
+            {
+                GemsToBuy_lvl_1_12 = new ObservableCollection<GemsBuy>
+                {
+                    new GemsBuy(GemItemNames.VolleySupport,4),
+                    new GemsBuy(GemItemNames.Steelskin,4),
+                    new GemsBuy(GemItemNames.LesserMultipleProjectilesSupport,8),
+                    new GemsBuy(GemItemNames.Vitality,10),
+                };
+            }
+
+            if (GemsToBuy_lvl_12_24 == null)
+            {
+                GemsToBuy_lvl_12_24 = new ObservableCollection<GemsBuy>
+                {
+                    new GemsBuy(GemItemNames.BloodRage,16),
+                    new GemsBuy(GemItemNames.PurityOfElements,24),
+                    new GemsBuy(GemItemNames.PlagueBearer,24),
+                };
+            }
+
+            if (GemsToBuy_lvl_24_38 == null)
+            {
+                GemsToBuy_lvl_24_38 = new ObservableCollection<GemsBuy>
+                {
+                    new GemsBuy(GemItemNames.GreaterVolleySupport,38),
+                    new GemsBuy(GemItemNames.UnboundAilments,8),
+                    new GemsBuy(GemItemNames.CastWhenDamageTaken,38),
+                    new GemsBuy(GemItemNames.IncreasedDuration,31),
+                    new GemsBuy(GemItemNames.WitheringStep,31),
+                };
+            }
+
+            if (GemsToBuy == null)
+            {
+                GemsToBuy = new ObservableCollection<GemsBuy>
+                {
+                    new GemsBuy(GemItemNames.VolleySupport,4),
+                    new GemsBuy(GemItemNames.Steelskin,4),
+                    new GemsBuy(GemItemNames.LesserMultipleProjectilesSupport,8),
+                    new GemsBuy(GemItemNames.Vitality,10),
+                    new GemsBuy(GemItemNames.BloodRage,16),
+                    new GemsBuy(GemItemNames.PurityOfElements,24),
+                    new GemsBuy(GemItemNames.PlagueBearer,24),
+                    //new GemsInItems(GemItemNames.Despair,24),
+                    new GemsBuy(GemItemNames.GreaterVolleySupport,38),
+                    new GemsBuy(GemItemNames.UnboundAilments,8),
+                    new GemsBuy(GemItemNames.CastWhenDamageTaken,38),
+                    new GemsBuy(GemItemNames.IncreasedDuration,31),
+                    new GemsBuy(GemItemNames.WitheringStep,31),
+                };
+            }
+
+            if (GemsMustEquipped_lvl_1_12 == null)
+            {
+                GemsMustEquipped_lvl_1_12 = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.CausticArrow,1,SocketColor.Green),
+                    new GemsInItems(GemItemNames.MirageArcherSupport,4,SocketColor.Green),
+                    new GemsInItems(GemItemNames.VoidManipulationSupport,8, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4, SocketColor.Red),
+                };
+            }
+            if (GemsMustEquipped_lvl_12_24 == null)
+            {
+                GemsMustEquipped_lvl_12_24 = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.PoisonousConcoction,12, SocketColor.Green),
+                    new GemsInItems(GemItemNames.VolleySupport,4, SocketColor.Green),
+                    new GemsInItems(GemItemNames.LesserMultipleProjectilesSupport,8, SocketColor.Green),
+                    new GemsInItems(GemItemNames.VoidManipulationSupport,8, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.WitheringStep,10, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.HeraldOfAgony,16, SocketColor.Green),
+                    new GemsInItems(GemItemNames.BloodRage,16, SocketColor.Green),
+                };
+            }
+            if (GemsMustEquipped_lvl_24_38 == null)
+            {
+                GemsMustEquipped_lvl_24_38 = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.PoisonousConcoction, 12, SocketColor.Green, false),
+                    new GemsInItems(GemItemNames.VolleySupport, 4, SocketColor.Green),
+                    new GemsInItems(GemItemNames.LesserMultipleProjectilesSupport, 8, SocketColor.Green),
+                    new GemsInItems(GemItemNames.VoidManipulationSupport, 8, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality, 10, SocketColor.Red),
+                    new GemsInItems(GemItemNames.WitheringStep, 10, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Steelskin, 4, SocketColor.Red),
+                    new GemsInItems(GemItemNames.HeraldOfAgony, 16, SocketColor.Green),
+                    new GemsInItems(GemItemNames.PurityOfElements, 24, SocketColor.Blue),
+                    new GemsInItems(GemItemNames.BloodRage, 16, SocketColor.Green),
+                    new GemsInItems(GemItemNames.PlagueBearer, 24, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Despair, 24, SocketColor.Blue),
+                };
+            }
+            if (GemsMustEquipped_lvl_38 == null)
+            {
+                GemsMustEquipped_lvl_38 = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.PoisonousConcoction, 12, SocketColor.Green),
+                    new GemsInItems(GemItemNames.GreaterVolleySupport, 38, SocketColor.Green),
+                    new GemsInItems(GemItemNames.GreaterMultipleProjectilesSupport, 38, SocketColor.Green),
+                    new GemsInItems(GemItemNames.VoidManipulationSupport, 8, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality, 10, SocketColor.Red),
+                    new GemsInItems(GemItemNames.WitheringStep, 10, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Steelskin, 4, SocketColor.Red),
+                    new GemsInItems(GemItemNames.HeraldOfAgony, 16, SocketColor.Green),
+                    new GemsInItems(GemItemNames.PurityOfElements, 24, SocketColor.Blue),
+                    new GemsInItems(GemItemNames.BloodRage, 16, SocketColor.Green),
+                    new GemsInItems(GemItemNames.PlagueBearer, 24, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Despair, 24, SocketColor.Blue),
+                };
+            }
+            if (GemsMustEquipped_main == null)
+            {
+                GemsMustEquipped_main = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.PoisonousConcoction, 12, SocketColor.Green),
+                    new GemsInItems(GemItemNames.GreaterVolleySupport, 38, SocketColor.Green),
+                    new GemsInItems(GemItemNames.GreaterMultipleProjectilesSupport, 38, SocketColor.Green),
+                    new GemsInItems(GemItemNames.VoidManipulationSupport, 8, SocketColor.Green),
+                    new GemsInItems(GemItemNames.UnboundAilments, 8, SocketColor.Blue),
+                    new GemsInItems(GemItemNames.ViciousProjectilesSupport, 18, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality, 10, SocketColor.Red),
+                    new GemsInItems(GemItemNames.WitheringStep, 10, SocketColor.Green),
+                    new GemsInItems(GemItemNames.HeraldOfAgony, 16, SocketColor.Green),
+                    new GemsInItems(GemItemNames.PurityOfElements, 24, SocketColor.Blue),
+                    new GemsInItems(GemItemNames.BloodRage, 16, SocketColor.Green),
+                    new GemsInItems(GemItemNames.PlagueBearer, 24, SocketColor.Green),
+                    new GemsInItems(GemItemNames.Despair, 24, SocketColor.Blue),
+                    new GemsInItems(GemItemNames.Steelskin, 4, SocketColor.Red),
+                    new GemsInItems(GemItemNames.IncreasedDuration, 31, SocketColor.Red),
+                    new GemsInItems(GemItemNames.CastWhenDamageTaken, 38, SocketColor.Red),
+                    new GemsInItems(GemItemNames.SpellTotem, 8, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Wither, 10, SocketColor.Blue),
+                    new GemsInItems(GemItemNames.MultipleTotems, 38, SocketColor.Red),
+                };
+            }
+            if (ColorGroup_lvl_1_12 == null)
+            {
+                ColorGroup_lvl_1_12 = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(3,0,3,0),
+                    new ColorGroupSockets(2,2,0,0),
+                };
+            }
+            if (ColorGroup_lvl_12_24 == null)
+            {
+                ColorGroup_lvl_12_24 = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(4,0,4,0),
+                    new ColorGroupSockets(2,2,0,0),
+                    new ColorGroupSockets(2,0,1,1),
+                    new ColorGroupSockets(1,0,1,0),
+                };
+            }
+            if (ColorGroup_lvl_24_38 == null)
+            {
+                ColorGroup_lvl_24_38 = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(4,0,4,0),
+                    new ColorGroupSockets(2,2,0,0),
+                    new ColorGroupSockets(2,0,1,1),
+                    new ColorGroupSockets(3,0,2,1),
+                };
+            }
+            if (ColorGroup_lvl_38 == null)
+            {
+                ColorGroup_lvl_38 = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(4,0,4,0),
+                    new ColorGroupSockets(2,2,0,0),
+                    new ColorGroupSockets(2,0,1,1),
+                    new ColorGroupSockets(3,0,2,1),
+                };
+            }
+            if (ColorGroup_main == null)
+            {
+                ColorGroup_main = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(6,0,5,1),
+                    new ColorGroupSockets(4,3,0,1),
+                    new ColorGroupSockets(3,1,1,1),
+                    new ColorGroupSockets(3,0,3,0),
+                    new ColorGroupSockets(3,2,0,1),
                 };
             }
         }
@@ -108,6 +414,15 @@ namespace AllForOne.SimpleEXtensions
             }
             return false;
         }
+        public bool IsTabFull(string tabName)
+        {
+            foreach (var tab in FullTabs)
+            {
+                if (tab.Name != tabName)
+                    continue;
+            }
+            return false;
+        }
 
         public void MarkTabAsFull(string tabName, string itemMetadata)
         {
@@ -140,11 +455,11 @@ namespace AllForOne.SimpleEXtensions
                 new StashingRule(StashingCategory.Card, "3"),
                 //new StashingRule(StashingCategory.Prophecy, "1"),
                 new StashingRule(StashingCategory.Essence, "3"),
-                new StashingRule(StashingCategory.Jewel, "3"),
+                new StashingRule(StashingCategory.Jewel, "2"),
                 new StashingRule(StashingCategory.Map, "4"),
                 new StashingRule(StashingCategory.Fragment, "4"),
                 new StashingRule(StashingCategory.Leaguestone, "4"),
-                new StashingRule(StashingCategory.Other, "4"),
+                new StashingRule(StashingCategory.Other, "2"),
             };
         }
 
@@ -187,6 +502,7 @@ namespace AllForOne.SimpleEXtensions
                 new TogglableStashingRule(CurrencyNames.Harbinger, "1"),
                 new TogglableStashingRule(CurrencyNames.Engineer, "1"),
                 new TogglableStashingRule(CurrencyNames.Ancient, "1"),
+                new TogglableStashingRule(CurrencyNames.FracturingOrb, "1"),
             };
         }
 
@@ -376,7 +692,7 @@ namespace AllForOne.SimpleEXtensions
         public int MinCardSets { get; set; } = 5;
         public int MaxCardSets { get; set; } = 15;
 
-        public bool GcpEnabled { get; set; } = true;
+        public bool GcpEnabled { get; set; } = false;
         public int GcpMaxQ { get; set; } = 20;
         public int GcpMaxLvl { get; set; } = 19;
 
@@ -390,7 +706,7 @@ namespace AllForOne.SimpleEXtensions
         public ExchangeSettings JewelsExchange { get; set; } = new ExchangeSettings(100, 0);
         public ExchangeSettings ChanceExchange { get; set; } = new ExchangeSettings(100, 0);
         public ExchangeSettings ScouringsExchange { get; set; } = new ExchangeSettings(30, 30);
-        public ExchangeSettings RegretExchange { get; set; } = new ExchangeSettings(20, 40);
+        public ExchangeSettings RegretExchange { get; set; } = new ExchangeSettings(10, 120);
 
         public class ExchangeSettings
         {
@@ -538,7 +854,302 @@ namespace AllForOne.SimpleEXtensions
         public bool AutoDnd { get; set; }
         public string DndMessage { get; set; }
         public ObservableCollection<InventoryCurrency> InventoryCurrencies { get; set; }
+        public ObservableCollection<EquippedItem> Head { get; set; }
+        public ObservableCollection<EquippedItem> LeftHand { get; set; }
+        public ObservableCollection<EquippedItem> RightHand { get; set; }
+        public ObservableCollection<EquippedItem> Chest { get; set; }
+        public ObservableCollection<EquippedItem> Gloves { get; set; }
+        public ObservableCollection<EquippedItem> Boots { get; set; }
+        public ObservableCollection<EquippedItem> Belt { get; set; }
+        public ObservableCollection<EquippedItem> Neck { get; set; }
+        public ObservableCollection<EquippedItem> LeftRing { get; set; }
+        public ObservableCollection<EquippedItem> RightRing { get; set; }
+        public ObservableCollection<EquippedItem> Flask_1 { get; set; }
+        public ObservableCollection<EquippedItem> Flask_2 { get; set; }
+        public ObservableCollection<EquippedItem> Flask_3 { get; set; }
+        public ObservableCollection<EquippedItem> Flask_4 { get; set; }
+        public ObservableCollection<EquippedItem> Flask_5 { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy_lvl_1_12 { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy_lvl_12_24 { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy_lvl_24_38 { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy { get; set; }
+        public ObservableCollection<GemsInItems> GemsEquipped { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_lvl_1_12 { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_lvl_12_24 { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_lvl_24_38 { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_lvl_38 { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_main { get; set; }
 
+        public ObservableCollection<ColorGroupSockets> ColorGroup_lvl_1_12 { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_lvl_12_24 { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_lvl_24_38 { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_lvl_38 { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_main { get; set; }
+
+        public class GemsInItems
+        {
+            private string _name;
+            private bool _available;
+            private int _lvltoequip;
+            private int _socketcolor;
+
+            private readonly Dictionary<int,SocketColor> _inverter = new Dictionary<int,SocketColor>
+            {
+                {1, SocketColor.Red},
+                {2, SocketColor.Green},
+                {3, SocketColor.Blue},
+                {0, SocketColor.None},
+            };
+
+            private readonly Dictionary<SocketColor, int> _converter = new Dictionary<SocketColor, int>
+            {
+                { SocketColor.Red, 1 },
+                { SocketColor.Green, 2 },
+                { SocketColor.Blue, 3 },
+                { SocketColor.None, 0 },
+            };
+
+            public string Name
+            {
+                get => _name;
+                set => _name = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            }
+
+            public bool Available
+            {
+                get => _available;
+                set => _available = value;
+            }
+
+            public int LevelToEquip
+            {
+                get => _lvltoequip;
+                set => _lvltoequip = value;
+            }
+
+            public SocketColor Color
+            {
+                get => _inverter[_socketcolor];
+                set => _socketcolor = _converter[value];
+            }
+
+        public GemsInItems()
+            {
+                Name = "Gem";
+                Available = false;
+                LevelToEquip = 1;
+                Color = SocketColor.None;
+            }
+
+            public GemsInItems(string name,int lvltoequip, SocketColor color = SocketColor.None, bool available = true)
+            {
+                Name = name;
+                Available = available;
+                LevelToEquip = lvltoequip;
+                Color = color;
+            }
+        }
+        
+        public class EquippedItem
+        {
+            private double _score;
+            private int _links;
+            private int _redSockets;
+            private int _greenSockets;
+            private int _blueSockets;
+
+            public double Score
+            {
+                get => _score;
+                set => _score = value;
+            }
+            public int Links
+            {
+                get => _links;
+                set => _links = value;
+            }
+            public int RedSockets
+            {
+                get => _redSockets;
+                set => _redSockets = value;
+            }
+            public int GreenSockets
+            {
+                get => _greenSockets;
+                set => _greenSockets = value;
+            }
+            public int BlueSockets
+            {
+                get => _blueSockets;
+                set => _blueSockets = value;
+            }
+            public EquippedItem()
+            {
+                Score = 0;
+                Links = 0;
+                RedSockets = 0;
+                GreenSockets = 0;
+                BlueSockets = 0;
+            }
+
+            public EquippedItem(double score,int links,int redSockets, int greenSockets, int blueSockets)
+            {
+                Score = score;
+                Links = links;
+                RedSockets = redSockets;
+                GreenSockets = greenSockets;
+                BlueSockets = blueSockets;
+            }
+        }
+
+        public class ColorGroupSockets
+        {
+            private bool _isHead;
+            private bool _isLeftHand;
+            private bool _isRightHand;
+            private bool _isChest;
+            private bool _isGloves;
+            private bool _isBoots;
+            private bool _available;
+            private int _links;
+            private int _redSockets;
+            private int _greenSockets;
+            private int _blueSockets;
+
+            public bool IsBoots
+            {
+                get => _isBoots;
+                set => _isBoots = value;
+            }
+            public bool IsGloves
+            {
+                get => _isGloves;
+                set => _isGloves = value;
+            }
+            public bool IsChest
+            {
+                get => _isChest;
+                set => _isChest = value;
+            }
+            public bool IsRightHand
+            {
+                get => _isRightHand;
+                set => _isRightHand = value;
+            }
+            public bool IsLeftHand
+            {
+                get => _isLeftHand;
+                set => _isLeftHand = value;
+            }
+            public bool IsHead
+            {
+                get => _isHead;
+                set => _isHead = value;
+            }
+            public bool Available
+            {
+                get => _available;
+                set => _available = value;
+            }
+            public int Links
+            {
+                get => _links;
+                set => _links = value;
+            }
+            public int RedSockets
+            {
+                get => _redSockets;
+                set => _redSockets = value;
+            }
+            public int GreenSockets
+            {
+                get => _greenSockets;
+                set => _greenSockets = value;
+            }
+            public int BlueSockets
+            {
+                get => _blueSockets;
+                set => _blueSockets = value;
+            }
+            public ColorGroupSockets()
+            {
+                Links = 0;
+                RedSockets = 0;
+                GreenSockets = 0;
+                BlueSockets = 0;
+                Available = false;
+                IsHead = false;
+                IsLeftHand = false;
+                IsRightHand = false;
+                IsChest = false;
+                IsGloves = false;
+                IsBoots = false;
+            }
+
+            public ColorGroupSockets(int links,int redSockets, int greenSockets,
+                int blueSockets, bool isHead = false, bool isLeftHand = false,
+                bool isRightHand = false, bool isChest = false, bool isGloves = false, bool isBoots = false, bool available = false)
+            {
+                Links = links;
+                Available = available;
+                RedSockets = redSockets;
+                GreenSockets = greenSockets;
+                BlueSockets = blueSockets;
+                IsHead = isHead;
+                IsLeftHand = isLeftHand;
+                IsRightHand = isRightHand;
+                IsChest = isChest;
+                IsGloves = isGloves;
+                IsBoots = isBoots;
+            }
+        }
+
+        public class GemsBuy
+        {
+            private string _name;
+            private bool _available;
+            private int _lvltoequip;
+            private bool _bought;
+            public string Name
+            {
+                get => _name;
+                set => _name = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            }
+
+            public bool Available
+            { 
+                get => _available;
+                set => _available = value;
+            }
+
+            public int LevelToEquip
+            {
+                get => _lvltoequip;
+                set => _lvltoequip = value;
+            }
+            public bool Bought
+            {
+                get => _bought;
+                set => _bought = value;
+            }
+
+            public GemsBuy()
+            {
+                Name = "Gem";
+                Available = false;
+                Bought = true;
+                LevelToEquip = 1;
+            }
+
+            public GemsBuy(string name, int lvltoequip, bool available = true, bool bought = false)
+            {
+                Name = name;
+                Available = available;
+                Bought = bought;
+                LevelToEquip = lvltoequip;
+            }
+        }
+        
         public class InventoryCurrency
         {
             public const string DefaultName = "CurrencyName";

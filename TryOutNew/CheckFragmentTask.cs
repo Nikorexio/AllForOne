@@ -41,12 +41,6 @@ namespace AllForOne.TryOutNew
                     ErrorManager.ReportError();
                     return true;
                 }
-                //if (StashUi.StashTabInfo.IsPremiumMap)
-                //{
-                //    GlobalLog.Error("Map stash tab is unsupported and there are no plans to support it in the future. Please remove it from stashing settings.");
-                //    BotManager.Stop();
-                //    return true;
-                //}
 
                 await Wait.LatencySleep();
                 await Wait.SleepSafe(200, 500);

@@ -132,13 +132,20 @@ namespace AllForOne.TryOutNew
             }
             if (area.IsTown || area.IsHideoutArea)
             {
-                if (_uptimeTimer.Elapsed.TotalSeconds >= 57600)
+
+                if (_uptimeTimer.Elapsed.TotalSeconds >= 46800)
                 {
+                    GlobalLog.Warn("Time is come ");
                     var err = LokiPoe.EscapeState.ExitGame();
                     if (err != LokiPoe.EscapeState.LogoutError.None)
                     {
                         GlobalLog.Error($"[Statistics] Exit game: \"{err}\".");
                     }
+                }
+
+                if (_uptimeTimer.Elapsed.TotalSeconds % 1800 == 0)
+                {
+                    LokiPoe.InGameState.ChatPanel.Chat("/clear");
                 }
                 GlobalLog.Info("[Statistics] Clearing inventory map positions.");
                 _inventoryMapPositions.Clear();

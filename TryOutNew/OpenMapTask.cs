@@ -315,16 +315,39 @@ namespace AllForOne.TryOutNew
                     var devicesMods = LokiPoe.InGameState.MasterDeviceUi.ZanaMods;
                     var usedMod = LokiPoe.InGameState.MasterDeviceUi.ZanaMods[0];
                     LokiPoe.InGameState.MasterDeviceUi.SelectZanaMod(usedMod);
+
+                    if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
+                        if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
+                            LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
+                    //if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
+                    //    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
+                    //        LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
+
                     activated = LokiPoe.InGameState.MasterDeviceUi.Activate();
 
                 }
                 else
                 {
+                    //if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
+                    //    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
+                    //        LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
+                    if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
+                        if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
+                            LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
+
                     activated = LokiPoe.InGameState.MasterDeviceUi.Activate();
                 }
             }
             else
             {
+
+                if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
+                    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
+                        LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
+                //if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
+                //    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
+                //        LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
+
                 activated = LokiPoe.InGameState.MapDeviceUi.Activate();
             }
 

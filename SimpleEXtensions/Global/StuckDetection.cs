@@ -224,6 +224,15 @@ namespace AllForOne.SimpleEXtensions.Global
                 Triggered?.Invoke(cache.StuckCount);
                 Utility.BroadcastMessage(null, TriggeredMessage);
                 Reset();
+                if (Settings.Instance.IsTabFull("1")||Settings.Instance.IsTabFull("3"))
+                {
+                    GlobalLog.Warn($"1 tab full? {Settings.Instance.IsTabFull("1")} " +
+                                   $"3 tab full? {Settings.Instance.IsTabFull("3")} " +
+                                   $"how much fast move errors: {ErrorManager.GetErrorCount("Full Tab")}");
+                    GlobalLog.Warn("TOO MUCH ERRORS, LEAVING");
+                    LokiPoe.Memory.Process.Kill();
+                }
+
             }
         }
 

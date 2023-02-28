@@ -76,6 +76,9 @@ namespace AllForOne.SimpleEXtensions
         [ItemMetadata("Metadata/Items/Currency/CurrencyModValues")]
         public static readonly string Divine;
 
+        [ItemMetadata("Metadata/Items/Currency/CurrencyFractureRare")]
+        public static readonly string FracturingOrb;
+
         [ItemMetadata("Metadata/Items/Currency/CurrencyAddModToRare")]
         public static readonly string Exalted;
 
@@ -196,6 +199,9 @@ namespace AllForOne.SimpleEXtensions
         [ItemMetadata("Metadata/Items/Currency/CurrencyAddModToRareShard")]
         public static readonly string ExaltedShard;
 
+        [ItemMetadata("Metadata/Items/Currency/CurrencyFractureRareShard")]
+        public static readonly string FracturingShard;
+
         [ItemMetadata("Metadata/Items/Currency/CurrencyDuplicateShard")]
         public static readonly string MirrorShard;
 
@@ -216,6 +222,45 @@ namespace AllForOne.SimpleEXtensions
 
         [ItemMetadata("Metadata/Items/Currency/CurrencyAfflictionOrbTrinkets")]
         public static readonly string DeliriumJeweller;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyInstillingOrb")]
+        public static readonly string InstillingOrb;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEnkindlingOrb")]
+        public static readonly string EnkindlingOrb;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyAtlasPassiveRefund")]
+        public static readonly string OrbOfUnmaking;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyUpgradeInfluenceMod")]
+        public static readonly string OrbOfDominance;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchRemoveMod")]
+        public static readonly string EldritchOrbOfAnnulment;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchRerollRare")]
+        public static readonly string EldritchChaosOrb;
+        
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchAddModToRare")]
+        public static readonly string EldritchExaltedOrb;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchEmber1")]
+        public static readonly string LesserEldritchEmber;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchEmber2")]
+        public static readonly string GreaterEldritchEmber;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchEmber3")]
+        public static readonly string GrandEldritchEmber;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchIchor1")]
+        public static readonly string LesserEldritchIchor;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchIchor2")]
+        public static readonly string GreaterEldritchIchor;
+
+        [ItemMetadata("Metadata/Items/Currency/CurrencyEldritchIchor3")]
+        public static readonly string GrandEldritchIchor;
 
         internal static Dictionary<string, string> ShardToCurrencyDict;
 
@@ -264,6 +309,7 @@ namespace AllForOne.SimpleEXtensions
                 [RegalShard] = Regal,
                 [ChaosShard] = Chaos,
                 [ExaltedShard] = Exalted,
+                [FracturingShard] = FracturingOrb,
                 [MirrorShard] = Mirror
             };
         }

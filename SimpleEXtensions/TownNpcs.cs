@@ -108,6 +108,24 @@ namespace AllForOne.SimpleEXtensions
             return null;
         }
 
+        public static TownNpc GetVendor()
+        {
+            var area = World.CurrentArea;
+
+            if (area.IsHideoutArea)
+            {
+                var npc = LokiPoe.ObjectManager.Objects.Closest<Npc>(n => n.IsTargetable && n.Name == "Lilly Roth");
+                if (npc == null)
+                {
+                    GlobalLog.Error("[GetSellVendor] Fail to find any targetable NPC in hideout.");
+                    return null;
+                }
+                return new TownNpc(npc.WalkablePosition());
+            }
+
+            GlobalLog.Error($"[GetSellVendor] Unsupported area for sell vendor \"{area.Name}\".");
+            return null;
+        }
         public static TownNpc GetCurrencyVendor()
         {
             var area = World.CurrentArea;
@@ -127,6 +145,36 @@ namespace AllForOne.SimpleEXtensions
                     case 8: return ClarissaA8;
                     case 7: return Yeena_A7;
                     case 6: return Bestel_A6;
+                    case 5: return Lani;
+                    case 4: return PetarusAndVanja;
+                    case 3: return Clarissa;
+                    case 2: return Yeena;
+                    case 1: return Nessa;
+                }
+            }
+            GlobalLog.Error($"[GetCurrencyVendor] Unsupported area for currency vendor \"{area.Name}\".");
+            return null;
+        }
+
+        public static TownNpc GetGemsVendor()
+        {
+            var area = World.CurrentArea;
+
+            if (area.IsHideoutArea)
+            {
+                GlobalLog.Error("[GetCurrencyVendor] Cannot buy currency in hideout.");
+                return null;
+            }
+            if (area.IsTown)
+            {
+                switch (area.Act)
+                {
+                    case 11: return Lani_A11;
+                    case 10: return Lani_A10;
+                    case 9: return PetarusAndVanja_A9;
+                    case 8: return ClarissaA8;
+                    case 7: return Yeena_A7;
+                    case 6: return LillyRoth;
                     case 5: return Lani;
                     case 4: return PetarusAndVanja;
                     case 3: return Clarissa;
@@ -179,6 +227,7 @@ namespace AllForOne.SimpleEXtensions
 
                 if (!await Inventories.FastMoveToVendor(itemPos))
                     return false;
+                await Wait.LatencySleep();
             }
 
             var gainedItems = new List<CachedItem>();
@@ -205,6 +254,76 @@ namespace AllForOne.SimpleEXtensions
 
             GlobalLog.Info($"[Events] Items sold ({soldItems.Count})");
             Utility.BroadcastMessage(null, Events.Messages.ItemsSoldEvent, soldItems, gainedItems);
+            return true;
+        }
+
+        public static async Task<bool> ChangeCards(List<Vector2i> itemPositions)
+        {
+            if (itemPositions == null)
+            {
+                GlobalLog.Error("[SellItems] Item list for sell is null.");
+                return false;
+            }
+            if (itemPositions.Count == 0)
+            {
+                GlobalLog.Error("[SellItems] Item list for sell is empty.");
+                return false;
+            }
+
+            var vendor = GetVendor();
+
+            if (vendor == null)
+                return false;
+
+            if (!await vendor.OpenTradePanel())
+                return false;
+
+            itemPositions.Sort(Position.Comparer.Instance);
+
+            var changeItems = new List<CachedItem>(itemPositions.Count);
+
+            foreach (var itemPos in itemPositions)
+            {
+                var item = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(itemPos);
+                if (item == null)
+                {
+                    GlobalLog.Error($"[SellItems] Fail to find item at {itemPos}. Skipping it.");
+                    continue;
+                }
+
+                changeItems.Add(new CachedItem(item));
+
+                if (LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items.Count != 0)
+                    LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+
+                await Wait.LatencySleep();
+
+                if (!await Inventories.FastMoveToTrade(itemPos))
+                    return false;
+
+                await Wait.LatencySleep();
+
+                if(LokiPoe.InGameState.CardTradeUi.Activate() != LokiPoe.InGameState.ActivateResult.None)
+                    ErrorManager.ReportError();
+
+                await Wait.LatencySleep();
+
+                if(LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove() != FastMoveResult.None)
+                    ErrorManager.ReportError();
+
+                await Wait.LatencySleep();
+            }
+
+            if (!await Wait.For(() => !LokiPoe.InGameState.SellUi.IsOpened, "sell panel closing"))
+            {
+                await Coroutines.CloseBlockingWindows();
+                return false;
+            }
+
+            // game needs some time do despawn sold items from inventory
+            await Wait.SleepSafe(200);
+
+            GlobalLog.Info($"[Events] Items sold ({changeItems.Count})");
             return true;
         }
     }
@@ -281,29 +400,32 @@ namespace AllForOne.SimpleEXtensions
                 return false;
 
             var dialog = DialogUi.DialogEntries.Find(d => d.Text.ContainsIgnorecase(partialDialogName))?.Text;
-            if (dialog == null)
-            {
-                QuestManager.UpdateStatesAndWaypoints();
-
-                await Wait.LatencySleep();
-                await Wait.LatencySleep();
-                GlobalLog.Error($"[Converse] Fail to find any dialog with \"{partialDialogName}\" in it.");
-                var err1 = LokiPoe.EscapeState.LogoutToTitleScreen();
-                if (err1 == LokiPoe.EscapeState.LogoutError.None)
-                {
-                    if (!await Wait.For(() => LokiPoe.IsInLoginScreen, "log out", 200, 5000))
-
-                        GlobalLog.Debug("[Logout] Player has been successfully logged out.");
-                    return true;
-                }
-                GlobalLog.Error($"[Logout] Fail to log out. Error: \"{err1}\".");
-                await Wait.SleepSafe(2000, 3000);
-                return false;
-            }
+            QuestManager.UpdateStatesAndWaypoints();
             var err = DialogUi.Converse(dialog);
             if (err != LokiPoe.InGameState.ConverseResult.None)
             {
                 GlobalLog.Error($"[Converse] Fail to converse \"{dialog}\". Error: \"{err}\".");
+                if (dialog == null)
+                {
+                    QuestManager.UpdateStatesAndWaypoints();
+
+                    await Wait.LatencySleep();
+                    await Wait.LatencySleep();
+                    await Wait.SleepSafe(2000, 3000);
+                    QuestManager.UpdateStatesAndWaypoints();
+                    GlobalLog.Error($"[Converse] Fail to find any dialog with \"{partialDialogName}\" in it.");
+                    var err1 = LokiPoe.EscapeState.LogoutToTitleScreen();
+                    if (err1 == LokiPoe.EscapeState.LogoutError.None)
+                    {
+                        if (!await Wait.For(() => LokiPoe.IsInLoginScreen, "log out", 200, 5000))
+
+                            GlobalLog.Debug("[Logout] Player has been successfully logged out.");
+                        return true;
+                    }
+                    GlobalLog.Error($"[Logout] Fail to log out. Error: \"{err1}\".");
+                    await Wait.SleepSafe(2000, 3000);
+                    return false;
+                }
                 return false;
             }
 
@@ -373,9 +495,11 @@ namespace AllForOne.SimpleEXtensions
             if (reward != null && reward.Contains("Book"))
             {
                 await Coroutines.FinishCurrentAction();
-
-                await Coroutines.CloseBlockingWindows();
-
+                if (!await Inventories.OpenInventory())
+                {
+                    ErrorManager.ReportError();
+                    return false;
+                }
                 await Helpers.UseQuestItem(itemMetadata);
                 //var bookId = Inventories.InventoryItems
                 //    .FirstOrDefault<Item>(i => i.FullName == reward).LocalId;
@@ -383,35 +507,50 @@ namespace AllForOne.SimpleEXtensions
                 //var res = InventoryUi.InventoryControl_Main.UseItem(bookId);
                 //GlobalLog.Warn(res);
 
-                await Coroutines.CloseBlockingWindows();
-
-                await Wait.For(() => !InventoryUi.IsOpened, "inventory panel closing");
-
                 await Wait.LatencySleep();
-
-                await Coroutines.FinishCurrentAction();
             }
-            await Coroutines.CloseBlockingWindows();
 
             await Wait.SleepSafe(750); //give a quest state time to update
-            await Coroutines.CloseBlockingWindows();
 
             await Wait.LatencySleep();
             await Wait.SleepSafe(1000);
 
+            var state = QuestManager.GetState(QuestManager._currentQuest);
+            GlobalLog.Warn($"Состояние квеста до обновления: {QuestManager._currentQuestState}");
             QuestManager.UpdateStatesAndWaypoints();
 
             await Wait.LatencySleep();
 
             GlobalLog.Warn($"Состояние квеста перед его сдачей: {QuestManager._currentQuestState}");
-            var state = QuestManager.GetState(QuestManager._currentQuest);
+            //state = QuestManager.GetState(QuestManager._currentQuest);
             GlobalLog.Warn($"Состояние квеста после его сдачи: {state}");
-            if (QuestManager._currentQuestState == state)
+            if (QuestManager._currentQuestState == state && !reward.ContainsIgnorecase("mirage"))
             {
                 GlobalLog.Warn("Состояния совпадают, перелогиниваемся");
                 StuckDetection.HandleStuck();
                 GlobalLog.Warn($"Состояние квеста после релога: {QuestManager.GetState(QuestManager._currentQuest)}");
             }
+
+            return true;
+        }
+
+        public async Task<bool> OpenTradePanel()
+        {
+            if (LokiPoe.InGameState.CardTradeUi.IsOpened)
+                return true;
+
+            GlobalLog.Debug($"[OpenTradePanel] Now going to open card trade dialog with {Position.Name}.");
+
+            if (!await Converse("Trade Divination Cards"))
+                return false;
+
+            if (!await Wait.For(() => LokiPoe.InGameState.CardTradeUi.IsOpened, "card trade panel opening"))
+                return false;
+
+            GlobalLog.Debug("[OpenTradePanel] card trade panel has been successfully opened.");
+
+            if (Settings.Instance.ArtificialDelays)
+                await Wait.ArtificialDelay();
 
             return true;
         }

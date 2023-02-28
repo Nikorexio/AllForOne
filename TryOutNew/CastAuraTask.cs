@@ -43,6 +43,23 @@ namespace AllForOne.TryOutNew
                 await CastAuras(auras);
             }
 
+            var skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalName == "BloodSandStance");
+
+            if (skill != null)
+            {
+                if (!LokiPoe.Me.HasBuff("Blood Stance"))
+                {
+                    skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalName == "BloodSandStance");
+                   
+                    var err1 = LokiPoe.InGameState.SkillBarHud.Use(skill.Slot, false);
+                    if (err1 == LokiPoe.InGameState.UseResult.None)
+                    {
+                        return false;
+                    }
+                   
+                }
+            }
+
             return false;
         }
 

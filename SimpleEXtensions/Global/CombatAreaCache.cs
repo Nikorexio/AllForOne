@@ -235,11 +235,26 @@ namespace AllForOne.SimpleEXtensions.Global
 
                 var pos = worldItem.WalkablePosition();
                 pos.Initialized = true; //disable walkable position searching for items
-                if (!IsPoeFiltered(worldItem) && itemFilter.Match(worldItem.Item, EvaluationType.PickUp))
+                if (!IsPoeFiltered(worldItem) && itemFilter.Match(worldItem.Item, EvaluationType.PickUp) && IsDeceptionContract(item))
                     Items.Add(new CachedWorldItem(id, pos, item.Size, item.Rarity));
 
                 _processedItems.Add(id);
             }
+        }
+
+        private static bool IsDeceptionContract(Item item)
+        {
+            if (item.Components?.HeistContractComponent == null)
+                return true;
+            if (item.Components?.HeistContractComponent?.JobsRequires == null)
+                return true;
+            var k = item.Components?.HeistContractComponent?.JobsRequires.TryGetValue("Deception", out int t);
+            if ( k != null)
+                if (k == true)
+                    return true;
+                else
+                    return false;
+            return false;
         }
 
         private static bool IsPoeFiltered(WorldItem item)
@@ -416,6 +431,11 @@ namespace AllForOne.SimpleEXtensions.Global
             }
 
             var pos = t.WalkablePosition(10, 20);
+            if (!pos.PathExists)
+            {
+                PlayerMoverManager.Current.MoveTowards(t.Position);
+            }
+            pos = t.WalkablePosition(10, 20);
             var dest = t.Destination ?? Dat.LookupWorldArea(1);
             var cachedTrans = new CachedTransition(id, pos, type, dest);
             AreaTransitions.Add(cachedTrans);

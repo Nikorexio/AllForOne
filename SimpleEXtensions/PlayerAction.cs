@@ -515,7 +515,7 @@ namespace AllForOne.SimpleEXtensions
             //await Wait.For(() => (portal = PortalInRangeOf(40)) != null, "portal spawning",100 ,2000);
             await Wait.For(() => 
             {
-                var p = portal.Fresh();
+                var p = portal.FreshPortal();
                 return p.IsTargetable && p.LeadsTo(a => a.IsMyHideoutArea || a.IsHideoutArea || a.IsTown);
             },
                 "hideout portal spawning", 200, 2200);

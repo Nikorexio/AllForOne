@@ -70,12 +70,21 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
-    <Reference Include="Tlaprof">
+    <Reference Include="Tlaprof, Version=0.3.20.30, Culture=neutral, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
       <HintPath>..\DreamPoeBot\Tlaprof.exe</HintPath>
     </Reference>
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Archnemesis\Archnemesis.cs" />
+    <Compile Include="Archnemesis\ArchnemesisSettings.cs" />
+    <Compile Include="Archnemesis\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Archnemesis\Models\ArchnemesisMod.cs" />
+    <Compile Include="Archnemesis\Models\Entity.cs" />
+    <Compile Include="Archnemesis\Models\Map.cs" />
     <Compile Include="AutoLogin\AutoLogin.cs" />
     <Compile Include="AutoLogin\Gui.xaml.cs">
       <DependentUpon>Gui.xaml</DependentUpon>
@@ -92,6 +101,11 @@
       <DependentUpon>DefaultMoverGui.xaml</DependentUpon>
     </Compile>
     <Compile Include="BankiMover\DefaultMoverSettings.cs" />
+    <Compile Include="DDRoutine\DDRoutine.cs" />
+    <Compile Include="DDRoutine\DDRoutineGui.xaml.cs">
+      <DependentUpon>DDRoutineGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="DDRoutine\DDRoutineSettings.cs" />
     <Compile Include="BankiRoutine\BankiRoutine.cs" />
     <Compile Include="BankiRoutine\BankiRoutineGui.xaml.cs">
       <DependentUpon>BankiRoutineGui.xaml</DependentUpon>
@@ -162,7 +176,10 @@
     <Compile Include="Monoliths\MonolithsSettings.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="QuestBot\BanditHelper.cs" />
+    <Compile Include="QuestBot\BuyGemTask.cs" />
+    <Compile Include="QuestBot\CheckForGemTask.cs" />
     <Compile Include="QuestBot\CorruptedAreaTask.cs" />
+    <Compile Include="QuestBot\EquipTask.cs" />
     <Compile Include="QuestBot\GemItemNames.cs" />
     <Compile Include="QuestBot\GrindingHandler.cs" />
     <Compile Include="QuestBot\Gui.xaml.cs">
@@ -276,6 +293,64 @@
     <Compile Include="ShaperBot\TrackMobTask.cs" />
     <Compile Include="ShaperBot\TransitionTriggerTask.cs" />
     <Compile Include="ShaperBot\TravelToHideoutTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\AreaInfo.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\BotStructure.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CachedObjects\CachedItem.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CachedObjects\CachedNetworkObject.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CachedObjects\CachedObject.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CachedObjects\CachedStrongbox.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CachedObjects\CachedTransition.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CachedObjects\CachedWorldItem.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\ClassExtensions.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\AssignMoveSkillTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\CastAuraTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\ClearCursorTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\CombatTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\CurrencyRestockTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\FallbackTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\HandleBlockingChestsTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\HandleBlockingObjectTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\IdTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\LeaveAreaTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\LootItemTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\OpenChestTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\PostCombatHookTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\SellTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\SortInventoryTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\StashTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\VendoringModules\CurrencyExchange.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\VendoringModules\VendoringModule.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CommonTasks\VendorTask.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\CurrencyNames.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Enums.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\ErrorManager.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\ErrorReporter.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\EventArgs.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Events.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\EXtensions.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\GlobalLog.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Global\CombatAreaCache.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Global\ComplexExplorer.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Global\ResurrectionLogic.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Global\StuckDetection.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Global\TrackMobLogic.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Global\Travel.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Interval.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Inventories.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\ITaskManagerHolder.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\MapNames.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Move.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\PlayerAction.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Positions\Position.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Positions\StaticPositions.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Positions\TgtPosition.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Positions\WalkablePosition.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Positions\WorldPosition.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Settings.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Tgt.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\TownNpcs.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\Wait.cs" />
+    <Compile Include="SimpleEXtensionsSimulacrum\World.cs" />
     <Compile Include="SimpleEXtensionsShaper\AreaInfo.cs" />
     <Compile Include="SimpleEXtensionsShaper\BotStructure.cs" />
     <Compile Include="SimpleEXtensionsShaper\CachedObjects\CachedItem.cs" />
@@ -336,6 +411,7 @@
     <Compile Include="SimpleEXtensions\AreaInfo.cs" />
     <Compile Include="SimpleEXtensions\BotStructure.cs" />
     <Compile Include="SimpleEXtensions\CachedObjects\CachedItem.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedNetworkObject.cs" />
     <Compile Include="SimpleEXtensions\CachedObjects\CachedObject.cs" />
     <Compile Include="SimpleEXtensions\CachedObjects\CachedStrongbox.cs" />
     <Compile Include="SimpleEXtensions\CachedObjects\CachedTransition.cs" />
@@ -392,6 +468,49 @@
     <Compile Include="SimpleEXtensions\TownNpcs.cs" />
     <Compile Include="SimpleEXtensions\Wait.cs" />
     <Compile Include="SimpleEXtensions\World.cs" />
+    <Compile Include="Simulacrum\ApplyIncubators.cs" />
+    <Compile Include="Simulacrum\CastAuraTask.cs" />
+    <Compile Include="Simulacrum\CombatTask.cs" />
+    <Compile Include="Simulacrum\DeviceAreaTask.cs" />
+    <Compile Include="Simulacrum\FallbackTask.cs" />
+    <Compile Include="Simulacrum\FinishMapTask.cs" />
+    <Compile Include="Simulacrum\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Simulacrum\MapData.cs" />
+    <Compile Include="Simulacrum\MapExplorationTask.cs" />
+    <Compile Include="Simulacrum\MapExtensions.cs" />
+    <Compile Include="Simulacrum\MapSettings.cs" />
+    <Compile Include="Simulacrum\OpenSimulacrumTask.cs" />
+    <Compile Include="Simulacrum\PostCombatHookTask.cs" />
+    <Compile Include="Simulacrum\ProximityTriggerTask.cs" />
+    <Compile Include="Simulacrum\SellMiscTask.cs" />
+    <Compile Include="Simulacrum\SimulacrumBot.cs" />
+    <Compile Include="Simulacrum\SimulacrumBotSettings.cs" />
+    <Compile Include="Simulacrum\SpecialObjectTask.cs" />
+    <Compile Include="Simulacrum\Statistics.cs" />
+    <Compile Include="Simulacrum\TakeSimulacrum.cs" />
+    <Compile Include="Simulacrum\TrackMobTask.cs" />
+    <Compile Include="Simulacrum\TransitionTriggerTask.cs" />
+    <Compile Include="Simulacrum\TravelToHideoutTask.cs" />
+    <Compile Include="SkillPlayerMoverBR\Helpers\MiscHelpers.cs" />
+    <Compile Include="SkillPlayerMoverBR\Helpers\MoveHelper.cs" />
+    <Compile Include="SkillPlayerMoverBR\Helpers\RoutineHelpers.cs" />
+    <Compile Include="SkillPlayerMoverBR\Helpers\SkillsHelpers.cs" />
+    <Compile Include="SkillPlayerMoverBR\SkillPlayerMover.cs" />
+    <Compile Include="SkillPlayerMoverBR\SkillPlayerMoverGui.xaml.cs">
+      <DependentUpon>SkillPlayerMoverGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="SkillPlayerMoverBR\SkillPlayerMoverSettings.cs" />
+    <Compile Include="SkillPlayerMoverGC\Helpers\MiscHelpers.cs" />
+    <Compile Include="SkillPlayerMoverGC\Helpers\MoveHelper.cs" />
+    <Compile Include="SkillPlayerMoverGC\Helpers\RoutineHelpers.cs" />
+    <Compile Include="SkillPlayerMoverGC\Helpers\SkillsHelpers.cs" />
+    <Compile Include="SkillPlayerMoverGC\SkillPlayerMoverGC.cs" />
+    <Compile Include="SkillPlayerMoverGC\SkillPlayerMoverGCGui.xaml.cs">
+      <DependentUpon>SkillPlayerMoverGCGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="SkillPlayerMoverGC\SkillPlayerMoverGCSettings.cs" />
     <Compile Include="TryOutNew\AffixData.cs" />
     <Compile Include="TryOutNew\AffixSettings.cs" />
     <Compile Include="TryOutNew\CastAuraTask.cs" />
@@ -425,6 +544,10 @@
     <Compile Include="TryOutNew\TravelToLabTask.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Page Include="Archnemesis\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="AutoLogin\Gui.xaml">
       <SubType>Designer</SubType>
       <Generator>XamlIntelliSenseFileGenerator</Generator>
@@ -434,6 +557,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="BankiMover\DefaultMoverGui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="DDRoutine\DDRoutineGui.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -481,10 +608,26 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Simulacrum\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="SkillPlayerMoverBR\SkillPlayerMoverGui.xaml">
+      <SubType>Designer</SubType>
+      <Generator>XamlIntelliSenseFileGenerator</Generator>
+    </Page>
+    <Page Include="SkillPlayerMoverGC\SkillPlayerMoverGCGui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="TryOutNew\Gui.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="SkillPlayerMoverBR\3rdparty.json" />
+    <None Include="SkillPlayerMoverBR\SkillPlayerMoverGui.baml" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

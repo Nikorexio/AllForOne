@@ -6,7 +6,7 @@ namespace AllForOne.SimpleEXtensionsShaper
 {
     public static class ErrorManager
     {
-        public const int MaxErrors = 10;
+        public const int MaxErrors = 5;
         public static int ErrorCount { get; private set; }
 
         private static readonly Dictionary<string, int> SpecificErrors = new Dictionary<string, int>();

@@ -8,7 +8,6 @@ namespace AllForOne.SimpleEXtensions.CachedObjects
     public class CachedObject : IEquatable<CachedObject>
     {
         private bool _ignored;
-
         public int Id { get; }
         public WalkablePosition Position { get; set; }
         public bool Unwalkable { get; set; }
@@ -25,6 +24,15 @@ namespace AllForOne.SimpleEXtensions.CachedObjects
 
                 _ignored = value;
             }
+        }
+
+        public CachedObject()
+        {
+        }
+
+        public CachedObject(WalkablePosition position)
+        {
+            Position = position;
         }
 
         public CachedObject(int id, WalkablePosition position)

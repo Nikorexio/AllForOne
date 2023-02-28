@@ -201,7 +201,7 @@ namespace AllForOne.SimpleEXtensionsShaper.Global
                     }
 
                     var transition = obj as AreaTransition;
-                    if (transition != null)
+                    if (transition != null && !transition.Metadata.Contains("SanctumWorldTransition"))
                     {
                         ProcessTransition(transition);
                     }
@@ -212,6 +212,7 @@ namespace AllForOne.SimpleEXtensionsShaper.Global
 
         private void WorldItemScan()
         {
+            var itemFilter = ItemEvaluator.Instance;
             var labels = GameController.Instance.Game.IngameState.IngameUi.ItemsOnGroundLabels.ToList();
            
             foreach (var obj in labels)
@@ -235,7 +236,7 @@ namespace AllForOne.SimpleEXtensionsShaper.Global
 
                 var pos = worldItem.WalkablePosition();
                 pos.Initialized = true; //disable walkable position searching for items
-                if (!IsPoeFiltered(worldItem)) 
+                if (!IsPoeFiltered(worldItem) && itemFilter.Match(worldItem.Item, EvaluationType.PickUp))
                     Items.Add(new CachedWorldItem(id, pos, item.Size, item.Rarity));
 
                 _processedItems.Add(id);

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Bot.Pathfinding;
@@ -14,11 +15,14 @@ namespace AllForOne.TryOutNew
 {
     public class SpecialObjectTask : ITask
     {
-        private const int MaxInteractionAttempts = 5;
+       private const int MaxInteractionAttempts = 10;
 
         private static readonly Interval TickInterval = new Interval(200);
 
         private static readonly List<CachedObject> Objects = new List<CachedObject>();
+        
+        private static bool Available = true;
+        private static bool DeAvailable = true;
 
         private static bool _enabled = true;
         private static CachedObject _current;
@@ -26,17 +30,40 @@ namespace AllForOne.TryOutNew
 
         public async Task<bool> Run()
         {
-            if (!_enabled || MapExplorationTask.MapCompleted || !World.CurrentArea.IsMap)
+            if (!_enabled || !World.CurrentArea.IsCombatArea)
                 return false;
+
+            var sanc = LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("Metadata/Terrain/Leagues/Sanctum/Objects/SanctumWorldTransition"));
+            if (sanc != null && Available) 
+            {
+                var posi = sanc.Position;
+                GlobalLog.Warn($"Blacklisting SanctumWorldTransition at {posi}");    
+                ExilePather.PolyPathfinder.AddObstacle(posi,25);
+                ExilePather.PolyPathfinder.UpdateObstacles();
+                Available = false;
+            }
+            else if (sanc != null && sanc.Components.TransitionableComponent?.Flag1 != 1 && DeAvailable)
+            {
+                var posi = sanc.Position;
+                GlobalLog.Warn($"Removing from blacklist SanctumWorldTransition at {posi}");    
+                ExilePather.PolyPathfinder.RemoveObstacle(posi);
+                ExilePather.PolyPathfinder.UpdateObstacles();
+                DeAvailable = false;
+            }
 
             if (_current == null)
             {
                 if ((_current = Objects.ClosestValid()) == null)
                     return false;
             }
-
-            var pos = _current.Position;
-            if (pos.IsFar || pos.IsFarByPath)
+         //   if (_current.Object.Components.TransitionableComponent.Flag1 != 1 && _current.Object.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks"))
+          //  {
+         //       _current.Ignored = true;
+           //     _current = null;
+           //     return true;
+          //  }
+           var pos = _current.Position;
+            if ((pos.IsFar || pos.IsFarByPath))// && !_current.Object.Metadata.Contains("SanctumWorldTransition"))
             {
                 if (!pos.TryCome())
                 {
@@ -47,13 +74,18 @@ namespace AllForOne.TryOutNew
                 return true;
             }
             var obj = _current.Object;
-            var canReach = ExilePather.PathExistsBetween(LokiPoe.MyPosition, obj.Position);
-            if (obj == null || !obj.IsTargetable)
+            
+            //GlobalLog.Warn((obj.Components.TransitionableComponent.Flag1 != 1 && obj.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks")));
+
+            if (obj == null || !obj.IsTargetable)// || (obj.Components.TransitionableComponent.Flag1 != 1 && obj.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks")))
             {
                 Objects.Remove(_current);
                 _current = null;
                 return true;
             }
+
+            //var canSee = ExilePather.CanObjectSee(LokiPoe.Me, obj);
+            var canReach = ExilePather.PathExistsBetween(LokiPoe.MyPosition, obj.Position);
 
             var name = _current.Position.Name;
 
@@ -70,6 +102,7 @@ namespace AllForOne.TryOutNew
             {
                 if (await obj.WalkablePosition(5, 20).TryComeAtOnce())
                 {
+
                     if (!await CraftingRecipeInteraction(obj))
                     {
                         await PlayerAction.Interact(obj);
@@ -83,8 +116,19 @@ namespace AllForOne.TryOutNew
                 await BetrayalInteraction();
             }
 
-            if (await PlayerAction.Interact(obj, () => !obj.Fresh().IsTargetable && !obj.Metadata.Contains("Metadata/Terrain/Leagues/Betrayal/Objects/BetrayalMakeChoice"),
-                                            $"\"{name}\" interaction", 1000))
+            if (obj.Metadata.Contains("EnvoyTangle"))
+            {
+                await PlayerAction.Interact(obj);
+                await obj.AsTownNpc().OpenDialogPanel();
+                await Coroutines.CloseBlockingWindows();
+                _current.Ignored = true;
+                _current = null;
+                return true;
+            }
+
+            if (await PlayerAction.Interact(obj,
+                    () => !obj.Fresh().IsTargetable,
+                    $"\"{name}\" interaction", 1000))
             {
                 if (_postInteraction != null)
                     await _postInteraction();
@@ -93,28 +137,53 @@ namespace AllForOne.TryOutNew
             {
                 await Wait.SleepSafe(500);
             }
+
             return true;
         }
 
         public void Tick()
         {
-            if (!_enabled || MapExplorationTask.MapCompleted)
+            if (!_enabled)
                 return;
-
             if (!TickInterval.Elapsed)
                 return;
-
-            if (!LokiPoe.IsInGame || !World.CurrentArea.IsMap)
+            if (!LokiPoe.IsInGame || !World.CurrentArea.IsCombatArea)
                 return;
+
+            var recipe = LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("Missions/CraftingUnlocks/"));
+            if (recipe != null)
+            {
+                if (recipe.Components.TransitionableComponent.Flag1 != 2)
+                {
+                    var id = recipe.Id;
+                    var cached = Objects.Find(s => s.Id == id);
+                    if (recipe.IsTargetable)
+                    {
+
+                        if (cached == null)
+                        {
+                            var pos = recipe.WalkablePosition(5, 20);
+                            Objects.Add(new CachedObject(recipe.Id, pos));
+                            GlobalLog.Warn($"[SpecialObjectTask] Registering {pos}");
+                        }
+                    }
+                    else
+                    {
+                        if (cached != null)
+                        {
+                            if (cached == _current) _current = null;
+                            Objects.Remove(cached);
+                        }
+                    }
+                }
+            }
 
             foreach (var obj in LokiPoe.ObjectManager.Objects)
             {
-                if (!SpecialObjectMetadata.Contains(obj.Metadata))
+                if (!SpecialObjectMetadata.Contains(obj.Name))
                     continue;
-
                 var id = obj.Id;
                 var cached = Objects.Find(s => s.Id == id);
-
                 if (obj.IsTargetable)
                 {
                     if (cached == null)
@@ -134,7 +203,7 @@ namespace AllForOne.TryOutNew
                 }
             }
         }
-
+            
         private static void Reset(string areaName)
         {
             _enabled = true;
@@ -177,7 +246,8 @@ namespace AllForOne.TryOutNew
 
         private static readonly HashSet<string> SpecialObjectMetadata = new HashSet<string>
         {
-            "Crafting Recipe",
+            "Metadata/NPC/Epilogue/EnvoyTangle",
+            //"Metadata/Terrain/Missions/CraftingUnlocks/",
             // Ivory Temple
             "Metadata/Terrain/EndGame/MapInnerTemple/Objects/BossFightInitiator",
 
@@ -283,6 +353,10 @@ namespace AllForOne.TryOutNew
                 GlobalLog.Info("[SpecialObjectTask] Reset.");
 
                 Reset(message.GetInput<string>());
+
+                Available = true;
+                DeAvailable = true;
+
 
                 if (_enabled)
                     GlobalLog.Info("[SpecialObjectTask] Enabled.");

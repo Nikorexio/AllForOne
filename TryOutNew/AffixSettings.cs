@@ -92,7 +92,7 @@ namespace AllForOne.TryOutNew
             AffixList.Add(new AffixData("of Impotence", "Players have X% less Area of Effect"));
             AffixList.Add(new AffixData("of Insulation", "Monsters have X% chance to Avoid Elemental Status Ailments"));
             AffixList.Add(new AffixData("of Lightning", "Area has patches of shocking ground"));
-            AffixList.Add(new AffixData("of Miring", "Player Dodge chance is Unlucky" + br + "Monsters have X% increased Accuracy Rating"));
+            AffixList.Add(new AffixData("of Miring", "Players have -X% to amount of Suppressed Spell Damage Prevented"));
             AffixList.Add(new AffixData("of Rust", "Players have X% reduced Block Chance" + br + "Players have X% less Armour"));
             AffixList.Add(new AffixData("of Smothering", "Players have X% less Recovery Rate of Life and Energy Shield"));
             AffixList.Add(new AffixData("of Toughness", "Monsters take X% reduced Extra Damage from Critical Strikes"));
@@ -103,6 +103,8 @@ namespace AllForOne.TryOutNew
             AffixList.Add(new AffixData("of Temporal Chains", "Players are Cursed with Temporal Chains"));
             AffixList.Add(new AffixData("of Vulnerability", "Players are Cursed with Vulnerability"));
             AffixList.Add(new AffixData("of Congealment", "Cannot Leech Life from Monsters" + br + "Cannot Leech Mana from Monsters"));
+            AffixList.Add(new AffixData("of Fatigue", "Players have X% less Cooldown Recovery Rate"));
+            //AffixList.Add(new AffixData("of Miring", "Players have -X% to amount of Suppressed Spell Damage Prevented"));
         }
 
         private void InitDict()

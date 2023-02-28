@@ -11,7 +11,7 @@ namespace AllForOne.SimpleEXtensions
 {
     public static class ErrorManager
     {
-        public const int MaxErrors = 10;
+        public const int MaxErrors = 5;
         public static int ErrorCount { get; private set; }
 
         private static readonly Dictionary<string, int> SpecificErrors = new Dictionary<string, int>();
@@ -54,6 +54,10 @@ namespace AllForOne.SimpleEXtensions
             SpecificErrors.TryGetValue(error, out var count);
             SpecificErrors[error] = ++count;
             GlobalLog.Error($"[ErrorManager] \"{error}\" error count: {count}");
+            if (error.Contains("Full Tab") && count >= 3)
+            {
+                StuckDetection.HandleStuck();
+            }
         }
 
         public static void ReportCriticalError()

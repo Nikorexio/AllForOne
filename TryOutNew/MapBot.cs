@@ -102,7 +102,8 @@ namespace AllForOne.TryOutNew
                 _coroutine = new Coroutine(() => MainCoroutine());
             }
 
-            ExilePather.Reload();
+            if (LokiPoe.IsInGame)
+                ExilePather.Reload();
 
             Events.Tick();
             _taskManager.Tick();
@@ -299,8 +300,8 @@ namespace AllForOne.TryOutNew
             _taskManager.Add(new CombatTask(60));
             _taskManager.Add(new PostCombatHookTask());
             _taskManager.Add(new LootItemTask()); 
-            _taskManager.Add(new LeaveAreaTask());
             _taskManager.Add(new SpecialObjectTask());
+            _taskManager.Add(new LeaveAreaTask());
             _taskManager.Add(new OpenChestTask());
             _taskManager.Add(new CombatTask(-1));
             //_taskManager.Add(new EnterTrialTask());
@@ -308,14 +309,15 @@ namespace AllForOne.TryOutNew
             _taskManager.Add(new SellTask());
             _taskManager.Add(new StashTask());
             _taskManager.Add(new CurrencyRestockTask());// viklychi
-            _taskManager.Add(new SortInventoryTask());
+            //_taskManager.Add(new SortInventoryTask());
             //_taskManager.Add(new CheckForGCP());
             _taskManager.Add(new CheckForCurrency());
             _taskManager.Add(new VendorTask());
+            _taskManager.Add(new SellMiscTask());
+            //_taskManager.Add(new SellMiscTask());
             _taskManager.Add(new TravelToHideoutTask());
             //_taskManager.Add(new SextantTask());
             _taskManager.Add(new SellMapTask());
-            _taskManager.Add(new SellMiscTask());
             _taskManager.Add(new CheckFragmentTask());
             _taskManager.Add(new TakeMapTask());
             //_taskManager.Add(new TravelToLabTask());

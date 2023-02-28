@@ -29,142 +29,146 @@ namespace AllForOne.TryOutNew
 
         private void InitList()
         {
-            MapList.Add(new MapData(MapNames.Mesa, 14, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Mesa, 11, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Vault, 15, MapType.Bossroom) { Unsupported = true });
             //MapList.Add(new MapData(MapNames.Palace, 1, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.UndergroundSea, 14, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Waterways, 3, MapType.Regular));
-            MapList.Add(new MapData(MapNames.Plateau, 6, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Plateau, 3, MapType.Bossroom));
 
-            MapList.Add(new MapData(MapNames.ArachnidTomb, 6, MapType.Bossroom)); //
+            MapList.Add(new MapData(MapNames.ArachnidTomb, 2, MapType.Bossroom)); //
             MapList.Add(new MapData(MapNames.Excavation,2, MapType.Complex)); //?
 
+            MapList.Add(new MapData(MapNames.ForbiddenWoods, 10, MapType.Bossroom)); //CHECK MAPTYPE!!!
+            MapList.Add(new MapData(MapNames.Courthouse, 12, MapType.Bossroom)); //CHECK MAPTYPE!!!
+            MapList.Add(new MapData(MapNames.PrimordialBlocks, 8, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Academy, 8, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.SpiderLair, 2, MapType.Multilevel));
+            MapList.Add(new MapData(MapNames.Coves, 3, MapType.Regular)); // CHECK MAPTYPE
             MapList.Add(new MapData(MapNames.Chateau,4, MapType.Regular)); //CHECK MAPTYPE
-            MapList.Add(new MapData(MapNames.Crater,5, MapType.Regular)); //CHECK MAPTYPE
-            MapList.Add(new MapData(MapNames.Pier,9, MapType.Regular)); //CHECK MAPTYPE
+            MapList.Add(new MapData(MapNames.Cage, 2, MapType.Bossroom));//CHECK MAPTYPE
+            MapList.Add(new MapData(MapNames.Crater,7, MapType.Regular)); //CHECK MAPTYPE
+            MapList.Add(new MapData(MapNames.Pier,5, MapType.Regular)); //CHECK MAPTYPE
             MapList.Add(new MapData(MapNames.Stagnation, 10, MapType.Regular)); //CHECK MAPTYPE!!!
             MapList.Add(new MapData(MapNames.Racecourse, 10, MapType.Regular)); //CHECK MAPTYPE!!!
-            MapList.Add(new MapData(MapNames.Leyline, 10, MapType.Regular)); //CHECK MAPTYPE!!!
-            MapList.Add(new MapData(MapNames.CastleRuins, 10, MapType.Regular)); //CHECK MAPTYPE!!!
-            MapList.Add(new MapData(MapNames.Silo, 12, MapType.Regular)); //CHECK MAPTYPE!!!!
+            MapList.Add(new MapData(MapNames.Leyline, 8, MapType.Regular)); //CHECK MAPTYPE!!!
+            MapList.Add(new MapData(MapNames.CastleRuins, 2, MapType.Regular)); //CHECK MAPTYPE!!!
             MapList.Add(new MapData(MapNames.Pen, 13, MapType.Regular)); //CHECK MAPTYPE!!!!
-            MapList.Add(new MapData(MapNames.SulphurVents, 13, MapType.Regular)); //CHECK MAPTYPE!!!!
+            MapList.Add(new MapData(MapNames.SulphurVents, 6, MapType.Regular)); //CHECK MAPTYPE!!!!
 
-            MapList.Add(new MapData(MapNames.Residence,9,MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.ForkingRiver, 15, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Bog, 8, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.ColdRiver, 10, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.ArachnidNest, 7, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Silo, 5, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Residence,4,MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.ForkingRiver, 2, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Bog, 5, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.ColdRiver, 12, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.ArachnidNest, 4, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.Basilica, 2, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Shrine, 5, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Shrine, 13, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.FloodedMine, 2, MapType.Regular));
             MapList.Add(new MapData(MapNames.Museum, 3, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.WastePool, 16, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.Reef, 3, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.Beach, 3, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Colosseum, 2, MapType.Multilevel));
-            //MapList.Add(new MapData(MapNames.Estuary, 3, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.MineralPools, 3, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Colosseum, 9, MapType.Multilevel));
+            MapList.Add(new MapData(MapNames.Estuary, 8, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.MineralPools, 7, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Ramparts, 16, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Necropolis, 7, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.MoonTemple, 2, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.ToxicSewer, 3, MapType.Regular));
+            MapList.Add(new MapData(MapNames.ToxicSewer, 16, MapType.Regular));
             MapList.Add(new MapData(MapNames.LavaChamber, 6, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Ghetto, 8, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Ghetto, 16, MapType.Regular));
             MapList.Add(new MapData(MapNames.Cemetery, 12, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Thicket, 2, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Mausoleum, 7, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Thicket, 4, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Mausoleum, 1, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.Conservatory, 4, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Temple, 5, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.OvergrownShrine, 6, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.Tower, 4, MapType.Multilevel));
-            //MapList.Add(new MapData(MapNames.Bazaar, 5, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Bazaar, 9, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Arena, 11, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.MudGeyser, 5, MapType.Bossroom)); //
-            //MapList.Add(new MapData(MapNames.Courtyard, 5, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Courtyard, 5, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Shore, 4, MapType.Regular));
-            //MapList.Add(new MapData(MapNames.Coves, 5, MapType.Regular));
-            MapList.Add(new MapData(MapNames.Promenade, 12, MapType.Regular));
-            MapList.Add(new MapData(MapNames.DrySea, 6, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Promenade, 6, MapType.Regular));
+            MapList.Add(new MapData(MapNames.DrySea, 11, MapType.Regular));
             //MapList.Add(new MapData(MapNames.TropicalIsland, 5, MapType.Multilevel));
-            MapList.Add(new MapData(MapNames.OvergrownRuin, 1, MapType.Multilevel));
-            //MapList.Add(new MapData(MapNames.Cage, 5, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.OvergrownRuin, 15, MapType.Multilevel));
             MapList.Add(new MapData(MapNames.Cells, 3, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.AridLake, 16, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.CrimsonTownship, 5, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.CitySquare, 6, MapType.Regular));
-            //MapList.Add(new MapData(MapNames.Channel, 6, MapType.Regular));
+            MapList.Add(new MapData(MapNames.CrimsonTownship, 8, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.CitySquare, 11, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Channel, 13, MapType.Regular));
             MapList.Add(new MapData(MapNames.BrambleValley, 2, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.JungleValley, 6, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Colonnade, 7, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Colonnade, 12, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Atoll, 4, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.DarkForest, 2, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Arcade, 15, MapType.Regular));
-            MapList.Add(new MapData(MapNames.Canyon, 8, MapType.Regular));
-            //MapList.Add(new MapData(MapNames.InfestedValley, 7, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Laboratory, 4, MapType.Bossroom) { UnsupportedBossroom = true });
+            MapList.Add(new MapData(MapNames.DarkForest, 9, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Arcade, 9, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Canyon, 14, MapType.Regular));
+            MapList.Add(new MapData(MapNames.InfestedValley, 11, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Laboratory, 5, MapType.Bossroom) { UnsupportedBossroom = true });
             //MapList.Add(new MapData(MapNames.Malformation, 7, MapType.Multilevel));
-            //MapList.Add(new MapData(MapNames.Sepulchre, 7, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Sepulchre, 3, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.BoneCrypt, 3, MapType.Regular));
             MapList.Add(new MapData(MapNames.Belfry, 11, MapType.Bossroom) { UnsupportedBossroom = true });
-            MapList.Add(new MapData(MapNames.Arsenal, 13, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Arsenal, 8, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Terrace, 1, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.Shipyard, 8, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Shipyard, 12, MapType.Regular));
             MapList.Add(new MapData(MapNames.Desert, 9, MapType.Regular));
-            MapList.Add(new MapData(MapNames.DefiledCathedral, 3, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Phantasmagoria, 4, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.DefiledCathedral, 10, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Phantasmagoria, 3, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Grotto, 15, MapType.Regular));
-            //MapList.Add(new MapData(MapNames.Volcano, 9, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Volcano, 6, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Marshes, 12, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.AncientCity, 8, MapType.Regular));
-            MapList.Add(new MapData(MapNames.Precinct, 11, MapType.Regular));
+            MapList.Add(new MapData(MapNames.AncientCity, 15, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Precinct, 7, MapType.Regular));
             //MapList.Add(new MapData(MapNames.Fields, 9, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Armoury, 14, MapType.Regular));
             MapList.Add(new MapData(MapNames.Dunes, 15, MapType.Regular));
-            MapList.Add(new MapData(MapNames.GraveTrough, 16, MapType.Regular));
+            MapList.Add(new MapData(MapNames.GraveTrough, 10, MapType.Regular));
             MapList.Add(new MapData(MapNames.Orchard, 13, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.Glacier, 10, MapType.Multilevel));
-            //MapList.Add(new MapData(MapNames.ForbiddenWoods, 10, MapType.Bossroom)); CHECK MAPTYPE!!!
             MapList.Add(new MapData(MapNames.AcidCaverns, 5, MapType.Regular));
-            //MapList.Add(new MapData(MapNames.Iceberg, 11, MapType.Regular));
-            MapList.Add(new MapData(MapNames.Villa, 9, MapType.Multilevel));
+            MapList.Add(new MapData(MapNames.Iceberg, 6, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Villa, 11, MapType.Multilevel));
             //MapList.Add(new MapData(MapNames.DesertSpring, 11, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Caldera, 3, MapType.Multilevel));
-            MapList.Add(new MapData(MapNames.Lair, 7, MapType.Multilevel));
-            MapList.Add(new MapData(MapNames.SpiderForest, 6, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.Graveyard, 11, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Wasteland, 8, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Lair, 13, MapType.Multilevel));
+            MapList.Add(new MapData(MapNames.SpiderForest, 2, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Graveyard, 16, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Wasteland, 11, MapType.Regular));
             MapList.Add(new MapData(MapNames.Dig, 9, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Foundry, 9, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Peninsula, 11, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Foundry, 15, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Peninsula, 6, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.UndergroundRiver, 10, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.VaalPyramid, 4, MapType.Multilevel));
-            //MapList.Add(new MapData(MapNames.FrozenCabins, 13, MapType.Multilevel)); CHECK MAPTYPE!!!
-            MapList.Add(new MapData(MapNames.Plaza, 14, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.FrozenCabins, 7, MapType.Multilevel)); //CHECK MAPTYPE!!!
+            MapList.Add(new MapData(MapNames.Plaza, 13, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Gardens, 10, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.Lookout, 13, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Carcass, 2, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Factory, 3, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.PrimordialPool, 4, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Lookout, 10, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Carcass, 14, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Factory, 7, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.PrimordialPool, 9, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.Strand, 1, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Maze, 8, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Maze, 14, MapType.Regular));
             MapList.Add(new MapData(MapNames.FungalHollow, 7, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.HauntedMansion, 14, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.BurialChambers, 14, MapType.Multilevel));
+            MapList.Add(new MapData(MapNames.HauntedMansion, 6, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.BurialChambers, 7, MapType.Multilevel));
             MapList.Add(new MapData(MapNames.Summit, 7, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.CoralRuins, 5, MapType.Regular));
+            MapList.Add(new MapData(MapNames.CoralRuins, 4, MapType.Regular));
             MapList.Add(new MapData(MapNames.CursedCrypt, 12, MapType.Regular));
-            //MapList.Add(new MapData(MapNames.IvoryTemple, 15, MapType.Complex));
+            MapList.Add(new MapData(MapNames.IvoryTemple, 5, MapType.Complex));
             MapList.Add(new MapData(MapNames.Barrows, 8, MapType.Complex));
-            MapList.Add(new MapData(MapNames.AshenWood, 14, MapType.Regular));
+            MapList.Add(new MapData(MapNames.AshenWood, 15, MapType.Regular));
             MapList.Add(new MapData(MapNames.Park, 3, MapType.Regular));
             MapList.Add(new MapData(MapNames.Wharf, 5, MapType.Regular));
-            MapList.Add(new MapData(MapNames.Alleyways, 11, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Alleyways, 2, MapType.Regular));
             //MapList.Add(new MapData(MapNames.Pit, 16, MapType.Regular));
-            MapList.Add(new MapData(MapNames.Port, 12, MapType.Bossroom));
-            //MapList.Add(new MapData(MapNames.SunkenCity, 16, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.LavaLake, 13, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Dungeon, 4, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Port, 3, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.SunkenCity, 14, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.LavaLake, 1, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Dungeon, 8, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.CrimsonTemple, 2, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.VaalTemple, 16, MapType.Bossroom));
 

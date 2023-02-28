@@ -1,0 +1,224 @@
+﻿<UserControl x:Class="AllForOne.Simulacrum.Gui"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:AllForOne.Simulacrum"
+             xmlns:mahapps="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DesignHeight="800"
+             d:DesignWidth="600"
+             mc:Ignorable="d">
+
+    <TabControl>
+
+        <TabControl.Resources>
+            <Style x:Key="DataGridCheckBoxStyle"
+                   BasedOn="{StaticResource MetroCheckBox}"
+                   TargetType="CheckBox">
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+        </TabControl.Resources>
+
+
+        <TabItem BorderThickness="1"
+                 DataContext="{x:Static local:SimulacrumBotSettings.Instance}"
+                 Header="Главное">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <GroupBox Grid.Row="0"
+                              Grid.Column="0"
+                              Header="Общие">
+
+                        <StackPanel Orientation="Vertical">
+
+                            <Grid Margin="0,5,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Row="0"
+                                           Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Text="Максимальный Тир Мапы(можно не трогать)" />
+
+                                <mahapps:NumericUpDown Grid.Row="0"
+                                                       Grid.Column="1"
+                                                       Margin="5,0,0,0"
+                                                       IsTabStop="False"
+                                                       Maximum="16"
+                                                       Minimum="1"
+                                                       Value="{Binding Path=MaxMapTier}" />
+
+                                <TextBlock Grid.Row="1"
+                                           Grid.Column="0"
+                                           Margin="0,5,0,0"
+                                           VerticalAlignment="Center"
+                                           Text="Осталось монстров" />
+
+                                <mahapps:NumericUpDown Grid.Row="1"
+                                                       Grid.Column="1"
+                                                       Margin="5,5,0,0"
+                                                       IsTabStop="False"
+                                                       Maximum="50"
+                                                       Minimum="0"
+                                                       Value="{Binding Path=MobRemaining}" />
+
+                                <TextBlock Grid.Row="2"
+                                           Grid.Column="0"
+                                           Margin="0,5,0,0"
+                                           VerticalAlignment="Center"
+                                           Text="Процент исследования" />
+
+                                <mahapps:NumericUpDown Grid.Row="2"
+                                                       Grid.Column="1"
+                                                       Margin="5,5,0,0"
+                                                       IsTabStop="False"
+                                                       Maximum="100"
+                                                       Minimum="0"
+                                                       Value="{Binding Path=ExplorationPercent}" />
+                            </Grid>
+
+                            <CheckBox Margin="0,10,0,0"
+                                      Content="Отслеживание монстров(Желательно)"
+                                      IsChecked="{Binding Path=TrackMob}" />
+
+                            <CheckBox Margin="0,5,0,0"
+                                      Content="Быстрые перемещения(ДА)"
+                                      IsChecked="{Binding Path=FastTransition}" />
+
+                            <CheckBox Margin="0,5,0,0"
+                                      Content="Строгое кол-во оставшихся монстров"
+                                      IsChecked="{Binding Path=StrictMobRemaining}" />
+
+                            <CheckBox Margin="0,5,0,0"
+                                      Content="Строгое исследование(%)"
+                                      IsChecked="{Binding Path=StrictExplorationPercent}" />
+                        </StackPanel>
+                    </GroupBox>
+                    
+                    <GroupBox Grid.Row="1"
+                              Grid.Column="0"
+                              Header="Остальное">
+
+                        <StackPanel Orientation="Vertical">
+
+                            <CheckBox Margin="0,5,0,0"
+                                      Content="Заходить в ХО?(ДА)"
+                                      IsChecked="{Binding Path=UseHideout}" />
+
+                            <CheckBox Margin="0,5,0,0"
+                                      Content="Игнорировать ауры не на скиллбаре?(НЕТ)"
+                                      IsChecked="{Binding Path=IgnoreHiddenAuras}" />
+
+
+
+                        </StackPanel>
+                    </GroupBox>
+                </Grid>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem BorderThickness="1"
+                 DataContext="{x:Static local:Statistics.Instance}"
+                 Header="Статистика">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Label Grid.Row="0"
+                           Grid.Column="0"
+                           Content="Зашёл в симуль:" />
+                    <Label Grid.Row="0"
+                           Grid.Column="1"
+                           Margin="5,0,0,0"
+                           Content="{Binding Path=TotalEntered, Mode=OneWay}" />
+
+                    <Label Grid.Row="1"
+                           Grid.Column="0"
+                           Content="Прошёл симуль:" />
+                    <Label Grid.Row="1"
+                           Grid.Column="1"
+                           Margin="5,0,0,0"
+                           Content="{Binding Path=TotalFinished, Mode=OneWay}" />
+
+                    <Label Grid.Row="2"
+                           Grid.Column="0"
+                           Content="Средний тир измерения(должен быть 17?)" />
+                    <Label Grid.Row="2"
+                           Grid.Column="1"
+                           Margin="5,0,0,0"
+                           Content="{Binding Path=AverageTierEntered, Mode=OneWay}" />
+
+                    <Label Grid.Row="3"
+                           Grid.Column="0"
+                           Margin="0,10,0,0"
+                           Content="Общее рабочее время:" />
+                    <Label Grid.Row="3"
+                           Grid.Column="1"
+                           Margin="5,10,0,0"
+                           Content="{Binding Path=TotalTimeSpent, Mode=OneWay}" />
+
+                    <Label Grid.Row="4"
+                           Grid.Column="0"
+                           Content="Время текущего забега:" />
+                    <Label Grid.Row="4"
+                           Grid.Column="1"
+                           Margin="5,0,0,0"
+                           Content="{Binding Path=CurrentTimeSpent, Mode=OneWay}" />
+
+                    <Label Grid.Row="5"
+                           Grid.Column="0"
+                           Content="Среднее время забега:" />
+                    <Label Grid.Row="5"
+                           Grid.Column="1"
+                           Margin="5,0,0,0"
+                           Content="{Binding Path=AverageTimeSpent, Mode=OneWay}" />
+
+                    <Label Grid.Row="6"
+                           Grid.Column="0"
+                           Content="Текущая Волна:" />
+                    <Label Grid.Row="6"
+                           Grid.Column="1"
+                           Margin="5,0,0,0"
+                           Content="{Binding Path=CurrentWave, Mode=OneWay}" />
+
+                    <Label Grid.Row="7"
+                           Grid.Column="0"
+                           Content="В среднем пройдено волн:" />
+                    <Label Grid.Row="7"
+                           Grid.Column="1"
+                           Margin="5,0,0,0"
+                           Content="{Binding Path=AverageWave, Mode=OneWay}" />
+                </Grid>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
+</UserControl>

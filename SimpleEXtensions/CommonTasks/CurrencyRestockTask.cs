@@ -2,6 +2,8 @@
 using System.Linq;
 using System.Threading.Tasks;
 using DreamPoeBot.Loki.Bot;
+using DreamPoeBot.Loki.Game;
+using DreamPoeBot.Loki.Game.Objects;
 
 namespace AllForOne.SimpleEXtensions.CommonTasks
 {

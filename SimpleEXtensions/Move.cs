@@ -28,7 +28,9 @@ namespace AllForOne.SimpleEXtensions
             if (!Towards(pos, destination))
             {
                 GlobalLog.Error($"[MoveTowardsWalkable] Unexpected error. Fail to move towards {destination} at {pos}");
-                ErrorManager.ReportError();
+                if(BotManager.Current.Name.ContainsIgnorecase("quest"))
+                    ErrorManager.ReportError("Find transition");
+                
             }
         }
 

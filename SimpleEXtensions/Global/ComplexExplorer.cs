@@ -4,8 +4,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using AllForOne.SimpleEXtensions.CachedObjects;
 using AllForOne.SimpleEXtensions.Positions;
+using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Game;
+using DreamPoeBot.Loki.RemoteMemoryObjects;
+using AllForOne.GCRoutine;
 
 namespace AllForOne.SimpleEXtensions.Global
 {
@@ -27,6 +30,7 @@ namespace AllForOne.SimpleEXtensions.Global
 
         // to prevent previous level explorer from ticking while we are taking transition to next level 
         private bool _disableTick;
+        private bool _sanctum = false;
 
         // to detect external exploration interruption (chicken, disconnect) in multilevel areas
         private WorldPosition _myLastPos;
@@ -59,7 +63,7 @@ namespace AllForOne.SimpleEXtensions.Global
 
             if (Settings.BasicExploration)
             {
-                if (!BasicExploration())
+                if (!await BasicExploration())
                     Finished = true;
             }
             else
@@ -70,9 +74,18 @@ namespace AllForOne.SimpleEXtensions.Global
             return true;
         }
 
-        private bool BasicExploration()
+        private async Task<bool> BasicExploration()
         {
             var explorer = BasicExplorer;
+
+            if (await HandleSanctumJump())
+            {
+                GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
+                    
+                //await EnterTransition();
+                //CombatAreaCache.Current.AreaTransitions.Remove(_transition);
+                return true;
+            }
 
             if (!explorer.HasLocation)
                 return false;
@@ -84,6 +97,7 @@ namespace AllForOne.SimpleEXtensions.Global
                 var percent = Math.Round(explorer.PercentComplete, 1);
                 GlobalLog.Debug($"[ComplexExplorer] Exploring to the location {location} ({distance}) [{percent} %].");
             }
+
             if (!PlayerMoverManager.MoveTowards(location))
             {
                 GlobalLog.Error($"[ComplexExplorer] MoveTowards failed for {location}. Adding this location to ignore list.");
@@ -97,6 +111,13 @@ namespace AllForOne.SimpleEXtensions.Global
             if (_myLastPos.Distance >= 100 && !_myLastPos.PathExists)
             {
                 GlobalLog.Error("[ComplexExplorer] Cannot pathfind to my last position. Now resetting current level and all visited transitions.");
+                
+                if (await HandleSanctumJump())
+                {
+                    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
+                    return true;
+                }
+
                 HandleExternalJump();
             }
 
@@ -110,8 +131,15 @@ namespace AllForOne.SimpleEXtensions.Global
                     return true;
                 }
             }
-            if (!BasicExploration())
+            if (!await BasicExploration())
             {
+                if (await HandleSanctumJump())
+                {
+                    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
+                    
+                    //await EnterTransition();
+                    return true;
+                }
                 if (_transition != null)
                 {
                     await EnterTransition();
@@ -129,22 +157,51 @@ namespace AllForOne.SimpleEXtensions.Global
                     return false;
                 }
             }
+            else
+            {
+                if (await HandleSanctumJump())
+                {
+                    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
+                    
+                    //await EnterTransition();
+                    return true;
+                }
+            }
             return true;
         }
-
+        
         private async Task EnterTransition()
         {
             var pos = _transition.Position;
+            var name = World.CurrentArea.Name;
+            if (_transition.Name.ContainsIgnorecase(name))
+            {
+                GlobalLog.Warn("START ENTER TRANSITION");
+            }
             if (pos.IsFar)
             {
                 if (!pos.TryCome())
                 {
-                    GlobalLog.Debug($"[ComplexExplorer] Fail to move to {pos}. Marking this transition as unwalkable.");
+                    GlobalLog.Debug(
+                        $"[ComplexExplorer] Fail to move to {pos}. Marking this transition as unwalkable.");
                     _transition.Unwalkable = true;
                     _transition = null;
                 }
-                return;
+                if (_transition != null)
+                {
+                    if (!_transition.Name.ContainsIgnorecase(name))
+                        return;
+                }
+                else
+                {
+                    return;
+                }
             }
+            if (_transition.Name.ContainsIgnorecase(name))
+            {
+                GlobalLog.Warn("AFTER TRY COME");
+            }
+
             var transitionObj = _transition.Object;
             if (transitionObj == null)
             {
@@ -152,6 +209,10 @@ namespace AllForOne.SimpleEXtensions.Global
                 _transition.Ignored = true;
                 _transition = null;
                 return;
+            }
+            if (_transition.Name.ContainsIgnorecase(name))
+            {
+                GlobalLog.Warn("AFTER NULLABLE");
             }
             if (!transitionObj.IsTargetable)
             {
@@ -172,10 +233,24 @@ namespace AllForOne.SimpleEXtensions.Global
                 await Wait.SleepSafe(1000);
                 return;
             }
+            if (_transition.Name.ContainsIgnorecase(name))
+            {
+                GlobalLog.Warn("AFTER ISTARGETABLE");
+            }
 
             _disableTick = true;
+
+            if (_transition.Name.ContainsIgnorecase(name))
+            {
+                GlobalLog.Warn("HEREEEEEEE");
+            }
+
             if (!await PlayerAction.TakeTransition(transitionObj))
             {
+                if (transitionObj.Metadata.ContainsIgnorecase(name))
+                {
+                    GlobalLog.Warn("PROBABLY TAKEN");
+                }
                 var attempts = ++_transition.InteractionAttempts;
                 GlobalLog.Error($"[ComplexExplorer] Fail to enter {pos}. Attempt: {attempts}/{MaxTransitionAttempts}");
                 if (attempts >= MaxTransitionAttempts)
@@ -187,20 +262,26 @@ namespace AllForOne.SimpleEXtensions.Global
                 else
                 {
                     await Wait.SleepSafe(500);
+                    if (_transition.Name.ContainsIgnorecase(name))
+                    {
+                        GlobalLog.Warn("ENTERED???");
+                    }
                 }
             }
             else
             {
                 PostEnter();
-
+                
                 GlobalLog.Info("[ComplexExplorer] LocalTransitionEntered event.");
                 LocalTransitionEntered?.Invoke();
                 Utility.BroadcastMessage(this, LocalTransitionEnteredMessage);
-
-                if (Settings.OpenPortals)
+                if (!_sanctum)
                 {
-                    GlobalLog.Info("[ComplexExplorer] Opening a portal.");
-                    await PlayerAction.CreateTownPortal();
+                    if (Settings.OpenPortals)
+                    {
+                        GlobalLog.Info("[ComplexExplorer] Opening a portal.");
+                        await PlayerAction.CreateTownPortal();
+                    }
                 }
             }
             _disableTick = false;
@@ -231,6 +312,59 @@ namespace AllForOne.SimpleEXtensions.Global
             }
             backTransition.LeadsBack = true;
             GlobalLog.Debug($"[ComplexExplorer] Marking {backTransition.Position} as back transition.");
+        }
+
+        private async Task<bool> HandleSanctumJump()
+        {
+            if (CombatAreaCache.Current.AreaTransitions.Count > 0)
+            {
+                var name = World.CurrentArea.Name;
+                //GlobalLog.Warn("HERE");
+                var transition = CombatAreaCache.Current.AreaTransitions.ClosestT(t => t.Name == name);
+                //GlobalLog.Warn("RIGHT");
+                if (transition != null)
+                {
+                    if (transition.Position.Distance < 80)
+                    {
+                       // GlobalLog.Warn("NOW");
+                        if (transition.Object.Metadata.Contains("SanctumReturnPortal"))
+                        {
+                            GlobalLog.Warn("FUCK");
+                            _transition = transition;
+                            GlobalLog.Warn("SHIT");
+
+                            await Coroutines.FinishCurrentAction();
+                            await Coroutines.FinishCurrentAction();
+
+                            GlobalLog.Warn(transition);
+                            GlobalLog.Warn(transition.Name);
+                            GlobalLog.Warn(transition.Position);
+                            GlobalLog.Warn($"Me - {LokiPoe.Me.Position}");
+                            _sanctum = true;
+
+                            await EnterTransition();
+
+                            _sanctum = false;
+
+                            await Coroutines.FinishCurrentAction();
+
+                            CombatAreaCache.Current.AreaTransitions.Remove(transition);
+                            double escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("Metadata/Terrain/Leagues/Sanctum/Objects/SanctumWorldTransition")).Position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+                            Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 30);
+                            if(!PlayerMoverManager.Current.MoveTowards(newPosition))
+                            {GlobalLog.Warn("failed move away");}
+                            _transition.Visited = true;
+                            _transition = null;
+                            //if (CombatAreaCache.Current.AreaTransitions.Any(a => a.))
+                            
+                            GlobalLog.Warn("HELL");
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
         }
 
         private void HandleExternalJump()
@@ -360,17 +494,17 @@ namespace AllForOne.SimpleEXtensions.Global
                         .FirstOrDefault(t =>
                             !t.Ignored && !t.Unwalkable &&
                             t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack &&
-                            t.Position.Name == Settings.PriorityTransition);
+                            t.Position.Name == Settings.PriorityTransition && !t.Name.ContainsIgnorecase("Sanctum"));
 
                     if (transition != null)
                         return transition;
                 }
-                return CombatAreaCache.Current.AreaTransitions.ClosestValid(t => t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack);
+                return CombatAreaCache.Current.AreaTransitions.ClosestValid(t => t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack && !t.Name.Contains("Sanctum"));
             }
         }
 
         private static CachedTransition BackTransition => CombatAreaCache.Current.AreaTransitions
-            .Where(t => t.Type == TransitionType.Local && !t.Visited)
+            .Where(t => t.Type == TransitionType.Local && !t.Visited && !t.Name.ContainsIgnorecase("Sanctum"))
             .ClosestValid();
 
         private class SettingsProvider
@@ -404,9 +538,9 @@ namespace AllForOne.SimpleEXtensions.Global
         public ExplorationSettings
         (
             bool basicExploration = true,
-            bool fastTransition = false,
+            bool fastTransition = true,
             bool backtracking = false,
-            bool openPortals = false,
+            bool openPortals = true,
             string priorityTransition = null,
             int tileKnownRadius = DefaultTileKnownRadius,
             int tileSeenRadius = DefaultTileSeenRadius

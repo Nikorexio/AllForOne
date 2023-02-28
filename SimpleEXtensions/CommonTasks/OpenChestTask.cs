@@ -3,11 +3,15 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using AllForOne.SimpleEXtensions.CachedObjects;
 using AllForOne.SimpleEXtensions.Global;
+using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Game;
+using DreamPoeBot.Loki.Game.GameData;
 using DreamPoeBot.Loki.Game.Objects;
+using Message = DreamPoeBot.Loki.Bot.Message;
 
 namespace AllForOne.SimpleEXtensions.CommonTasks
 {
@@ -25,7 +29,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
         private static readonly Interval TickInterval = new Interval(100);
 
         private static readonly Dictionary<int, Stopwatch> TemporaryIgnoredObjects = new Dictionary<int, Stopwatch>();
-        private static readonly TimeSpan IgnoringTime = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan IgnoringTime = TimeSpan.FromSeconds(4);
 
         //private static CachedObject _chest;
         private static CachedObject _specialChest;
@@ -239,15 +243,44 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 _strongbox = null;
                 return;
             }
-            if (await PlayerAction.Interact(boxObj))
+
+            var position = boxObj.Position;
+            GlobalLog.Warn($"Position before interact:{position}");
+            CombatAreaCache.Current.Strongboxes.Remove(_strongbox);
+            _strongbox = null;
+            if (await Coroutines.InteractWith(boxObj))
             {
-                if (await Wait.For(() => boxObj.IsLocked, "strongbox opening", 50, 100))
-                {
-                    //CombatAreaCache.Current.Strongboxes.Remove(_strongbox);
-                    //_strongbox = null;
-                }
-                return;
+                
             }
+            var box = LokiPoe.ObjectManager.Objects.Find(s => s.Position == position);
+            await Wait.LatencySleep();
+            var strong = new CachedStrongbox(box.Id, box.WalkablePosition(), Rarity.Rare);
+            _strongbox = strong;
+            GlobalLog.Warn($"_strong?:{_strongbox == null}");
+            boxObj = _strongbox.Object;
+            GlobalLog.Warn($"boxObj?:{boxObj == null}");
+
+            GlobalLog.Debug($"[Interact] has been successfully interacted.");
+            //if (CombatAreaCache.Current.Strongboxes.Contains(_strongbox))
+            //    CombatAreaCache.Current.Strongboxes.Remove(_strongbox);
+            GlobalLog.Warn($"boxObj.Id?:{boxObj.Id == null}");
+            if (IsTemporaryIgnored(boxObj.Id))
+                TemporaryIgnore(boxObj.Id);
+            _strongbox = null;
+
+            return ;
+            //if (await PlayerAction.Interact(boxObj))
+            //{
+
+            //    if (await Wait.For(() => boxObj.IsLocked, "strongbox opening", 50, 100))
+            //    {
+            //        TemporaryIgnore(_strongbox.Id);
+            //        //CombatAreaCache.Current.Strongboxes.Remove(_strongbox);
+            //        //_strongbox = null;
+            //    }
+            //    TemporaryIgnore(_strongbox.Id);
+                
+            //}
         }
 
         private static async Task ProcessShrine()

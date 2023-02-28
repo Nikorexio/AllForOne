@@ -136,6 +136,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 		    "Defiance Banner",
             "Dread Banner",
             "Zealotry",
+            "Tempest Shield",
 
             // heralds
             "Herald of Agony",

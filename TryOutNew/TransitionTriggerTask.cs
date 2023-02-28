@@ -21,54 +21,87 @@ namespace AllForOne.TryOutNew
 
         public async Task<bool> Run()
         {
+            //if (MapExplorationTask.MapCompleted)
+            //{
+            //    GlobalLog.Warn("[TransitionTriggerTask] We are here failFISH");
+            //    var trans = CombatAreaCache.Current.AreaTransitions.Find(a =>
+            //        a.Object.Metadata.ContainsIgnorecase("Metadata/MiscellaneousObjects/PortalToggleable")).Object;
+            //    GlobalLog.Warn($"transition :{trans}");
+            //    if (CombatAreaCache.Current.AreaTransitions.Any(a => a.Object.Metadata.ContainsIgnorecase("Metadata/MiscellaneousObjects/PortalToggleable")))
+            //    {
+            //        GlobalLog.Warn("[TransitionTriggerTask] PORTAL TO CONQUEROR");
+            //        if (!await PlayerAction.TakeTransition(trans))
+            //        {
+            //            GlobalLog.Error("FAIL");
+            //            await Wait.SleepSafe(500);
+            //            return false;
+            //        }
+                   
+            //    }
+            //    return true;
+            //}
+
             if (_triggerMetadata == null || _trigger == null || MapExplorationTask.MapCompleted)
-                return false;
+                    return false;
 
             if (!World.CurrentArea.IsMap)
                 return false;
 
             var pos = _trigger.Position;
+
             if (pos.IsFar)
             {
                 if (!pos.TryCome())
                 {
-                    GlobalLog.Error($"[TransitionTriggerTask] Fail to move to {pos}. Transition trigger is unwalkable. Bot will not be able to enter a bossroom.");
+                    GlobalLog.Error(
+                        $"[TransitionTriggerTask] Fail to move to {pos}. Transition trigger is unwalkable. Bot will not be able to enter a bossroom.");
                     _triggerMetadata = null;
                 }
+
                 return true;
             }
+
             var triggerObj = _trigger.Object;
             if (triggerObj == null || !triggerObj.IsTargetable)
             {
-                if (CombatAreaCache.Current.AreaTransitions.Any(a => a.Type == TransitionType.Local && a.Position.Distance <= 50))
+                if (CombatAreaCache.Current.AreaTransitions.Any(a =>
+                        a.Type == TransitionType.Local && a.Position.Distance <= 50))
                 {
                     GlobalLog.Debug("[TransitionTriggerTask] Area transition has been successfully unlocked.");
                     _triggerMetadata = null;
                     return true;
                 }
+
                 ++_waitCount;
                 if (_waitCount > MaxTransitionWaits)
                 {
-                    GlobalLog.Error("[TransitionTriggerTask] Unexpected error. Waiting for area transition spawn timeout.");
+                    GlobalLog.Error(
+                        "[TransitionTriggerTask] Unexpected error. Waiting for area transition spawn timeout.");
                     _triggerMetadata = null;
                     return true;
                 }
-                GlobalLog.Debug($"[TransitionTriggerTask] Waiting for area transition spawn {_waitCount}/{MaxTransitionWaits}");
+
+                GlobalLog.Debug(
+                    $"[TransitionTriggerTask] Waiting for area transition spawn {_waitCount}/{MaxTransitionWaits}");
                 await Wait.StuckDetectionSleep(200);
                 return true;
             }
+
             var attempts = ++_trigger.InteractionAttempts;
             if (attempts > MaxInteractionAttempts)
             {
-                GlobalLog.Error("[TransitionTriggerTask] All attempts to interact with transition trigger have been spent.");
+                GlobalLog.Error(
+                    "[TransitionTriggerTask] All attempts to interact with transition trigger have been spent.");
                 _triggerMetadata = null;
                 return true;
             }
 
-            if (!await PlayerAction.Interact(triggerObj, () => !triggerObj.Fresh().IsTargetable, "transition trigger interaction", 500))
+            if (!await PlayerAction.Interact(triggerObj, () => !triggerObj.Fresh().IsTargetable,
+                    "transition trigger interaction", 500))
                 await Wait.SleepSafe(500);
 
             return true;
+        
         }
 
         public void Tick()

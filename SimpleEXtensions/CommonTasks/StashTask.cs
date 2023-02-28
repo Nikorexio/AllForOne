@@ -131,7 +131,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 }
                 if (!await Inventories.FastMoveFromInventory(itemPos))
                 {
-                    ErrorManager.ReportError();
+                    ErrorManager.ReportError("Full Tab");
                     return true;
                 }
                 GlobalLog.Info($"[Events] Item stashed ({item.FullName})");
@@ -148,7 +148,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 var itemType = item.Type.ItemType;
                 var metadata = item.Metadata;
 
-                if (itemType == ItemTypes.Currency)
+                if (itemType == ItemTypes.Currency || metadata.Contains("HeistCoin"))
                 {
                     if (metadata.Contains("Essence") || metadata.Contains("CorruptMonolith"))
                     {

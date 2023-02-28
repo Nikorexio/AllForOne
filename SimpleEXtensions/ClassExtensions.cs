@@ -129,6 +129,18 @@ namespace AllForOne.SimpleEXtensions
             //return LokiPoe.ObjectManager.Objects.Find(o => o.Position == obj.Position) as T;
         }
 
+        //[CanBeNull]
+        //public static T ClosestI<T>(this IEnumerable<int> collection) where T : NetworkObject
+        //{
+        //    T closest = null;
+        //    foreach (var element in collection)
+        //    {
+        //        if (closest == null || element.DistanceSqr < closest.DistanceSqr)
+        //            closest = element;
+        //    }
+        //    return closest;
+        //}
+
         [CanBeNull]
         public static T Closest<T>(this IEnumerable<T> collection) where T : NetworkObject
         {
@@ -136,6 +148,30 @@ namespace AllForOne.SimpleEXtensions
             foreach (var element in collection)
             {
                 if (closest == null || element.DistanceSqr < closest.DistanceSqr)
+                    closest = element;
+            }
+            return closest;
+        }
+
+        [CanBeNull]
+        public static T ClosestF<T>(this IEnumerable<T> collection) where T : CachedObject
+        {
+            T closest = null;
+            foreach (var element in collection)
+            {
+                if (closest == null || element.Position.Distance < closest.Position.Distance)
+                    closest = element;
+            }
+            return closest;
+        }
+
+        [CanBeNull]
+        public static T ClosestN<T>(this IEnumerable<T> collection) where T : CachedNetworkObject
+        {
+            T closest = null;
+            foreach (var element in collection)
+            {
+                if (closest == null || element.Distance < closest.Distance)
                     closest = element;
             }
             return closest;
@@ -187,6 +223,21 @@ namespace AllForOne.SimpleEXtensions
         }
 
         [CanBeNull]
+        public static T ClosestT<T>(this IEnumerable<T> collection, Func<T, bool> match) where T : CachedObject
+        {
+            T closest = null;
+            foreach (var element in collection)
+            {
+                if (match(element))
+                {
+                    if (closest == null || element.Position.DistanceSqr < closest.Position.DistanceSqr)
+                        closest = element;
+                }
+            }
+            return closest;
+        }
+
+        [CanBeNull]
         public static T Closest<T>(this IEnumerable collection, Func<T, bool> match) where T : NetworkObject
         {
             T closest = null;
@@ -230,6 +281,8 @@ namespace AllForOne.SimpleEXtensions
             return null;
         }
 
+        
+
         [CanBeNull]
         public static T FirstOrDefault<T>(this IEnumerable collection, Func<T, bool> match) where T : class
         {
@@ -240,6 +293,20 @@ namespace AllForOne.SimpleEXtensions
                     return t;
             }
             return null;
+        }
+
+        //[CanBeNull]
+        public static KeyValuePair<Vector2i, Item> FirstOrDefaultS(this Dictionary<Vector2i, Item> collection, Func<KeyValuePair<Vector2i, Item>, bool> match) //where T : class
+        {
+            foreach (var element in collection)
+            {
+                var t = element;
+                if (match(t))
+                    return t;
+            }
+
+            return new KeyValuePair<Vector2i, Item>();
+            //return null;
         }
 
         public static bool Any<T>(this IEnumerable collection, Func<T, bool> match) where T : class

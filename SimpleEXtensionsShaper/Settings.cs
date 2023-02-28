@@ -378,13 +378,17 @@ namespace AllForOne.SimpleEXtensionsShaper
         public int GcpMaxQ { get; set; } = 19;
         public int GcpMaxLvl { get; set; } = 19;
 
-        public string CurrencyExchangeAct { get; set; } = "5";
-        public ExchangeSettings TransExchange { get; set; } = new ExchangeSettings(160, 5);
-        public ExchangeSettings AugsExchange { get; set; } = new ExchangeSettings(120, 10);
-        public ExchangeSettings AltsExchange { get; set; } = new ExchangeSettings(100, 10);
-        public ExchangeSettings JewsExchange { get; set; } = new ExchangeSettings(100, 0);
-        public ExchangeSettings ChancesExchange { get; set; } = new ExchangeSettings(100, 0);
-        public ExchangeSettings ScoursExchange { get; set; } = new ExchangeSettings(30, 5);
+        public string CurrencyExchangeAct { get; set; } = "10";
+        public ExchangeSettings WisdomExchange { get; set; } = new ExchangeSettings(90, 20);
+        public ExchangeSettings PortalExchange { get; set; } = new ExchangeSettings(70, 20);
+        public ExchangeSettings TransmuteExchange { get; set; } = new ExchangeSettings(160, 10);
+        public ExchangeSettings AugmentExchange { get; set; } = new ExchangeSettings(120, 4);
+        public ExchangeSettings AlterExchange { get; set; } = new ExchangeSettings(100, 20);
+        public ExchangeSettings JewelsExchange { get; set; } = new ExchangeSettings(100, 0);
+        public ExchangeSettings ChanceExchange { get; set; } = new ExchangeSettings(100, 0);
+        public ExchangeSettings ScouringsExchange { get; set; } = new ExchangeSettings(30, 30);
+        public ExchangeSettings RegretExchange { get; set; } = new ExchangeSettings(10, 120);
+
 
         public class ExchangeSettings
         {

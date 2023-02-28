@@ -9,6 +9,7 @@ using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.GameData;
 using DreamPoeBot.Loki.Game.Objects;
 using AllForOne.SimpleEXtensionsShaper;
+using AllForOne.TryOutNew;
 using StashUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.StashUi;
 
 namespace AllForOne.SimpleEXtensionsShaper.CommonTasks
@@ -22,7 +23,7 @@ namespace AllForOne.SimpleEXtensionsShaper.CommonTasks
         {
             var area = World.CurrentArea;
 
-            if (!area.IsTown && !area.IsHideoutArea)
+            if ((!area.IsTown && !area.IsHideoutArea))
                 return false;
 
             var itemsToStash = new List<StashItem>();

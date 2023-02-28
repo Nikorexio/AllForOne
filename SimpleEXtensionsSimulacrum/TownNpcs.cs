@@ -1,0 +1,513 @@
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using AllForOne.QuestBot;
+using AllForOne.SimpleEXtensionsSimulacrum.CachedObjects;
+using AllForOne.SimpleEXtensionsSimulacrum.Positions;
+using DreamPoeBot.Common;
+using DreamPoeBot.Loki.Bot;
+using DreamPoeBot.Loki.Game;
+using DreamPoeBot.Loki.Game.Objects;
+using DialogUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.NpcDialogUi;
+using InventoryUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.InventoryUi;
+using RewardUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.RewardUi;
+using SellUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.SellUi;
+
+namespace AllForOne.SimpleEXtensionsSimulacrum
+{
+    public static class TownNpcs
+    {
+        public static readonly TownNpc DyingExile = new TownNpc(new WalkablePosition("Dying Exile", 329, 246));
+
+        public static readonly TownNpc Nessa = new TownNpc(new WalkablePosition("Nessa", 346, 270));
+        public static readonly TownNpc Bestel = new TownNpc(new WalkablePosition("Bestel", 362, 247));
+        public static readonly TownNpc Tarkleigh = new TownNpc(new WalkablePosition("Tarkleigh", 381, 183));
+
+        public static readonly TownNpc Greust = new TownNpc(new WalkablePosition("Greust", 203, 268));
+        public static readonly TownNpc Eramir = new TownNpc(new WalkablePosition("Eramir", 159, 278));
+        public static readonly TownNpc Yeena = new TownNpc(new WalkablePosition("Yeena", 153, 338));
+        public static readonly TownNpc Silk = new TownNpc(new WalkablePosition("Silk", 179, 338));
+        public static readonly TownNpc Helena = new TownNpc(new WalkablePosition("Helena", 167, 247));
+
+        public static readonly TownNpc Clarissa = new TownNpc(new WalkablePosition("Clarissa", 248, 445));
+        public static readonly TownNpc Hargan = new TownNpc(new WalkablePosition("Hargan", 372, 471));
+        public static readonly TownNpc Maramoa = new TownNpc(new WalkablePosition("Maramoa", 374, 419));
+        public static readonly TownNpc Grigor = new TownNpc(new WalkablePosition("Grigor", 218, 502));
+
+        public static readonly TownNpc Kira = new TownNpc(new WalkablePosition("Kira", 160, 506));
+        public static readonly TownNpc PetarusAndVanja = new TownNpc(new WalkablePosition("Petarus and Vanja", 213, 552));
+        public static readonly TownNpc Tasuni = new TownNpc(new WalkablePosition("Tasuni", 407, 447));
+        public static readonly TownNpc Dialla = new TownNpc(new WalkablePosition("Lady Dialla", 555, 505));
+        public static readonly TownNpc Oyun = new TownNpc(new WalkablePosition("Oyun", 566, 498));
+
+        public static readonly TownNpc Utula = new TownNpc(new WalkablePosition("Utula", 352, 318));
+        public static readonly TownNpc Lani = new TownNpc(new WalkablePosition("Lani", 370, 310));
+        public static readonly TownNpc Vilenta = new TownNpc(new WalkablePosition("Vilenta", 413, 316));
+        public static readonly TownNpc Bannon = new TownNpc(new WalkablePosition("Bannon", 411, 341));
+
+        public static readonly TownNpc Bestel_A6 = new TownNpc(new WalkablePosition("Bestel", 360, 385));
+        public static readonly TownNpc Tarkleigh_A6 = new TownNpc(new WalkablePosition("Tarkleigh", 390, 321));
+        public static readonly TownNpc LillyRoth = new TownNpc(new WalkablePosition("Lilly Roth", 336, 395));
+
+        public static readonly TownNpc Yeena_A7 = new TownNpc(new WalkablePosition("Yeena", 566, 632));
+        public static readonly TownNpc Eramir_A7 = new TownNpc(new WalkablePosition("Eramir", 573, 572));
+        public static readonly TownNpc Helena_A7 = new TownNpc(new WalkablePosition("Helena", 586, 626));
+        public static readonly TownNpc WeylamRoth = new TownNpc(new WalkablePosition("Weylam Roth", 532, 410));
+
+        public static readonly TownNpc ClarissaA8 = new TownNpc(new WalkablePosition("Clarissaa", 239, 451));
+        public static readonly TownNpc Hargan_A8 = new TownNpc(new WalkablePosition("Hargan", 373, 471));
+        public static readonly TownNpc Maramoa_A8 = new TownNpc(new WalkablePosition("Maramoa", 373, 418));
+
+        public static readonly TownNpc Tasuni_A9 = Tasuni;
+        public static readonly TownNpc PetarusAndVanja_A9 = new TownNpc(new WalkablePosition("Petarus and Vanja", 160, 527));
+        public static readonly TownNpc Irasha = new TownNpc(new WalkablePosition("Irasha", 182, 558));
+
+        public static readonly TownNpc Lani_A10 = new TownNpc(new WalkablePosition("Lani", 431, 274));
+        public static readonly TownNpc LillyRoth_A10 = new TownNpc(new WalkablePosition("Lilly Roth", 448, 364));
+        public static readonly TownNpc WeylamRoth_A10 = new TownNpc(new WalkablePosition("Weylam Roth", 457, 356));
+
+        public static readonly TownNpc Lani_A11 = new TownNpc(new WalkablePosition("Lani", 770, 1056));
+
+        public static TownNpc GetSellVendor()
+        {
+            var area = World.CurrentArea;
+
+            if (area.IsHideoutArea)
+            {
+                var npc = LokiPoe.ObjectManager.Objects.Closest<Npc>(n => n.IsTargetable && n.Name != "Alva Valai");
+                if (npc == null)
+                {
+                    GlobalLog.Error("[GetSellVendor] Fail to find any targetable NPC in hideout.");
+                    return null;
+                }
+                return new TownNpc(npc.WalkablePosition());
+            }
+            if (area.IsTown)
+            {
+                switch (area.Act)
+                {
+                    case 11: return Lani_A11;
+                    case 10: return Lani_A10;
+                    case 9: return PetarusAndVanja_A9;
+                    case 8: return ClarissaA8;
+                    case 7: return Yeena_A7;
+                    case 6: return Bestel_A6;
+                    case 5: return Lani;
+                    case 4: return Kira;
+                    case 3: return Clarissa;
+                    case 2: return Greust;
+                    case 1: return Nessa;
+                }
+            }
+            GlobalLog.Error($"[GetSellVendor] Unsupported area for sell vendor \"{area.Name}\".");
+            return null;
+        }
+
+        public static TownNpc GetVendor()
+        {
+            var area = World.CurrentArea;
+
+            if (area.IsHideoutArea)
+            {
+                var npc = LokiPoe.ObjectManager.Objects.Closest<Npc>(n => n.IsTargetable && n.Name == "Lilly Roth");
+                if (npc == null)
+                {
+                    GlobalLog.Error("[GetSellVendor] Fail to find any targetable NPC in hideout.");
+                    return null;
+                }
+                return new TownNpc(npc.WalkablePosition());
+            }
+
+            GlobalLog.Error($"[GetSellVendor] Unsupported area for sell vendor \"{area.Name}\".");
+            return null;
+        }
+        public static TownNpc GetCurrencyVendor()
+        {
+            var area = World.CurrentArea;
+
+            if (area.IsHideoutArea)
+            {
+                GlobalLog.Error("[GetCurrencyVendor] Cannot buy currency in hideout.");
+                return null;
+            }
+            if (area.IsTown)
+            {
+                switch (area.Act)
+                {
+                    case 11: return Lani_A11;
+                    case 10: return Lani_A10;
+                    case 9: return PetarusAndVanja_A9;
+                    case 8: return ClarissaA8;
+                    case 7: return Yeena_A7;
+                    case 6: return Bestel_A6;
+                    case 5: return Lani;
+                    case 4: return PetarusAndVanja;
+                    case 3: return Clarissa;
+                    case 2: return Yeena;
+                    case 1: return Nessa;
+                }
+            }
+            GlobalLog.Error($"[GetCurrencyVendor] Unsupported area for currency vendor \"{area.Name}\".");
+            return null;
+        }
+
+        public static TownNpc GetGemsVendor()
+        {
+            var area = World.CurrentArea;
+
+            if (area.IsHideoutArea)
+            {
+                GlobalLog.Error("[GetCurrencyVendor] Cannot buy currency in hideout.");
+                return null;
+            }
+            if (area.IsTown)
+            {
+                switch (area.Act)
+                {
+                    case 11: return Lani_A11;
+                    case 10: return Lani_A10;
+                    case 9: return PetarusAndVanja_A9;
+                    case 8: return ClarissaA8;
+                    case 7: return Yeena_A7;
+                    case 6: return LillyRoth;
+                    case 5: return Lani;
+                    case 4: return PetarusAndVanja;
+                    case 3: return Clarissa;
+                    case 2: return Yeena;
+                    case 1: return Nessa;
+                }
+            }
+            GlobalLog.Error($"[GetCurrencyVendor] Unsupported area for currency vendor \"{area.Name}\".");
+            return null;
+        }
+
+        public static async Task<bool> SellItems(List<Vector2i> itemPositions)
+        {
+            if (itemPositions == null)
+            {
+                GlobalLog.Error("[SellItems] Item list for sell is null.");
+                return false;
+            }
+            if (itemPositions.Count == 0)
+            {
+                GlobalLog.Error("[SellItems] Item list for sell is empty.");
+                return false;
+            }
+
+            var vendor = GetSellVendor();
+
+            if (vendor == null)
+                return false;
+
+            if (!await vendor.OpenSellPanel())
+                return false;
+
+            itemPositions.Sort(Position.Comparer.Instance);
+
+            var soldItems = new List<CachedItem>(itemPositions.Count);
+
+            foreach (var itemPos in itemPositions)
+            {
+                var item = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(itemPos);
+                if (item == null)
+                {
+                    GlobalLog.Error($"[SellItems] Fail to find item at {itemPos}. Skipping it.");
+                    continue;
+                }
+
+                soldItems.Add(new CachedItem(item));
+
+                if (!LokiPoe.InGameState.SellUi.TradeControl.InventoryControl_YourOffer.Inventory.CanFitItem(item.Size))
+                    break;
+
+                if (!await Inventories.FastMoveToVendor(itemPos))
+                    return false;
+                await Wait.LatencySleep();
+            }
+
+            var gainedItems = new List<CachedItem>();
+
+            foreach (var item in LokiPoe.InGameState.SellUi.TradeControl.InventoryControl_OtherOffer.Inventory.Items)
+            {
+                gainedItems.Add(new CachedItem(item));
+            }
+
+            var accepted = LokiPoe.InGameState.SellUi.TradeControl.Accept();
+            if (accepted != TradeResult.None)
+            {
+                GlobalLog.Error($"[SellItems] Fail to accept sell. Error: \"{accepted}\".");
+                return false;
+            }
+            if (!await Wait.For(() => !LokiPoe.InGameState.SellUi.IsOpened, "sell panel closing"))
+            {
+                await Coroutines.CloseBlockingWindows();
+                return false;
+            }
+
+            // game needs some time do despawn sold items from inventory
+            await Wait.SleepSafe(200);
+
+            GlobalLog.Info($"[Events] Items sold ({soldItems.Count})");
+            Utility.BroadcastMessage(null, Events.Messages.ItemsSoldEvent, soldItems, gainedItems);
+            return true;
+        }
+
+        public static async Task<bool> ChangeCards(List<Vector2i> itemPositions)
+        {
+            if (itemPositions == null)
+            {
+                GlobalLog.Error("[SellItems] Item list for sell is null.");
+                return false;
+            }
+            if (itemPositions.Count == 0)
+            {
+                GlobalLog.Error("[SellItems] Item list for sell is empty.");
+                return false;
+            }
+
+            var vendor = GetVendor();
+
+            if (vendor == null)
+                return false;
+
+            if (!await vendor.OpenTradePanel())
+                return false;
+
+            itemPositions.Sort(Position.Comparer.Instance);
+
+            var changeItems = new List<CachedItem>(itemPositions.Count);
+
+            foreach (var itemPos in itemPositions)
+            {
+                var item = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(itemPos);
+                if (item == null)
+                {
+                    GlobalLog.Error($"[SellItems] Fail to find item at {itemPos}. Skipping it.");
+                    continue;
+                }
+
+                changeItems.Add(new CachedItem(item));
+
+                if (LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items.Count != 0)
+                    LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+
+                await Wait.LatencySleep();
+
+                if (!await Inventories.FastMoveToTrade(itemPos))
+                    return false;
+
+                await Wait.LatencySleep();
+
+                if(LokiPoe.InGameState.CardTradeUi.Activate() != LokiPoe.InGameState.ActivateResult.None)
+                    ErrorManager.ReportError();
+
+                await Wait.LatencySleep();
+
+                if(LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove() != FastMoveResult.None)
+                    ErrorManager.ReportError();
+
+                await Wait.LatencySleep();
+            }
+
+            if (!await Wait.For(() => !LokiPoe.InGameState.SellUi.IsOpened, "sell panel closing"))
+            {
+                await Coroutines.CloseBlockingWindows();
+                return false;
+            }
+
+            // game needs some time do despawn sold items from inventory
+            await Wait.SleepSafe(200);
+
+            GlobalLog.Info($"[Events] Items sold ({changeItems.Count})");
+            return true;
+        }
+    }
+
+    public class TownNpc
+    {
+        private readonly NetworkObject _obj;
+
+        public readonly WalkablePosition Position;
+
+        public NetworkObject NpcObject
+        {
+            get => _obj ?? LokiPoe.ObjectManager.Objects.Find(o => o is Npc && Position.Name.Contains(o.Name));
+        }
+
+        public TownNpc(WalkablePosition position)
+        {
+            Position = position;
+        }
+
+        // Use NetworkObject.AsTownNpc()
+        internal TownNpc(NetworkObject obj)
+        {
+            _obj = obj;
+            Position = obj.WalkablePosition();
+        }
+
+        public async Task<bool> Talk()
+        {
+            await Position.TryComeAtOnce();
+
+            var npcObj = NpcObject;
+
+            if (npcObj == null)
+            {
+                GlobalLog.Error($"[Talk] Fail to find NPC with name \"{Position.Name}\".");
+                return false;
+            }
+            return await PlayerAction.Interact(npcObj, () => DialogUi.IsOpened || LokiPoe.InGameState.RewardUi.IsOpened, "dialog panel opening");
+        }
+
+        public async Task<bool> OpenDialogPanel()
+        {
+            if (!await Talk())
+                return false;
+
+            if (LokiPoe.InGameState.RewardUi.IsOpened || DialogUi.DialogDepth != 1)
+            {
+                const int attempts = 15;
+                for (int i = 1; i <= attempts; ++i)
+                {
+                    GlobalLog.Debug($"[OpenDialogPanel] Pressing ESC to close the topmost NPC dialog ({i}/{attempts}).");
+
+                    LokiPoe.Input.SimulateKeyEvent(Keys.Escape, true, false, false);
+                    await Wait.SleepSafe(200);
+
+                    if (!LokiPoe.InGameState.RewardUi.IsOpened && DialogUi.DialogDepth == 1)
+                        return true;
+                }
+                GlobalLog.Error("[OpenDialogPanel] Fail to bring dialog panel to the top.");
+                return false;
+            }
+
+            if (Settings.Instance.ArtificialDelays)
+                await Wait.LatencySleep();
+            await Wait.LatencySleep();
+
+            return true;
+        }
+
+        public async Task<bool> Converse(string partialDialogName)
+        {
+            if (!await OpenDialogPanel())
+                return false;
+
+            var dialog = DialogUi.DialogEntries.Find(d => d.Text.ContainsIgnorecase(partialDialogName))?.Text;
+            QuestManager.UpdateStatesAndWaypoints();
+            var err = DialogUi.Converse(dialog);
+            if (err != LokiPoe.InGameState.ConverseResult.None)
+            {
+                GlobalLog.Error($"[Converse] Fail to converse \"{dialog}\". Error: \"{err}\".");
+                if (dialog == null)
+                {
+                    QuestManager.UpdateStatesAndWaypoints();
+
+                    await Wait.LatencySleep();
+                    await Wait.LatencySleep();
+                    await Wait.SleepSafe(2000, 3000);
+                    QuestManager.UpdateStatesAndWaypoints();
+                    GlobalLog.Error($"[Converse] Fail to find any dialog with \"{partialDialogName}\" in it.");
+                    var err1 = LokiPoe.EscapeState.LogoutToTitleScreen();
+                    if (err1 == LokiPoe.EscapeState.LogoutError.None)
+                    {
+                        if (!await Wait.For(() => LokiPoe.IsInLoginScreen, "log out", 200, 5000))
+
+                            GlobalLog.Debug("[Logout] Player has been successfully logged out.");
+                        return true;
+                    }
+                    GlobalLog.Error($"[Logout] Fail to log out. Error: \"{err1}\".");
+                    await Wait.SleepSafe(2000, 3000);
+                    return false;
+                }
+                return false;
+            }
+
+            if (Settings.Instance.ArtificialDelays)
+                await Wait.ArtificialDelay();
+
+            return true;
+        }
+
+        private async Task<bool> OpenRewardPanel(string partialDialogName = null)
+        {
+            if (partialDialogName == null)
+                partialDialogName = "reward";
+
+            if (!await Converse(partialDialogName))
+                return false;
+
+            if (!await Wait.For(() => LokiPoe.InGameState.RewardUi.IsOpened, "reward panel opening"))
+                return false;
+
+            if (Settings.Instance.ArtificialDelays)
+                await Wait.ArtificialDelay();
+
+            return true;
+        }
+
+        public async Task<bool> OpenTradePanel()
+        {
+            if (LokiPoe.InGameState.CardTradeUi.IsOpened)
+                return true;
+
+            GlobalLog.Debug($"[OpenTradePanel] Now going to open card trade dialog with {Position.Name}.");
+
+            if (!await Converse("Trade Divination Cards"))
+                return false;
+
+            if (!await Wait.For(() => LokiPoe.InGameState.CardTradeUi.IsOpened, "card trade panel opening"))
+                return false;
+
+            GlobalLog.Debug("[OpenTradePanel] card trade panel has been successfully opened.");
+
+            if (Settings.Instance.ArtificialDelays)
+                await Wait.ArtificialDelay();
+
+            return true;
+        }
+
+        public async Task<bool> OpenSellPanel()
+        {
+            if (LokiPoe.InGameState.SellUi.IsOpened)
+                return true;
+
+            GlobalLog.Debug($"[OpenSellPanel] Now going to open sell dialog with {Position.Name}.");
+
+            if (!await Converse("Sell Items"))
+                return false;
+
+            if (!await Wait.For(() => LokiPoe.InGameState.SellUi.IsOpened, "sell panel opening"))
+                return false;
+
+            GlobalLog.Debug("[OpenSellPanel] Sell panel has been successfully opened.");
+
+            if (Settings.Instance.ArtificialDelays)
+                await Wait.ArtificialDelay();
+
+            return true;
+        }
+
+        public async Task<bool> OpenPurchasePanel()
+        {
+            if (LokiPoe.InGameState.PurchaseUi.IsOpened)
+                return true;
+
+            GlobalLog.Debug($"[OpenPurchasePanel] Now going to open purchase dialog with {Position.Name}.");
+
+            if (!await Converse("Purchase Items"))
+                return false;
+
+            if (!await Wait.For(() => LokiPoe.InGameState.PurchaseUi.IsOpened, "purchase panel opening"))
+                return false;
+
+            GlobalLog.Debug("[OpenPurchasePanel] Purchase panel has been successfully opened.");
+
+            if (Settings.Instance.ArtificialDelays)
+                await Wait.ArtificialDelay();
+
+            return true;
+        }
+    }
+}

@@ -2,7 +2,6 @@
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.GameData;
-using DreamPoeBot.Loki.Game.Objects;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +10,10 @@ using AllForOne.SimpleEXtensions.CachedObjects;
 using AllForOne.SimpleEXtensions.Global;
 using AllForOne.SimpleEXtensions.Positions;
 using DreamPoeBot.BotFramework;
+using DreamPoeBot.Loki.Components;
 using DreamPoeBot.Loki.Controllers;
+using DreamPoeBot.Loki.Game.NativeWrappers;
+using WorldItem = DreamPoeBot.Loki.Game.Objects.WorldItem;
 
 namespace AllForOne.SimpleEXtensions.CommonTasks
 {
@@ -20,11 +22,12 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 		private const int MaxItemPickupAttempts = 10;
 		private static readonly Interval LogInterval = new Interval(1000);
         private int attempts = 0;
+        private bool blob = false;
 
 		public static bool IsPoeFiltered(WorldItem worldItem) =>
             worldItem.Components.RenderComponent.InteractCenterWorld == Vector3.Zero;
 
-		private CachedWorldItem _item;
+        private CachedWorldItem _item;
 
         public async Task<bool> Run()
         {
@@ -34,7 +37,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 			{
                 return false;
 			}
-
+            List<MinimapIconWrapper> icons = LokiPoe.InstanceInfo.MinimapIcons.FindAll(i => i.MinimapIcon.Name.Contains("LootFilterLargeRedStar"));
             List<CachedWorldItem> items = CombatAreaCache.Current.Items;
             List<CachedWorldItem> validItems = new List<CachedWorldItem>();
             var allItems = items.FindAll(i => !i.Ignored && !i.Unwalkable);
@@ -48,7 +51,6 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             validItems = allItems.FindAll(i => !i.Ignored && !i.Unwalkable);
 
             var itToFarCount = allItems.Count - validItems.Count;
-            
 
             if (validItems.Count == 0)
             {
@@ -77,15 +79,20 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             //    return true;
             //}
 
-            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares) && _item.Position.Name != CurrencyNames.Mirror && _item.Position.Name != CurrencyNames.MirrorShard && _item.Position.Name != CurrencyNames.Exalted && _item.Position.Name != CurrencyNames.Divine)
+            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares) && _item.Position.Name != CurrencyNames.Mirror && _item.Position.Name != CurrencyNames.MirrorShard && _item.Position.Name != CurrencyNames.Exalted && _item.Position.Name != CurrencyNames.Divine && _item.Position.Name != CurrencyNames.FracturingOrb && _item.Position.Name != CurrencyNames.FracturingShard && _item.Rarity != Rarity.Quest && !(_item.Position.Name.ContainsIgnorecase("kalandra")))
             {
+                if (icons.Count != 0)
+                {
+                    blob = true;
+                    goto here;
+                }
                 GlobalLog.Warn($"[LootItemTask] No room in inventory for {_item.Position.Name}");
                 _item.Ignored = true;
                 _item = null;
                 return true;
             }
 
-            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares) && _item.Position.Name == CurrencyNames.Mirror && _item.Position.Name == CurrencyNames.MirrorShard && _item.Position.Name == CurrencyNames.Exalted && _item.Position.Name == CurrencyNames.Divine)
+            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares) && _item.Position.Name == CurrencyNames.Mirror && _item.Position.Name == CurrencyNames.MirrorShard && _item.Position.Name == CurrencyNames.Exalted && _item.Position.Name == CurrencyNames.Divine && _item.Position.Name != CurrencyNames.FracturingOrb && _item.Position.Name != CurrencyNames.FracturingShard && !(_item.Position.Name.ContainsIgnorecase("kalandra")))
             {
                 await Coroutines.FinishCurrentAction();
 
@@ -96,7 +103,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 }
 
                 var firstRarePos = Inventories.InventoryItems
-                    .Where(i => i.Rarity == Rarity.Normal || i.Rarity == Rarity.Magic || i.Rarity == Rarity.Rare).ToList()[0].LocationTopLeft;
+                    .Where(i => i.Rarity == Rarity.Normal || i.Rarity == Rarity.Magic || i.Rarity == Rarity.Rare || i.Name.ContainsIgnorecase("wisdom") || i.Name.ContainsIgnorecase("transmut") || i.Name.ContainsIgnorecase("augment")).ToList()[0].LocationTopLeft;
 
                 if (!await LokiPoe.InGameState.InventoryUi.InventoryControl_Main.PickItemToCursor(firstRarePos, false))
                 {
@@ -112,9 +119,69 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 MouseManager.PressLMB();
                 await Coroutines.FinishCurrentAction();
             }
-            await Coroutines.CloseBlockingWindows();
 
-			WalkablePosition pos = _item.Position;
+            if (!CanFit(_item.Size, Inventories.AvailableInventorySquares) && _item.Rarity == Rarity.Quest)
+            {
+                await Coroutines.FinishCurrentAction();
+
+                if (!await Inventories.OpenInventory())
+                {
+                    ErrorManager.ReportError();
+                    return true;
+                }
+
+                var firstRarePos = Inventories.InventoryItems
+                    .Where(i => (i.Rarity == Rarity.Normal || i.Rarity == Rarity.Magic || i.Rarity == Rarity.Rare) && (i.Size.X >= _item.Size.X && i.Size.Y >= _item.Size.Y)).ToList()[0].LocationTopLeft;
+
+                if (!await LokiPoe.InGameState.InventoryUi.InventoryControl_Main.PickItemToCursor(firstRarePos, false))
+                {
+                    ErrorManager.ReportError();
+                }
+
+                await Coroutines.CloseBlockingWindows();
+
+                await Wait.For(() => !LokiPoe.InGameState.InventoryUi.IsOpened, "inventory panel closing");
+
+                await Wait.LatencySleep();
+
+                MouseManager.PressLMB();
+                await Coroutines.FinishCurrentAction();
+            }
+            
+            here:
+            if (blob)
+            {
+                await Coroutines.FinishCurrentAction();
+
+                if (!await Inventories.OpenInventory())
+                {
+                    ErrorManager.ReportError();
+                    return true;
+                }
+
+                var firstRarePos = Inventories.InventoryItems
+                    .Where(i => (i.Rarity == Rarity.Normal || i.Rarity == Rarity.Magic || i.Rarity == Rarity.Rare || (i.Rarity == Rarity.Unique && i.ItemType != InventoryType.Belt && i.ItemType != InventoryType.PassiveTree)
+                                || i.Name.ContainsIgnorecase("wisdom") || i.Name.ContainsIgnorecase("transmut") || i.Name.ContainsIgnorecase("augment") || i.Name.ContainsIgnorecase("chaos") ||
+                                i.Name.ContainsIgnorecase("vaal") || i.Name.ContainsIgnorecase("regal") || i.Name.ContainsIgnorecase("regret") || i.Name.ContainsIgnorecase("horizon")
+                                || i.Name.ContainsIgnorecase("scouring")) && (i.Size.X >= _item.Size.X && i.Size.Y >= _item.Size.Y)).ToList()[0].LocationTopLeft;
+
+                if (!await LokiPoe.InGameState.InventoryUi.InventoryControl_Main.PickItemToCursor(firstRarePos, false))
+                {
+                    ErrorManager.ReportError();
+                }
+
+                await Coroutines.CloseBlockingWindows();
+
+                await Wait.For(() => !LokiPoe.InGameState.InventoryUi.IsOpened, "inventory panel closing");
+
+                await Wait.LatencySleep();
+
+                MouseManager.PressLMB();
+                await Coroutines.FinishCurrentAction();
+                blob = false;
+            }
+
+            WalkablePosition pos = _item.Position;
 
             pos.Come();
 

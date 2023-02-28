@@ -105,7 +105,7 @@ namespace AllForOne.GemLeveler
 			}
 		}
 
-		private void RemoveAllSkillGemButton_OnClick(object sender, RoutedEventArgs e)
+        private void RemoveAllSkillGemButton_OnClick(object sender, RoutedEventArgs e)
 		{
 			foreach (var item in AllSkillGemsComboBox.Items)
 			{

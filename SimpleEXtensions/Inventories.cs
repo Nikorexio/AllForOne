@@ -13,6 +13,10 @@ using AllForOne.SimpleEXtensions;
 using Cursor = DreamPoeBot.Loki.Game.LokiPoe.InGameState.CursorItemOverlay;
 using InventoryUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.InventoryUi;
 using StashUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.StashUi;
+using DreamPoeBot.BotFramework;
+using static DreamPoeBot.Loki.Game.LokiPoe.InGameState;
+using System.Threading;
+using System.Windows.Forms;
 
 namespace AllForOne.SimpleEXtensions
 {
@@ -73,6 +77,8 @@ namespace AllForOne.SimpleEXtensions
                     StuckDetection.HandleStuck();
                     return false;
                 }
+
+                await Wait.LatencySleep();
 
                 if (!await Wait.For(() => LokiPoe.InGameState.StashUi.StashTabInfo != null && LokiPoe.InGameState.StashUi.StashTabInfo.InventoryId != id, "stash tab switching"))
                     return false;
@@ -400,6 +406,49 @@ namespace AllForOne.SimpleEXtensions
             return false;
         }
 
+        public static async Task<bool> FastMoveToTrade(Vector2i itemPos)
+        {
+            var item = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(itemPos);
+            if (item == null)
+            {
+                GlobalLog.Error($"[FastMoveToVendor] Fail to find item at {itemPos} in player's inventory.");
+                return false;
+            }
+
+            var itemName = item.FullName;
+            GlobalLog.Debug($"[FastMoveToVendor] Fast moving \"{itemName}\" at {itemPos} from player's inventory.");
+
+            var err = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.FastMove(item.LocalId);
+            if (err != FastMoveResult.None)
+            {
+                GlobalLog.Error($"[FastMoveToVendor] Fast move error: \"{err}\".");
+                return false;
+            }
+
+            if (await Wait.For(() =>
+                {
+                    var movedItem =
+                        LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.FindItemByFullName(itemName);
+                    //var movedItem = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(itemPos);
+                    if (movedItem == null)
+                    {
+                        GlobalLog.Error("[FastMoveToVendor] Unexpected error. Item became null instead of transparent.");
+                        return false;
+                    }
+                    return movedItem != null;
+                }, "fast move"))
+            {
+                GlobalLog.Debug($"[FastMoveToVendor] \"{itemName}\" at {itemPos} has been successfully fast moved from player's inventory.");
+
+                if (Settings.Instance.ArtificialDelays)
+                    await Wait.ArtificialDelay();
+
+                return true;
+            }
+            GlobalLog.Error($"[FastMoveToVendor] Fast move timeout for \"{itemName}\" at {itemPos} in player's inventory.");
+            return false;
+        }
+
         public static async Task<bool> FastMoveToVendor(Vector2i itemPos)
         {
             var item = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(itemPos);
@@ -520,6 +569,56 @@ namespace AllForOne.SimpleEXtensions
             }
             GlobalLog.Error($"[FastMoveFromPremiumStashTab] Fast move timeout for \"{itemName}\" in \"{tabName}\" tab.");
             return false;
+        }
+
+        public static FastMoveResult FastMoveFromInvNoAffinity(int itemLocalId)
+        {
+            if (!LokiPoe.ProcessHookManager.IsEnabled)
+            {
+                return FastMoveResult.ProcessHookManagerNotEnabled;
+            }
+
+            LokiPoe.ProcessHookManager.ClearAllKeyStates();
+
+            var inventorySlotUiElement = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.InventorySlotUiElement;
+            var slot = inventorySlotUiElement.PlacementGraph.FirstOrDefaultS(s => s.Value.LocalId == itemLocalId);
+            var clickPos = inventorySlotUiElement.SlotClickLocation(slot.Key);
+
+            MouseManager.SetMousePosition(clickPos);
+            LokiPoe.ProcessHookManager.SetKeyState(Keys.ControlKey, short.MinValue);
+            LokiPoe.ProcessHookManager.SetKeyState(Keys.ShiftKey, short.MinValue);
+            Thread.Sleep(20);
+            MouseManager.ClickLMB(0, 0);
+            Thread.Sleep(5);
+            LokiPoe.ProcessHookManager.SetKeyState(Keys.ControlKey, 0);
+            LokiPoe.ProcessHookManager.SetKeyState(Keys.ShiftKey, 0);
+
+            return FastMoveResult.None;
+        }
+
+        public static FastMoveResult FastMoveFromVendorNoAffinity(int itemLocalId)
+        {
+            if (!LokiPoe.ProcessHookManager.IsEnabled)
+            {
+                return FastMoveResult.ProcessHookManagerNotEnabled;
+            }
+
+            LokiPoe.ProcessHookManager.ClearAllKeyStates();
+
+            var inventorySlotUiElement = PurchaseUi.InventoryControl.InventorySlotUiElement;
+            var slot = inventorySlotUiElement.PlacementGraph.FirstOrDefaultS(s => s.Value.LocalId == itemLocalId);
+            var clickPos = inventorySlotUiElement.SlotClickLocation(slot.Key);
+
+            MouseManager.SetMousePosition(clickPos);
+            LokiPoe.ProcessHookManager.SetKeyState(Keys.ControlKey, short.MinValue);
+            LokiPoe.ProcessHookManager.SetKeyState(Keys.ShiftKey, short.MinValue);
+            Thread.Sleep(20);
+            MouseManager.ClickLMB(0, 0);
+            Thread.Sleep(5);
+            LokiPoe.ProcessHookManager.SetKeyState(Keys.ControlKey, 0);
+            LokiPoe.ProcessHookManager.SetKeyState(Keys.ShiftKey, 0);
+
+            return FastMoveResult.None;
         }
 
         #endregion
