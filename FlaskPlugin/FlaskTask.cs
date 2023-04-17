@@ -133,10 +133,10 @@ namespace AllForOne.FlaskPlugin
                 Use(FlaskType.IstantManaFlask, $"we are at {manaPercent}% Mana");
             }
 
-            if (!LokiPoe.Me.HasAura(Constants.QsilverEffect))
-            {
-                Use(FlaskType.QuickSilverFlask, "let's move faster");
-            }
+            //if (!LokiPoe.Me.HasAura(Constants.QsilverEffect))
+            //{
+            //    Use(FlaskType.QuickSilverFlask, "let's move faster");
+            //}
 
         }
 

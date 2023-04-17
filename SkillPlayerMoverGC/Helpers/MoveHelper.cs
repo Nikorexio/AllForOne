@@ -45,6 +45,8 @@ namespace AllForOne.SkillPlayerMoverGC.Helpers
 
                 case "Frostblink":
                     return SkillPlayerMoverGCSettings.Instance.FbMinDistValue;
+				case "Bodyswap":
+                    return SkillPlayerMoverGCSettings.Instance.BsMinDistValue;
 
                 default:
                     return 1;
@@ -86,6 +88,8 @@ namespace AllForOne.SkillPlayerMoverGC.Helpers
 
                 case "Frostblink":
                     return SkillPlayerMoverGCSettings.Instance.FbMaxDistValue;
+				case "Bodyswap":
+                    return SkillPlayerMoverGCSettings.Instance.BsMaxDistValue;
 
                 default:
                     return 70;

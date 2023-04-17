@@ -9,6 +9,7 @@ namespace AllForOne.AutoPassives
 	public class Passive
 	{
 		public ushort Id { get; set; }
+		public ushort MasteryId { get; set; }
 	}
 
 	/// <summary>Settings for the Dev tab. </summary>

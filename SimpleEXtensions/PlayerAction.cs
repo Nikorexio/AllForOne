@@ -283,6 +283,7 @@ namespace AllForOne.SimpleEXtensions
                 return await TpToTown(forceNewPortal);
             }
             GlobalLog.Debug($"[TpToTown] We have been successfully teleported from \"{area.Name}\" to \"{newArea.Name}\".");
+            await Coroutines.CloseBlockingWindows();
             return true;
 
             //while (!LokiPoe.InGameState.IsRightPanelShown)
@@ -494,7 +495,7 @@ namespace AllForOne.SimpleEXtensions
                     return null;
 
                 await Coroutines.FinishCurrentAction();
-                await Wait.SleepSafe(100);
+                await Wait.SleepSafe(200);
 
                 var err = LokiPoe.InGameState.InventoryUi.InventoryControl_Main.UseItem(itemId);
                 if (err != UseItemResult.None)
@@ -551,12 +552,13 @@ namespace AllForOne.SimpleEXtensions
             var pos = portal.WalkablePosition();
             await DisableAlwaysHighlight();
             await pos.ComeAtOnce();
-            await Wait.SleepSafe(200);
+            await Wait.SleepSafe(250);
 
             GlobalLog.Debug($"[TakePortal] Now going to take portal to \"{pos.Name}\".");
 
             var hash = LokiPoe.LocalData.AreaHash;
 
+            await EnableAlwaysHighlight();
             if (!LokiPoe.Input.HighlightObject(portal))
                 return false;
 

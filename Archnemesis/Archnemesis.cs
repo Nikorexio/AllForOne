@@ -15,6 +15,7 @@ using DreamPoeBot.Loki.Coroutine;
 using Newtonsoft.Json;
 using DreamPoeBot.Loki.Game.Objects;
 using AllForOne.SimpleEXtensions.Global;
+using DreamPoeBot.Loki.Game.GameData;
 
 namespace AllForOne.Archnemesis
 {
@@ -31,6 +32,12 @@ namespace AllForOne.Archnemesis
         #endregion
         
         private static readonly ILog Log = Logger.GetLoggerInstanceForType();
+        static int curUncapFireRes = 0, curUncapColdRes = 0, curUncapLightningRes = 0, curUncapChaosRes = 0;
+        static int maxFireRes = 75;
+        static int maxColdRes = 75;
+        static int maxLightningRes = 75;
+        static int value = 0;
+        static private Dictionary<StatTypeGGG, int> charStats = new Dictionary<StatTypeGGG, int>();
         private Gui _instance;
         //private static List<ArchnemesisMod> _modDB;
 
@@ -111,7 +118,9 @@ namespace AllForOne.Archnemesis
         // We will choose the option with the higher score that is > 0
         private static int OptionScore(TangleAltar.Option option)
         {
-            var score = 0;
+            int score = 0;
+            int num;
+            charStats = LokiPoe.Me.Stats;
             // List of mods:
             // https://poedb.tw/us/Siege_of_the_Atlas#PrimordialAltar
             
@@ -137,7 +146,7 @@ namespace AllForOne.Archnemesis
             };
             var averageMods = new string[]
             {
-                "Eldritch Orb of Annulment","Divination Cards which rewards Basic Currency", "Orb of Annulment","Exalted Orb", "Exalted Orbs"
+                "Eldritch Orb of Annulment","Divination Cards which rewards Basic Currency", "Orb of Annulment","Exalted Orb", "Exalted Orbs", "Veiled", "veiled"
             };
             var goodGem = new string[]
             {
@@ -160,11 +169,37 @@ namespace AllForOne.Archnemesis
                 "Chaos Damage per second", "-3000 to Armour","-6000 to Armour","increased Flask Charges used", "Meteor"
             };
 
-            
-            if (option.Text.Any(t => goodMods.Any(t.Contains)))
+            if(charStats.TryGetValue(StatTypeGGG.UncappedFireDamageResistancePct, out value))
             {
-                score += 500;
+                curUncapFireRes = charStats[StatTypeGGG.UncappedFireDamageResistancePct];
+                GlobalLog.Warn($"CurUncappedFireRes{curUncapFireRes}");
+            }      	
+            if(charStats.TryGetValue(StatTypeGGG.UncappedColdDamageResistancePct, out value))
+            {
+                curUncapColdRes = charStats[StatTypeGGG.UncappedColdDamageResistancePct];
+                GlobalLog.Warn($"CurUncappedColdRes{curUncapColdRes}");
             }
+            if(charStats.TryGetValue(StatTypeGGG.UncappedLightningDamageResistancePct, out value))
+            {
+                curUncapLightningRes = charStats[StatTypeGGG.UncappedLightningDamageResistancePct];
+                GlobalLog.Warn($"CurUncappedLightningRes{curUncapLightningRes}");
+            }
+
+            if (charStats.TryGetValue(StatTypeGGG.MaximumFireDamageResistancePct, out value))
+            {
+                maxFireRes = charStats[StatTypeGGG.MaximumFireDamageResistancePct];
+            }
+            if (charStats.TryGetValue(StatTypeGGG.MaximumColdDamageResistancePct, out value))
+            {
+                maxColdRes = charStats[StatTypeGGG.MaximumColdDamageResistancePct];
+            }
+            if (charStats.TryGetValue(StatTypeGGG.MaximumLightningDamageResistancePct, out value))
+            {
+                maxLightningRes = charStats[StatTypeGGG.MaximumLightningDamageResistancePct];
+            }
+
+            if (option.Text.Any(t => goodMods.Any(t.Contains)))
+                score += 500;
             if (option.Text.Any(t => averageMods.Any(t.Contains)))
                 score += 100;
             if (option.Text.Any(t => goodGem.Any(t.Contains)))
@@ -180,6 +215,61 @@ namespace AllForOne.Archnemesis
                 GlobalLog.Warn("Do not take, chaos damage");
                 score = 0;
             }
+
+            if (GetModType(option) == ModTypes.Player)
+            {
+                if (option.Text.Any(t => t.Contains("% to Fire Resistance") && t.Contains("-")))
+                {
+                    var str = option.Text.FirstOrDefault(s => s.Contains("% to Fire Resistance") && s.Contains("-"));
+                    var success = int.TryParse(str.Substring(str.IndexOf("-")+1, str.IndexOf("%")-str.IndexOf("-")-1), out num);
+                    if (success)
+                    {
+                        var deres = num;
+                        curUncapFireRes -= deres;
+                        if (curUncapFireRes < 50 && curUncapFireRes < maxFireRes)
+                            score = 0;
+                    }
+                    else
+                    {
+                        GlobalLog.Warn("Somehow we are catched error in Archnemesis[234 line]");
+                    }
+                }
+
+                if (option.Text.Any(t => t.Contains("% to Lightning Resistance") && t.Contains("-")))
+                {
+                    var str = option.Text.FirstOrDefault(s => s.Contains("% to Lightning Resistance") && s.Contains("-"));
+                    var success = int.TryParse(str.Substring(str.IndexOf("-")+1, str.IndexOf("%")-str.IndexOf("-")-1), out num);
+                    if (success)
+                    {
+                        var deres = num;
+                        curUncapLightningRes -= deres;
+                        if (curUncapLightningRes < 50 && curUncapLightningRes < maxLightningRes)
+                            score = 0;
+                    }
+                    else
+                    {
+                        GlobalLog.Warn("Somehow we are catched error in Archnemesis[251 line]");
+                    }
+                }
+
+                if (option.Text.Any(t => t.Contains("% to Cold Resistance") && t.Contains("-")))
+                {
+                    var str = option.Text.FirstOrDefault(s => s.Contains("% to Cold Resistance") && s.Contains("-"));
+                    var success = int.TryParse(str.Substring(str.IndexOf("-")+1, str.IndexOf("%")-str.IndexOf("-")-1), out num);
+                    if (success)
+                    {
+                        var deres = num;
+                        curUncapColdRes -= deres;
+                        if (curUncapColdRes < 50 && curUncapColdRes < maxColdRes)
+                            score = 0;
+                    }
+                    else
+                    {
+                        GlobalLog.Warn("Somehow we are catched error in Archnemesis[268 line]");
+                    }
+                }
+            }
+
             if (option.Text.Any(t => bestMods.Any(t.Contains)))
             {
                 GlobalLog.Warn($"WOW DIVINES FINALLY");
@@ -189,7 +279,9 @@ namespace AllForOne.Archnemesis
                     GlobalLog.Warn(text);
                 }
             }
-            
+            if (GetModType(option) == ModTypes.Eldrich)
+                score *= 2;
+
             return score;
         }
 

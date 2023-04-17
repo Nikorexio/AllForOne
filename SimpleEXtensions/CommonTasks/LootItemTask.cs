@@ -27,6 +27,9 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 		public static bool IsPoeFiltered(WorldItem worldItem) =>
             worldItem.Components.RenderComponent.InteractCenterWorld == Vector3.Zero;
 
+        public static List<CachedWorldItem> items;
+        public static List<CachedWorldItem> validItems;
+
         private CachedWorldItem _item;
 
         public async Task<bool> Run()
@@ -37,9 +40,9 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 			{
                 return false;
 			}
-            List<MinimapIconWrapper> icons = LokiPoe.InstanceInfo.MinimapIcons.FindAll(i => i.MinimapIcon.Name.Contains("LootFilterLargeRedStar"));
-            List<CachedWorldItem> items = CombatAreaCache.Current.Items;
-            List<CachedWorldItem> validItems = new List<CachedWorldItem>();
+            List<MinimapIconWrapper> icons = LokiPoe.InstanceInfo.MinimapIcons.FindAll(i => i != null && i.MinimapIcon.Name.Contains("LootFilterLargeRedStar"));
+            items = CombatAreaCache.Current.Items;
+            validItems = new List<CachedWorldItem>();
             var allItems = items.FindAll(i => !i.Ignored && !i.Unwalkable);
             if (allItems.Count == 0)
             {

@@ -70,7 +70,7 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
-    <Reference Include="Tlaprof, Version=0.3.20.30, Culture=neutral, processorArchitecture=AMD64">
+    <Reference Include="Tlaprof, Version=0.3.20.36, Culture=neutral, processorArchitecture=AMD64">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\DreamPoeBot\Tlaprof.exe</HintPath>
     </Reference>
@@ -493,15 +493,6 @@
     <Compile Include="Simulacrum\TrackMobTask.cs" />
     <Compile Include="Simulacrum\TransitionTriggerTask.cs" />
     <Compile Include="Simulacrum\TravelToHideoutTask.cs" />
-    <Compile Include="SkillPlayerMoverBR\Helpers\MiscHelpers.cs" />
-    <Compile Include="SkillPlayerMoverBR\Helpers\MoveHelper.cs" />
-    <Compile Include="SkillPlayerMoverBR\Helpers\RoutineHelpers.cs" />
-    <Compile Include="SkillPlayerMoverBR\Helpers\SkillsHelpers.cs" />
-    <Compile Include="SkillPlayerMoverBR\SkillPlayerMover.cs" />
-    <Compile Include="SkillPlayerMoverBR\SkillPlayerMoverGui.xaml.cs">
-      <DependentUpon>SkillPlayerMoverGui.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="SkillPlayerMoverBR\SkillPlayerMoverSettings.cs" />
     <Compile Include="SkillPlayerMoverGC\Helpers\MiscHelpers.cs" />
     <Compile Include="SkillPlayerMoverGC\Helpers\MoveHelper.cs" />
     <Compile Include="SkillPlayerMoverGC\Helpers\RoutineHelpers.cs" />
@@ -511,6 +502,15 @@
       <DependentUpon>SkillPlayerMoverGCGui.xaml</DependentUpon>
     </Compile>
     <Compile Include="SkillPlayerMoverGC\SkillPlayerMoverGCSettings.cs" />
+    <Compile Include="SkillPlayerMover\Helpers\MiscHelpers.cs" />
+    <Compile Include="SkillPlayerMover\Helpers\MoveHelper.cs" />
+    <Compile Include="SkillPlayerMover\Helpers\RoutineHelpers.cs" />
+    <Compile Include="SkillPlayerMover\Helpers\SkillsHelpers.cs" />
+    <Compile Include="SkillPlayerMover\SkillPlayerMover.cs" />
+    <Compile Include="SkillPlayerMover\SkillPlayerMoverGui.xaml.cs">
+      <DependentUpon>SkillPlayerMoverGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="SkillPlayerMover\SkillPlayerMoverSettings.cs" />
     <Compile Include="TryOutNew\AffixData.cs" />
     <Compile Include="TryOutNew\AffixSettings.cs" />
     <Compile Include="TryOutNew\CastAuraTask.cs" />
@@ -612,11 +612,11 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="SkillPlayerMoverBR\SkillPlayerMoverGui.xaml">
-      <SubType>Designer</SubType>
-      <Generator>XamlIntelliSenseFileGenerator</Generator>
-    </Page>
     <Page Include="SkillPlayerMoverGC\SkillPlayerMoverGCGui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="SkillPlayerMover\SkillPlayerMoverGui.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -626,8 +626,7 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
-    <None Include="SkillPlayerMoverBR\3rdparty.json" />
-    <None Include="SkillPlayerMoverBR\SkillPlayerMoverGui.baml" />
+    <None Include="SkillPlayerMover\SkillPlayerMoverGui.baml" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

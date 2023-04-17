@@ -2,13 +2,14 @@
 using System.Threading.Tasks;
 using AllForOne.SimpleEXtensions.CachedObjects;
 using DreamPoeBot.Loki.Bot;
+using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.Objects;
 
 namespace AllForOne.SimpleEXtensions.Global
 {
     public static class TrackMobLogic
     {
-        private const int MaxKillAttempts = 20;
+        private const int MaxKillAttempts = 9;
         private static readonly Interval LogInterval = new Interval(1000);
 
         public static CachedObject CurrentTarget;
@@ -92,10 +93,11 @@ namespace AllForOne.SimpleEXtensions.Global
                 if (!PlayerMoverManager.MoveTowards(pos))
                 {
                     GlobalLog.Error($"[TrackMobTask] Fail to move to {pos}. Marking this monster as unwalkable.");
-                    if (HandleSanctumJump(range))
-                    {
-                        return true;
-                    }
+                    //Sanctum league wait, till it become core mechanic
+                    //if (HandleSanctumJump(range))
+                    //{
+                    //    return true;
+                    //}
                     CurrentTarget.Unwalkable = true;
                     CurrentTarget = null;
                 }
@@ -107,7 +109,7 @@ namespace AllForOne.SimpleEXtensions.Global
             // Untested fix to not wait on a captured beast. Will be changed once confirmed issue is solved.
             //if (monsterObj == null || monsterObj.IsDead || (Loki.Game.LokiPoe.InstanceInfo.Bestiary.IsActive && (monsterObj.HasBestiaryCapturedAura || monsterObj.HasBestiaryDisappearingAura)))
 
-            if (monsterObj == null || monsterObj.IsDead || monsterObj.ArchnemesisIsTrapped || monsterObj.IsHidden)
+            if (monsterObj == null || monsterObj.IsDead  || monsterObj.IsHidden)
             {
                 cachedMonsters.Remove(CurrentTarget);
                 CurrentTarget = null;
@@ -121,6 +123,16 @@ namespace AllForOne.SimpleEXtensions.Global
                     CurrentTarget.Ignored = true;
                     CurrentTarget = null;
                     return true;
+                }
+
+                if (attempts == 3)
+                {
+                    var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, monsterObj.Position, true);
+
+                    if (err1 != LokiPoe.InGameState.UseResult.None)
+                    {
+                        GlobalLog.Error("OH NOOOOOOOOOOOOOOOOOOOOO");
+                    }
                 }
                 GlobalLog.Debug($"[TrackMobTask] Alive monster is nearby, this is our {attempts}/{MaxKillAttempts} attempt to kill it.");
                 await DreamPoeBot.Loki.Coroutine.Coroutine.Sleep(200);

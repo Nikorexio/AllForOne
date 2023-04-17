@@ -66,10 +66,15 @@
                 <ComboBox Name="MovementSlotComboBox" Grid.Row="0" Grid.Column="3" Margin="3" 
                           ItemsSource="{Binding AllSkillSlots}" SelectedItem="{Binding Path=MovementSlot}" IsEditable="False"/>
 
-                <Label Grid.Row="1" Grid.Column="2" Content="Totem Skill Slot: " Margin="3,5,3,1"
-                       ToolTipService.ToolTip="The skill to place totems" />
-                <ComboBox Name="TotemSlotComboBox" Grid.Row="1" Grid.Column="3" Margin="3" 
+                <Label Grid.Row="1" Grid.Column="2" Content="Totem One Skill Slot: " Margin="3,5,3,0"
+                       ToolTipService.ToolTip="The skill to place totems" Height="26" VerticalAlignment="Top" />
+                <ComboBox Name="TotemOneSlotComboBox" Grid.Row="1" Grid.Column="3" Margin="3" 
                           ItemsSource="{Binding AllSkillSlots}" SelectedItem="{Binding Path=TotemSlotOne}" IsEditable="False"/>
+
+                <Label Grid.Row="2" Grid.Column="2" Content="Totem Two Skill Slot: " Margin="3,5,3,0"
+                       ToolTipService.ToolTip="The skill to place totems" Height="26" VerticalAlignment="Top" />
+                <ComboBox Name="TotemTwoSlotComboBox" Grid.Row="2" Grid.Column="3" Margin="3" 
+                          ItemsSource="{Binding AllSkillSlots}" SelectedItem="{Binding Path=TotemSlotTwo}" IsEditable="False"/>
             </Grid>
         </GroupBox>
         <GroupBox Grid.Row="1" Grid.Column="0" Header="Ranges">
@@ -104,36 +109,45 @@
             </Grid>
         </GroupBox>
         <GroupBox Grid.Row="2" Grid.Column="0" Header="Options">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
 
-            </Grid.RowDefinitions>
+                </Grid.RowDefinitions>
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
                 <CheckBox Content="SkipShrines" Grid.Row="0" Grid.Column="0" IsChecked="{Binding SkipShrines}" Margin="3,5,3,1"></CheckBox>
                 <CheckBox Content="Attack in Place" Grid.Row="1" Grid.Column="0" IsChecked="{Binding AlwaysAttackInPlace}" Margin="3,5,3,1"></CheckBox>
                 <Label Grid.Row="2" Grid.Column="0" Content="Aoe Pack Size: " Margin="3,5,3,1"
                    ToolTipService.ToolTip="Number of pack size near target to trigger Aoe skill." />
                 <TextBox Grid.Row="2" Grid.Column="1" Margin="3" Text="{Binding AoePackSize, Mode=TwoWay}"/>
-                <Label Grid.Row="0" Grid.Column="2" Content="Totem Delay ms:" Margin="3,5,3,1"
+                <Label Grid.Row="0" Grid.Column="1" Content="TotemOneDelay ms:" Margin="3,5,3,1"
                        ToolTipService.ToolTip="Time in ms between placing totems" />
-                <ComboBox Name="TotemDelaysComboBox" Grid.Row="0" Grid.Column="3" Margin="3" 
+                <ComboBox Name="TotemOneDelaysComboBox" Grid.Row="0" Grid.Column="2" Margin="3" 
                           ItemsSource="{Binding TotemDelays}" SelectedItem="{Binding Path=TotemOneDelay}" IsEditable="False"/>
-                <Label Grid.Row="1" Grid.Column="2" Content="Maximum totems:" Margin="3,5,3,1"
+                <Label Grid.Row="0" Grid.Column="3" Content="TotemTwoDelay ms:" Margin="3,5,3,1"
+                       ToolTipService.ToolTip="Time in ms between placing totems" />
+                <ComboBox Name="TotemTwoDelaysComboBox" Grid.Row="0" Grid.Column="4" Margin="3" 
+                          ItemsSource="{Binding TotemDelays}" SelectedItem="{Binding Path=TotemTwoDelay}" IsEditable="False"/>
+                <Label Grid.Row="1" Grid.Column="1" Content="Max First totem:" Margin="3,5,3,1"
                        ToolTipService.ToolTip="Maximum totem, that bot can place" />
-                <TextBox Name="MaximumTotemsComboBox" Grid.Row="1" Grid.Column="3" Margin="3" 
+                <TextBox Name="MaximumTotemsOneComboBox" Grid.Row="1" Grid.Column="2" Margin="3" 
                          Text="{Binding TotemOneMax, Mode=TwoWay}"/>
+                <Label Grid.Row="1" Grid.Column="3" Content="Max Second totem:" Margin="3,5,3,1"
+                       ToolTipService.ToolTip="Maximum totem, that bot can place" />
+                <TextBox Name="MaximumTotemsTwoComboBox" Grid.Row="1" Grid.Column="4" Margin="3" 
+                         Text="{Binding TotemTwoMax, Mode=TwoWay}"/>
 
             </Grid>
-    </GroupBox>
-</Grid>
+        </GroupBox>
+    </Grid>
 </UserControl>

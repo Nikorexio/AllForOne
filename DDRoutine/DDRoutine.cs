@@ -41,7 +41,7 @@ namespace AllForOne.DDRoutine
         int dangerRadius = 0;
 
         private WalkablePosition unWalkablePosition;
-        //private bool _needIgnore = false;
+        private bool _needIgnore = false;
         public static readonly Dictionary<int, Stopwatch> TemporaryIgnoredObjects = new Dictionary<int, Stopwatch>();
         public static readonly TimeSpan IgnoringTime = TimeSpan.FromMilliseconds(500);
 
@@ -426,11 +426,6 @@ namespace AllForOne.DDRoutine
                 }
 
                 // Prevent combat loops from happening by preventing combat outside CombatRange.
-                if (pathDistance > DDRoutineSettings.Instance.CombatRange /*&& !skipPathing*/)
-                {
-                    await EnableAlwaysHiglight();
-                    //return LogicResult.Unprovided;
-                }
 
                 #region MoveRegion
 
@@ -849,6 +844,13 @@ namespace AllForOne.DDRoutine
                     }
                 }
 
+                if (pathDistance > DDRoutineSettings.Instance.CombatRange /*&& !skipPathing*/)
+                {
+                    await EnableAlwaysHiglight();
+                    Move.Towards(bestTarget.Position,"MMM");
+                    return LogicResult.Unprovided;
+                }
+
                 await DisableAlwaysHiglight();
 
                 var slotSkill = LokiPoe.InGameState.SkillBarHud.Slot(slot);
@@ -975,7 +977,7 @@ namespace AllForOne.DDRoutine
                             LokiPoe.Random.Next(20, 33));
                         //if (ExilePather.IsWalkable(point2))
                         //{
-                        Log.Debug($"Where we going... {point2}");
+                        //Log.Debug($"Where we going... {point2}");
                         if (_witheringStepSlot != -1)
                         {
                             var skill = LokiPoe.InGameState.SkillBarHud.Slot(_witheringStepSlot);
@@ -988,7 +990,7 @@ namespace AllForOne.DDRoutine
                                 }
                             }
                         }
-                        PlayerMoverManager.Current.MoveTowards(point2);
+                        Move.Towards(point2,"Where we going...");
                         //}
                     }
                     #endregion
@@ -1037,7 +1039,7 @@ namespace AllForOne.DDRoutine
                             }
                         }
                     }
-
+                    _needIgnore = false;
                     if (bestTarget != null)
                     {
                         if (!(bestTarget.Position.X <= 0 || bestTarget.Position.Y <= 0 ||
@@ -1046,36 +1048,66 @@ namespace AllForOne.DDRoutine
                             if ((bestTarget.PathDistance() < 60) && NumberOfMobsBetween(LokiPoe.Me, bestTarget) < 40)
                             {
                                 var p = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(bestTarget.Position,
-                                    bestTarget.Distance + 10);
+                                    bestTarget.Distance + 12);
                                 Move.Towards(p,"target");
+                                _needIgnore = true;
                             }
+                        }
+                        else
+                        {
+                            //var p = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(cachedTargetPosition,
+                            //    cachedTargetDistance + 15);
+                            //if (!(p.X <= 0 || p.Y <= 0 ||
+                            //      p.X >= 10000 || p.Y >= 10000))
+                            //{
+                            //    Move.Towards(p,"targeT");
+                            //}
+                            //else
+                            //{
+                            //    p = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(LokiPoe.MyPosition,
+                            //        15);
+                            //    if (!(p.X <= 0 || p.Y <= 0 ||
+                            //          p.X >= 10000 || p.Y >= 10000))
+                            //    {
+                            //        Move.Towards(p,"targeTP");
+                            //    }
+                            //}
+                            //await CombatAreaCache.Current.Explorer.Execute();
                         }
                     }
                     else
                     {
-                        var p = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(cachedTargetPosition,
-                            cachedTargetDistance + 10);
-                        if (!(p.X <= 0 || p.Y <= 0 ||
-                              p.X >= 10000 || p.Y >= 10000))
-                        {
-                            Move.Towards(p,"targeT");
-                        }
-                        else
-                        {
-                            p = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(LokiPoe.MyPosition,
-                                15);
-                            if (!(p.X <= 0 || p.Y <= 0 ||
-                                  p.X >= 10000 || p.Y >= 10000))
-                            {
-                                Move.Towards(p,"targeTP");
-                            }
-                        }
+                        //var p = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(cachedTargetPosition,
+                        //    cachedTargetDistance + 10);
+                        //if (!(p.X <= 0 || p.Y <= 0 ||
+                        //      p.X >= 10000 || p.Y >= 10000))
+                        //{
+                        //    Move.Towards(p,"targeT");
+                        //}
+                        //else
+                        //{
+                        //    p = LokiPoe.MyPosition.GetPointAtDistanceAfterThis(LokiPoe.MyPosition,
+                        //        15);
+                        //    if (!(p.X <= 0 || p.Y <= 0 ||
+                        //          p.X >= 10000 || p.Y >= 10000))
+                        //    {
+                        //        Move.Towards(p,"targeTP");
+                        //    }
+                        //}
+                        //await CombatAreaCache.Current.Explorer.Execute();
 
                     }
 
                     //await CombatAreaCache.Current.Explorer.Execute();
                     //await Coroutines.FinishCurrentAction();
                 }
+
+                if (!_needIgnore)
+                {
+                    await CombatAreaCache.Current.Explorer.Execute();
+                    //_needIgnore = false;
+                }
+
                 return LogicResult.Provided;
             }
             return LogicResult.Unprovided;
@@ -1888,7 +1920,8 @@ namespace AllForOne.DDRoutine
 
                 if (m.Name == "The Burning Man")
                     return false;
-                if (m.Name.Contains("Banner of Hatred"))
+
+                if (m.Name.Contains("Hatred"))
                     return false;
 
                 //if (m.Name == "Wandering Eye")

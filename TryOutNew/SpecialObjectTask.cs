@@ -7,6 +7,7 @@ using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Bot.Pathfinding;
 using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.Objects;
+using System.Diagnostics;
 using AllForOne.SimpleEXtensions;
 using AllForOne.SimpleEXtensions.CachedObjects;
 using AllForOne.SimpleEXtensions.Global;
@@ -24,6 +25,10 @@ namespace AllForOne.TryOutNew
         private static bool Available = true;
         private static bool DeAvailable = true;
 
+        private static bool crucibleBlocked = false;
+        private static bool crucibleRestart = false;
+        private readonly Stopwatch _crucible = Stopwatch.StartNew();
+
         private static bool _enabled = true;
         private static CachedObject _current;
         private static Func<Task> _postInteraction;
@@ -33,35 +38,36 @@ namespace AllForOne.TryOutNew
             if (!_enabled || !World.CurrentArea.IsCombatArea)
                 return false;
 
-            var sanc = LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("Metadata/Terrain/Leagues/Sanctum/Objects/SanctumWorldTransition"));
-            if (sanc != null && Available) 
-            {
-                var posi = sanc.Position;
-                GlobalLog.Warn($"Blacklisting SanctumWorldTransition at {posi}");    
-                ExilePather.PolyPathfinder.AddObstacle(posi,25);
-                ExilePather.PolyPathfinder.UpdateObstacles();
-                Available = false;
-            }
-            else if (sanc != null && sanc.Components.TransitionableComponent?.Flag1 != 1 && DeAvailable)
-            {
-                var posi = sanc.Position;
-                GlobalLog.Warn($"Removing from blacklist SanctumWorldTransition at {posi}");    
-                ExilePather.PolyPathfinder.RemoveObstacle(posi);
-                ExilePather.PolyPathfinder.UpdateObstacles();
-                DeAvailable = false;
-            }
+            //var sanc = LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("Metadata/Terrain/Leagues/Sanctum/Objects/SanctumWorldTransition"));
+            //if (sanc != null && Available) 
+            //{
+            //    var posi = sanc.Position;
+            //    GlobalLog.Warn($"Blacklisting SanctumWorldTransition at {posi}");    
+            //    ExilePather.PolyPathfinder.AddObstacle(posi,25);
+            //    ExilePather.PolyPathfinder.UpdateObstacles();
+            //    Available = false;
+            //}
+            //else if (sanc != null && sanc.Components.TransitionableComponent?.Flag1 != 1 && DeAvailable)
+            //{
+            //    var posi = sanc.Position;
+            //    GlobalLog.Warn($"Removing from blacklist SanctumWorldTransition at {posi}");    
+            //    ExilePather.PolyPathfinder.RemoveObstacle(posi);
+            //    ExilePather.PolyPathfinder.UpdateObstacles();
+            //    DeAvailable = false;
+            //}
 
             if (_current == null)
             {
                 if ((_current = Objects.ClosestValid()) == null)
                     return false;
             }
-         //   if (_current.Object.Components.TransitionableComponent.Flag1 != 1 && _current.Object.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks"))
-          //  {
-         //       _current.Ignored = true;
+            
+           //   if (_current.Object.Components.TransitionableComponent.Flag1 != 1 && _current.Object.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks"))
+           //  {
+           //       _current.Ignored = true;
            //     _current = null;
            //     return true;
-          //  }
+           //  }
            var pos = _current.Position;
             if ((pos.IsFar || pos.IsFarByPath))// && !_current.Object.Metadata.Contains("SanctumWorldTransition"))
             {
@@ -73,6 +79,7 @@ namespace AllForOne.TryOutNew
                 }
                 return true;
             }
+            
             var obj = _current.Object;
             
             //GlobalLog.Warn((obj.Components.TransitionableComponent.Flag1 != 1 && obj.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks")));
@@ -83,7 +90,7 @@ namespace AllForOne.TryOutNew
                 _current = null;
                 return true;
             }
-
+            
             //var canSee = ExilePather.CanObjectSee(LokiPoe.Me, obj);
             var canReach = ExilePather.PathExistsBetween(LokiPoe.MyPosition, obj.Position);
 
@@ -116,7 +123,7 @@ namespace AllForOne.TryOutNew
                 await BetrayalInteraction();
             }
 
-            if (obj.Metadata.Contains("EnvoyTangle"))
+            if (obj.Metadata.Contains("Envoy"))
             {
                 await PlayerAction.Interact(obj);
                 await obj.AsTownNpc().OpenDialogPanel();
@@ -125,7 +132,7 @@ namespace AllForOne.TryOutNew
                 _current = null;
                 return true;
             }
-
+            GlobalLog.Warn("Here???");
             if (await PlayerAction.Interact(obj,
                     () => !obj.Fresh().IsTargetable,
                     $"\"{name}\" interaction", 1000))
@@ -176,12 +183,42 @@ namespace AllForOne.TryOutNew
                         }
                     }
                 }
+                else
+                {
+                    var id = recipe.Id;
+                    var cached = Objects.Find(s => s.Id == id);
+                    if (cached != null)
+                    {
+                        if (cached == _current) _current = null;
+                        Objects.Remove(cached);
+                    }
+                }
             }
 
             foreach (var obj in LokiPoe.ObjectManager.Objects)
             {
+                if (obj.Metadata == "Metadata/Terrain/Leagues/Crucible/Objects/CrucibleDevice")
+                {
+                    if (!crucibleBlocked)
+                    {
+                        ExilePather.PolyPathfinder.AddObstacle(obj.Position, 20);
+                        ExilePather.PolyPathfinder.UpdateObstacles();
+                        _crucible.Restart();
+                        crucibleBlocked = true;
+                        continue;
+                    }
+
+                    if (crucibleBlocked && !crucibleRestart && _crucible.ElapsedMilliseconds >= 750)
+                    {
+                        ExilePather.PolyPathfinder.RemoveObstacle(obj.Position);
+                        crucibleRestart = true;
+                        continue;
+                    }
+                }
+
                 if (!SpecialObjectMetadata.Contains(obj.Name))
                     continue;
+
                 var id = obj.Id;
                 var cached = Objects.Find(s => s.Id == id);
                 if (obj.IsTargetable)
@@ -246,7 +283,7 @@ namespace AllForOne.TryOutNew
 
         private static readonly HashSet<string> SpecialObjectMetadata = new HashSet<string>
         {
-            "Metadata/NPC/Epilogue/EnvoyTangle",
+            "The Envoy",
             //"Metadata/Terrain/Missions/CraftingUnlocks/",
             // Ivory Temple
             "Metadata/Terrain/EndGame/MapInnerTemple/Objects/BossFightInitiator",
@@ -356,7 +393,7 @@ namespace AllForOne.TryOutNew
 
                 Available = true;
                 DeAvailable = true;
-
+                crucibleRestart = false;
 
                 if (_enabled)
                     GlobalLog.Info("[SpecialObjectTask] Enabled.");

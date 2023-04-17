@@ -131,17 +131,18 @@ namespace AllForOne.SimpleEXtensionsSimulacrum
         {
             return new List<StashingRule>
             {
-                new StashingRule(StashingCategory.Currency, "CURRENCY"),
-                new StashingRule(StashingCategory.Rare, "1"),
-                new StashingRule(StashingCategory.Unique, "1"),
-                new StashingRule(StashingCategory.Gem, "2"),
-                new StashingRule(StashingCategory.Card, "2"),
+                new StashingRule(StashingCategory.Currency, "1"),
+                //new StashingRule(StashingCategory.Currency, "CURRENCY"),
+                new StashingRule(StashingCategory.Rare, "2"),
+                new StashingRule(StashingCategory.Unique, "2"),
+                new StashingRule(StashingCategory.Gem, "3"),
+                new StashingRule(StashingCategory.Card, "3"),
                 //new StashingRule(StashingCategory.Prophecy, "2"),
-                new StashingRule(StashingCategory.Essence, "2"),
-                new StashingRule(StashingCategory.Jewel, "1"),
-                new StashingRule(StashingCategory.Map, "1"),
-                new StashingRule(StashingCategory.Fragment, "1"),
-                new StashingRule(StashingCategory.Leaguestone, "2"),
+                new StashingRule(StashingCategory.Essence, "3"),
+                new StashingRule(StashingCategory.Jewel, "2"),
+                new StashingRule(StashingCategory.Map, "4"),
+                new StashingRule(StashingCategory.Fragment, "4"),
+                new StashingRule(StashingCategory.Leaguestone, "4"),
                 new StashingRule(StashingCategory.Other, "2"),
             };
         }
@@ -381,9 +382,9 @@ namespace AllForOne.SimpleEXtensionsSimulacrum
         public string CurrencyExchangeAct { get; set; } = "10";
         public ExchangeSettings WisdomExchange { get; set; } = new ExchangeSettings(90, 20);
         public ExchangeSettings PortalExchange { get; set; } = new ExchangeSettings(70, 20);
-        public ExchangeSettings TransmuteExchange { get; set; } = new ExchangeSettings(160, 10);
-        public ExchangeSettings AugmentExchange { get; set; } = new ExchangeSettings(120, 4);
-        public ExchangeSettings AlterExchange { get; set; } = new ExchangeSettings(100, 20);
+        public ExchangeSettings TransmuteExchange { get; set; } = new ExchangeSettings(160, 0);
+        public ExchangeSettings AugmentExchange { get; set; } = new ExchangeSettings(120, 0);
+        public ExchangeSettings AlterExchange { get; set; } = new ExchangeSettings(100, 0);
         public ExchangeSettings JewelsExchange { get; set; } = new ExchangeSettings(100, 0);
         public ExchangeSettings ChanceExchange { get; set; } = new ExchangeSettings(100, 0);
         public ExchangeSettings ScouringsExchange { get; set; } = new ExchangeSettings(30, 30);

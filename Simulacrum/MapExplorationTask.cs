@@ -33,7 +33,6 @@ namespace AllForOne.Simulacrum
                 return false;
             //if (CombatAreaCache.Current.Monsters.Count == 0)
                 return await CombatAreaCache.Current.Explorer.Execute();
-            return false;
         }
 
         public void Tick()
@@ -87,6 +86,16 @@ namespace AllForOne.Simulacrum
 
             if (!_mapCompletionPointReached)
             {
+                if (SpecialObjectTask.CurrentWave == 30)
+                {
+                    if (LokiPoe.InstanceInfo.MonstersRemaining == 0)
+                    {
+                        GlobalLog.Warn($"[MapExplorationTask] Monsters are killed, finishing simulacrum");
+                        MapCompleted = true;
+                        I = 0;
+                        _mapCompletionPointReached = true;
+                    }
+                }
                 //if (LokiPoe.InstanceInfo.MonstersRemaining <= mapData.MobRemaining)
                 //{
                 //    GlobalLog.Warn($"[MapExplorationTask] Monster remaining limit has been reached ({mapData.MobRemaining})");
@@ -111,33 +120,33 @@ namespace AllForOne.Simulacrum
                 //    _mapCompletionPointReached = true;
                 //    return;
                 //}
-                if (type == MapType.Regular || type == MapType.Bossroom)
-                {
-                    if (CombatAreaCache.Current.Explorer.BasicExplorer.PercentComplete >= mapData.ExplorationPercent)
-                    {
-                        GlobalLog.Warn($"[MapExplorationTask] Exploration limit has been reached ({mapData.ExplorationPercent}%)");
-                        if (mapData.StrictExplorationPercent)
-                        {
-                            GlobalLog.Debug("[MapExplorationTask] Strict exploration percent is true. Map is complete.");
-                            MapCompleted = true;
-                            I = 0;
-                            return;
-                        }
-                        if (type == MapType.Bossroom)
-                        {
-                            if (mapData.IgnoredBossroom)
-                            {
-                                GlobalLog.Debug("[MapExplorationTask] Bossroom is ignored. Map is complete.");
-                                MapCompleted = true;
-                                I = 0;
-                                return;
-                            }
-                            TrackMobTask.RestrictRange();
-                            CombatAreaCache.Current.Explorer.Settings.FastTransition = true;
-                        }
-                        _mapCompletionPointReached = true;
-                    }
-                }
+                //if (type == MapType.Regular || type == MapType.Bossroom)
+                //{
+                //    if (CombatAreaCache.Current.Explorer.BasicExplorer.PercentComplete >= mapData.ExplorationPercent)
+                //    {
+                //        GlobalLog.Warn($"[MapExplorationTask] Exploration limit has been reached ({mapData.ExplorationPercent}%)");
+                //        if (mapData.StrictExplorationPercent)
+                //        {
+                //            GlobalLog.Debug("[MapExplorationTask] Strict exploration percent is true. Map is complete.");
+                //            MapCompleted = false;
+                //            I = 0;
+                //            return;
+                //        }
+                //        if (type == MapType.Bossroom)
+                //        {
+                //            if (mapData.IgnoredBossroom)
+                //            {
+                //                GlobalLog.Debug("[MapExplorationTask] Bossroom is ignored. Map is complete.");
+                //                MapCompleted = false;
+                //                I = 0;
+                //                return;
+                //            }
+                //            TrackMobTask.RestrictRange();
+                //            CombatAreaCache.Current.Explorer.Settings.FastTransition = true;
+                //        }
+                //        _mapCompletionPointReached = true;
+                //    }
+                //}
             }
         }
 

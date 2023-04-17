@@ -22,11 +22,12 @@
 				<Label Grid.Row="0" Grid.Column="0" Content="OnlyAllocateInTown:"  Margin="3,5,3,1" ToolTipService.ToolTip="Should passives only be allocated in town?"/>
 				<CheckBox Grid.Row="0" Grid.Column="1" x:Name="CheckBoxOnlyAllocateInTown" Margin="3,5,3,1" Content="" IsChecked="{Binding Path=OnlyAllocateInTown, Mode=TwoWay}"/>
 			</Grid>
-			<DataGrid CanUserSortColumns="False" ItemsSource="{Binding Passives}" AutoGenerateColumns="False" AllowDrop="False">
-				<DataGrid.Columns>
-					<DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="*"></DataGridTextColumn>
-				</DataGrid.Columns>
-			</DataGrid>
-		</StackPanel>
+            <DataGrid CanUserSortColumns="False" ItemsSource="{Binding Passives}" AutoGenerateColumns="False" AllowDrop="False" Width="630">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="*"/>
+                    <!--<DataGridTextColumn Header="Id" Binding="{Binding MasteryId}" Width="*"/>-->
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
 	</ScrollViewer>
 </UserControl>

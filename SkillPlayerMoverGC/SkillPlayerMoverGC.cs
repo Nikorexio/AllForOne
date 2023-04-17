@@ -275,6 +275,11 @@ namespace AllForOne.SkillPlayerMoverGC
         /// <returns>true if the position was moved towards, and false if there was a pathfinding error.</returns>
         public bool MoveTowards(Vector2i position, params dynamic[] user)
         {
+            if (position == Vector2i.Zero)
+            {
+                Log.ErrorFormat("[SkillPlayerMover.MoveTowards] Recieved 0,0 as position return false.");
+                return false;
+            }
             var myPosition = LokiPoe.MyPosition;
 
             if (_casted ||
@@ -557,7 +562,7 @@ namespace AllForOne.SkillPlayerMoverGC
                 if(closest != null)
                     GlobalLog.Warn(closest.Position.Distance);
 
-                _moveSkillSlot = SkillsHelpers.SkillReady();
+                _moveSkillSlot = SkillsHelpers.SkillReady(point);
                 if (_moveSkillSlot == -1 || cwa.IsTown || cwa.IsHideoutArea || cwa.IsMapRoom ||
                     cwa.Id == "Labyrinth_Airlock")
                 {

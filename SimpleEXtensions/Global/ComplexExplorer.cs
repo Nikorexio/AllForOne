@@ -9,6 +9,7 @@ using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.RemoteMemoryObjects;
 using AllForOne.GCRoutine;
+using DreamPoeBot.Loki.Bot.Pathfinding;
 
 namespace AllForOne.SimpleEXtensions.Global
 {
@@ -63,7 +64,7 @@ namespace AllForOne.SimpleEXtensions.Global
 
             if (Settings.BasicExploration)
             {
-                if (!await BasicExploration())
+                if (!BasicExploration())
                     Finished = true;
             }
             else
@@ -74,18 +75,18 @@ namespace AllForOne.SimpleEXtensions.Global
             return true;
         }
 
-        private async Task<bool> BasicExploration()
+        private bool BasicExploration()
         {
             var explorer = BasicExplorer;
 
-            if (await HandleSanctumJump())
-            {
-                GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
+            //if (await HandleSanctumJump())
+            //{
+            //    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
                     
-                //await EnterTransition();
-                //CombatAreaCache.Current.AreaTransitions.Remove(_transition);
-                return true;
-            }
+            //    //await EnterTransition();
+            //    //CombatAreaCache.Current.AreaTransitions.Remove(_transition);
+            //    return true;
+            //}
 
             if (!explorer.HasLocation)
                 return false;
@@ -112,11 +113,11 @@ namespace AllForOne.SimpleEXtensions.Global
             {
                 GlobalLog.Error("[ComplexExplorer] Cannot pathfind to my last position. Now resetting current level and all visited transitions.");
                 
-                if (await HandleSanctumJump())
-                {
-                    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
-                    return true;
-                }
+                //if (await HandleSanctumJump())
+                //{
+                //    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
+                //    return true;
+                //}
 
                 HandleExternalJump();
             }
@@ -131,15 +132,15 @@ namespace AllForOne.SimpleEXtensions.Global
                     return true;
                 }
             }
-            if (!await BasicExploration())
+            if (!BasicExploration())
             {
-                if (await HandleSanctumJump())
-                {
-                    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
+                //if (await HandleSanctumJump())
+                //{
+                //    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
                     
-                    //await EnterTransition();
-                    return true;
-                }
+                //    //await EnterTransition();
+                //    return true;
+                //}
                 if (_transition != null)
                 {
                     await EnterTransition();
@@ -157,27 +158,27 @@ namespace AllForOne.SimpleEXtensions.Global
                     return false;
                 }
             }
-            else
-            {
-                if (await HandleSanctumJump())
-                {
-                    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
+            //else
+            //{
+            //    //if (await HandleSanctumJump())
+            //    //{
+            //    //    GlobalLog.Error("[ComplexExplorer] Probably Sanctum?");
                     
-                    //await EnterTransition();
-                    return true;
-                }
-            }
+            //    //    //await EnterTransition();
+            //    //    return true;
+            //    //}
+            //}
             return true;
         }
         
         private async Task EnterTransition()
         {
             var pos = _transition.Position;
-            var name = World.CurrentArea.Name;
-            if (_transition.Name.ContainsIgnorecase(name))
-            {
-                GlobalLog.Warn("START ENTER TRANSITION");
-            }
+            //var name = World.CurrentArea.Name;
+            //if (_transition.Name.ContainsIgnorecase(name))
+            //{
+            //    GlobalLog.Warn("START ENTER TRANSITION");
+            //}
             if (pos.IsFar)
             {
                 if (!pos.TryCome())
@@ -189,7 +190,7 @@ namespace AllForOne.SimpleEXtensions.Global
                 }
                 if (_transition != null)
                 {
-                    if (!_transition.Name.ContainsIgnorecase(name))
+                    //if (!_transition.Name.ContainsIgnorecase(name))
                         return;
                 }
                 else
@@ -197,10 +198,10 @@ namespace AllForOne.SimpleEXtensions.Global
                     return;
                 }
             }
-            if (_transition.Name.ContainsIgnorecase(name))
-            {
-                GlobalLog.Warn("AFTER TRY COME");
-            }
+            //if (_transition.Name.ContainsIgnorecase(name))
+            //{
+            //    GlobalLog.Warn("AFTER TRY COME");
+            //}
 
             var transitionObj = _transition.Object;
             if (transitionObj == null)
@@ -210,10 +211,10 @@ namespace AllForOne.SimpleEXtensions.Global
                 _transition = null;
                 return;
             }
-            if (_transition.Name.ContainsIgnorecase(name))
-            {
-                GlobalLog.Warn("AFTER NULLABLE");
-            }
+            //if (_transition.Name.ContainsIgnorecase(name))
+            //{
+            //    GlobalLog.Warn("AFTER NULLABLE");
+            //}
             if (!transitionObj.IsTargetable)
             {
                 if (transitionObj.Metadata.Contains("sarcophagus_transition"))
@@ -233,24 +234,24 @@ namespace AllForOne.SimpleEXtensions.Global
                 await Wait.SleepSafe(1000);
                 return;
             }
-            if (_transition.Name.ContainsIgnorecase(name))
-            {
-                GlobalLog.Warn("AFTER ISTARGETABLE");
-            }
+            //if (_transition.Name.ContainsIgnorecase(name))
+            //{
+            //    GlobalLog.Warn("AFTER ISTARGETABLE");
+            //}
 
             _disableTick = true;
 
-            if (_transition.Name.ContainsIgnorecase(name))
-            {
-                GlobalLog.Warn("HEREEEEEEE");
-            }
+            //if (_transition.Name.ContainsIgnorecase(name))
+            //{
+            //    GlobalLog.Warn("HEREEEEEEE");
+            //}
 
             if (!await PlayerAction.TakeTransition(transitionObj))
             {
-                if (transitionObj.Metadata.ContainsIgnorecase(name))
-                {
-                    GlobalLog.Warn("PROBABLY TAKEN");
-                }
+                //if (transitionObj.Metadata.ContainsIgnorecase(name))
+                //{
+                //    GlobalLog.Warn("PROBABLY TAKEN");
+                //}
                 var attempts = ++_transition.InteractionAttempts;
                 GlobalLog.Error($"[ComplexExplorer] Fail to enter {pos}. Attempt: {attempts}/{MaxTransitionAttempts}");
                 if (attempts >= MaxTransitionAttempts)
@@ -262,10 +263,10 @@ namespace AllForOne.SimpleEXtensions.Global
                 else
                 {
                     await Wait.SleepSafe(500);
-                    if (_transition.Name.ContainsIgnorecase(name))
-                    {
-                        GlobalLog.Warn("ENTERED???");
-                    }
+                    //if (_transition.Name.ContainsIgnorecase(name))
+                    //{
+                    //    GlobalLog.Warn("ENTERED???");
+                    //}
                 }
             }
             else
@@ -275,14 +276,14 @@ namespace AllForOne.SimpleEXtensions.Global
                 GlobalLog.Info("[ComplexExplorer] LocalTransitionEntered event.");
                 LocalTransitionEntered?.Invoke();
                 Utility.BroadcastMessage(this, LocalTransitionEnteredMessage);
-                if (!_sanctum)
-                {
+                //if (!_sanctum)
+                //{
                     if (Settings.OpenPortals)
                     {
                         GlobalLog.Info("[ComplexExplorer] Opening a portal.");
                         await PlayerAction.CreateTownPortal();
                     }
-                }
+                //}
             }
             _disableTick = false;
         }
@@ -324,7 +325,7 @@ namespace AllForOne.SimpleEXtensions.Global
                 //GlobalLog.Warn("RIGHT");
                 if (transition != null)
                 {
-                    if (transition.Position.Distance < 80)
+                    if (transition.Position.Distance < 90)
                     {
                        // GlobalLog.Warn("NOW");
                         if (transition.Object.Metadata.Contains("SanctumReturnPortal"))
@@ -349,10 +350,14 @@ namespace AllForOne.SimpleEXtensions.Global
                             await Coroutines.FinishCurrentAction();
 
                             CombatAreaCache.Current.AreaTransitions.Remove(transition);
-                            double escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("Metadata/Terrain/Leagues/Sanctum/Objects/SanctumWorldTransition")).Position.ToVector2(), LokiPoe.Me.Position.ToVector2());
-                            Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 30);
-                            if(!PlayerMoverManager.Current.MoveTowards(newPosition))
-                            {GlobalLog.Warn("failed move away");}
+                            var posi = transition.Position;
+                            GlobalLog.Warn($"Removing from blacklist SanctumWorldTransition at {posi}");    
+                            ExilePather.PolyPathfinder.RemoveObstacle(posi);
+                            ExilePather.PolyPathfinder.UpdateObstacles();
+                            //double escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("Metadata/Terrain/Leagues/Sanctum/Objects/SanctumWorldTransition")).Position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+                            //Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 30);
+                            //if(!PlayerMoverManager.Current.MoveTowards(newPosition))
+                            //{GlobalLog.Warn("failed move away");}
                             _transition.Visited = true;
                             _transition = null;
                             //if (CombatAreaCache.Current.AreaTransitions.Any(a => a.))
@@ -494,17 +499,17 @@ namespace AllForOne.SimpleEXtensions.Global
                         .FirstOrDefault(t =>
                             !t.Ignored && !t.Unwalkable &&
                             t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack &&
-                            t.Position.Name == Settings.PriorityTransition && !t.Name.ContainsIgnorecase("Sanctum"));
+                            t.Position.Name == Settings.PriorityTransition /*&& !t.Name.ContainsIgnorecase("Sanctum")*/);
 
                     if (transition != null)
                         return transition;
                 }
-                return CombatAreaCache.Current.AreaTransitions.ClosestValid(t => t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack && !t.Name.Contains("Sanctum"));
+                return CombatAreaCache.Current.AreaTransitions.ClosestValid(t => t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack /*&& !t.Name.Contains("Sanctum")*/);
             }
         }
 
         private static CachedTransition BackTransition => CombatAreaCache.Current.AreaTransitions
-            .Where(t => t.Type == TransitionType.Local && !t.Visited && !t.Name.ContainsIgnorecase("Sanctum"))
+            .Where(t => t.Type == TransitionType.Local && !t.Visited /*&& !t.Name.ContainsIgnorecase("Sanctum")*/)
             .ClosestValid();
 
         private class SettingsProvider

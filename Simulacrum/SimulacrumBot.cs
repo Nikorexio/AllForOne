@@ -294,7 +294,7 @@ namespace AllForOne.Simulacrum
             //_taskManager.Add(new LeaveAreaTask());
             //_taskManager.Add(new HandleBlockingChestsTask());
             //_taskManager.Add(new HandleBlockingObjectTask());
-            _taskManager.Add(new CombatTask(150));
+            _taskManager.Add(new CombatTask(60));
             _taskManager.Add(new PostCombatHookTask());
             _taskManager.Add(new LootItemTask());
             _taskManager.Add(new IdTask());
@@ -313,7 +313,7 @@ namespace AllForOne.Simulacrum
             _taskManager.Add(new TravelToHideoutTask());
             //_taskManager.Add(new SextantTask());
             //_taskManager.Add(new SellMapTask());
-            _taskManager.Add(new SellMiscTask());
+            //_taskManager.Add(new SellMiscTask());
             _taskManager.Add(new TakeSimulacrum());
             //_taskManager.Add(new TravelToLabTask());
             _taskManager.Add(new CastAuraTask());
@@ -322,7 +322,7 @@ namespace AllForOne.Simulacrum
             //_taskManager.Add(new ProximityTriggerTask());
             //_taskManager.Add(new KillBossTask());
             //_taskManager.Add(new TransitionTriggerTask());
-            //_taskManager.Add(new FinishMapTask());
+            _taskManager.Add(new FinishMapTask());
             _taskManager.Add(new FallbackTask());
         }
 

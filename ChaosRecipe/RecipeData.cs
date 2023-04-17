@@ -124,7 +124,7 @@ namespace AllForOne.ChaosRecipe
         private static readonly Dictionary<string, int> ClassToTypeDict = new Dictionary<string, int>
         {
             [ItemClasses.TwoHandAxe] = RecipeItemType.Weapon,
-            [ItemClasses.TwoHandMace] = RecipeItemType.Weapon,
+            [ItemClasses.TwoHandMace] = RecipeItemType.Weapon,  
             [ItemClasses.TwoHandSword] = RecipeItemType.Weapon,
             [ItemClasses.Bow] = RecipeItemType.Weapon,
             [ItemClasses.Staff] = RecipeItemType.Weapon,

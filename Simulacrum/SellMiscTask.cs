@@ -70,7 +70,9 @@ namespace AllForOne.Simulacrum
                                                                         i.ItemType != InventoryType.Belt &&
                                                                         i.ItemType != InventoryType.PassiveTree &&
                                                                         !i.FullName.ContainsIgnorecase("voidforg") &&
-                                                                        !i.FullName.ContainsIgnorecase("dying"))
+                                                                        !i.FullName.ContainsIgnorecase("dying")
+                                                                        && !i.FullName.ContainsIgnorecase("kalandra")
+                                                                        && !i.Name.ContainsIgnorecase("kalandra"))
                                                                        || (i.Rarity == Rarity.Rare && i.IsSellable())
                                                                        || (i.Rarity == Rarity.Normal && i.IsSellable())
                                                                        || (i.Rarity == Rarity.Magic && i.IsSellable())
@@ -272,15 +274,14 @@ namespace AllForOne.Simulacrum
             await Wait.LatencySleep();
 
             var forSell = Inventories.InventoryItems.Where(i => i.IsSellable() &&
-                                                                (i.Rarity == Rarity.Unique &&
-                                                                 i.ItemType != InventoryType.Belt &&
-                                                                 i.ItemType != InventoryType.PassiveTree &&
-                                                                 !i.FullName.ContainsIgnorecase("voidforg") &&
-                                                                 !i.FullName.ContainsIgnorecase("dying"))
-                                                                || (i.Rarity == Rarity.Rare && i.IsSellable())
-                                                                || (i.Rarity == Rarity.Normal && i.IsSellable())
+                                                                (i.Rarity == Rarity.Unique && i.ItemType != InventoryType.Belt && i.ItemType != InventoryType.PassiveTree) 
+                                                                || (i.Rarity == Rarity.Rare && i.IsSellable()) 
+                                                                || (i.Rarity == Rarity.Normal && i.IsSellable()) 
                                                                 || (i.Rarity == Rarity.Magic && i.IsSellable())
-            ).Select(m => m.LocationTopLeft).ToList();
+                                                                && !(i.FullName.ContainsIgnorecase("voidforg"))
+                                                                && !(i.FullName.ContainsIgnorecase("dying"))
+                                                                && !(i.FullName.ContainsIgnorecase("kalandra") 
+                                                                && !i.Name.ContainsIgnorecase("kalandra"))).Select(m => m.LocationTopLeft).ToList();
 
             if (forSell.Count == 0)
                 return false;

@@ -92,6 +92,10 @@ namespace AllForOne.SkillPlayerMoverGC
         private int _dsMinDist;
         private int _dsMaxDist;
 
+        private bool _enableBsValue;
+        private int _bsMinDist;
+        private int _bsMaxDist;
+
         #region Basic
         /// <summary>
         /// Should the area adjustments be used for all combat areas and not just ForcedAdjustmentAreas?
@@ -718,6 +722,50 @@ namespace AllForOne.SkillPlayerMoverGC
                 }
                 _fbMaxDist = value;
                 NotifyPropertyChanged(() => FbMaxDistValue);
+			}
+        }
+
+        [DefaultValue(false)]
+        public bool EnableBsValue
+        {
+            get { return _enableBsValue; }
+            set
+            {
+                if (value.Equals(_enableBsValue))
+                {
+                    return;
+                }
+                _enableBsValue = value;
+                NotifyPropertyChanged(() => EnableBsValue);
+            }
+        }
+        [DefaultValue(33)]
+        public int BsMinDistValue
+        {
+            get { return _bsMinDist; }
+            set
+            {
+                if (value.Equals(_bsMinDist))
+                {
+                    return;
+                }
+                _bsMinDist = value;
+                NotifyPropertyChanged(() => BsMinDistValue);
+            }
+        }
+
+        [DefaultValue(65)]
+        public int BsMaxDistValue
+        {
+            get { return _bsMaxDist; }
+            set
+            {
+                if (value.Equals(_bsMaxDist))
+                {
+                    return;
+                }
+                _bsMaxDist = value;
+                NotifyPropertyChanged(() => BsMaxDistValue);
             }
         }
 

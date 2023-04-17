@@ -31,6 +31,7 @@ namespace AllForOne.GCRoutine
         private int _fallbackSlot;
         private int _movementSlot;
         private int _totemSlotOne;
+        private int _totemSlotTwo;
         private int _combatRange;
         private int _maxMeleeRange;
         private int _maxRangeRange;
@@ -40,6 +41,8 @@ namespace AllForOne.GCRoutine
         private bool _alwaysAttackInPlace;
         private int _totemOneDelay;
         private int _totemOneMax;
+        private int _totemTwoDelay;
+        private int _totemTwoMax;
         /// <summary>
         /// The skill slot to use in melee range.
         /// </summary>
@@ -161,6 +164,21 @@ namespace AllForOne.GCRoutine
             }
         }
 
+        [DefaultValue(-1)]
+        public int TotemSlotTwo
+        {
+            get { return _totemSlotTwo; }
+            set
+            {
+                if (value.Equals(_totemSlotTwo))
+                {
+                    return;
+                }
+                _totemSlotTwo = value;
+                NotifyPropertyChanged(() => TotemSlotTwo);
+            }
+        }
+
         /// <summary>
         /// Only attack mobs within this range.
         /// </summary>
@@ -251,6 +269,21 @@ namespace AllForOne.GCRoutine
             }
         }
 
+        [DefaultValue(1)]
+        public int TotemTwoMax
+        {
+            get { return _totemTwoMax; }
+            set
+            {
+                if (value.Equals(_totemTwoMax))
+                {
+                    return;
+                }
+                _totemTwoMax = value;
+                NotifyPropertyChanged(() => TotemTwoMax);
+            }
+        }
+
         [DefaultValue(false)]
         public bool SkipShrines
         {
@@ -313,6 +346,21 @@ namespace AllForOne.GCRoutine
                 }
                 _totemOneDelay = value;
                 NotifyPropertyChanged(() => TotemOneDelay);
+            }
+        }
+
+        [DefaultValue(1500)]
+        public int TotemTwoDelay
+        {
+            get { return _totemTwoDelay; }
+            set
+            {
+                if (value.Equals(_totemTwoDelay))
+                {
+                    return;
+                }
+                _totemTwoDelay = value;
+                NotifyPropertyChanged(() => TotemTwoDelay);
             }
         }
 

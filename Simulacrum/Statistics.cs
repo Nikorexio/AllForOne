@@ -39,7 +39,7 @@ namespace AllForOne.Simulacrum
 
         private readonly List<int> _mapTiersEntered = new List<int>();
         private readonly List<int> _mapTimings = new List<int>();
-        private readonly List<int> _WavesFinished = new List<int>();
+        private readonly List<int> _wavesFinished = new List<int>();
 
         private readonly Stopwatch _uptimeTimer = Stopwatch.StartNew();
         private readonly Stopwatch _mapTimer = new Stopwatch();
@@ -176,8 +176,8 @@ namespace AllForOne.Simulacrum
             ++TotalFinished;
             _mapTimer.Stop();
             _mapTimings.Add(Round(_mapTimer.Elapsed.TotalSeconds));
-            _WavesFinished.Add(CurrentWave);
-            AverageWave = _WavesFinished.Average();
+            _wavesFinished.Add(CurrentWave);
+            AverageWave = _wavesFinished.Average();
             AverageTimeSpent = TimeSpan.FromSeconds(_mapTimings.Average()).ToString("hh\\:mm\\:ss");
         }
 

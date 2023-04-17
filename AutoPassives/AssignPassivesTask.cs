@@ -166,27 +166,52 @@ namespace AllForOne.AutoPassives
 			var passive = pendingPassives.First();
 
 			var error = true;
+            if (!LokiPoe.InGameState.SkillsUi.IsMastery(passive.Id))
+            {
+                var ret = LokiPoe.InGameState.SkillsUi.ChoosePassive(passive.Id);
+                if (ret == LokiPoe.InGameState.ChoosePassiveError.None)
+                {
+                    var ret2 = LokiPoe.InGameState.SkillsUi.ConfirmOperation();
+                    if (ret2 == LokiPoe.InGameState.PassiveAllocationActionError.None)
+                    {
+                        Log.InfoFormat("[AssignPassivesTask] The passive {0} was assigned.", passive.Id);
+                        error = false;
+                    }
+                    else
+                    {
+                        Log.ErrorFormat("[AssignPassivesTask] ConfirmOperation returned {0} for {1}.", ret2,
+                            passive.Id);
+                    }
+                }
+                else
+                {
+                    Log.ErrorFormat("[AssignPassivesTask] ChoosePassive returned {0} for {1}.", ret, passive.Id);
+                }
+            }
+            //else
+            //{
+            //    var ret = LokiPoe.InGameState.SkillsUi.ChoosePassiveMastery(passive.Id,);
+            //    if (ret == LokiPoe.InGameState.ChoosePassiveError.None)
+            //    {
+            //        var ret2 = LokiPoe.InGameState.SkillsUi.ConfirmOperation();
+            //        if (ret2 == LokiPoe.InGameState.PassiveAllocationActionError.None)
+            //        {
+            //            Log.InfoFormat("[AssignPassivesTask] The passive {0} was assigned.", passive.Id);
+            //            error = false;
+            //        }
+            //        else
+            //        {
+            //            Log.ErrorFormat("[AssignPassivesTask] ConfirmOperation returned {0} for {1}.", ret2,
+            //                passive.Id);
+            //        }
+            //    }
+            //    else
+            //    {
+            //        Log.ErrorFormat("[AssignPassivesTask] ChoosePassive returned {0} for {1}.", ret, passive.Id);
+            //    }
+            //}
 
-			var ret = LokiPoe.InGameState.SkillsUi.ChoosePassive(passive.Id);
-			if (ret == LokiPoe.InGameState.ChoosePassiveError.None)
-			{
-				var ret2 = LokiPoe.InGameState.SkillsUi.ConfirmOperation();
-				if (ret2 == LokiPoe.InGameState.PassiveAllocationActionError.None)
-				{
-					Log.InfoFormat("[AssignPassivesTask] The passive {0} was assigned.", passive.Id);
-					error = false;
-				}
-				else
-				{
-					Log.ErrorFormat("[AssignPassivesTask] ConfirmOperation returned {0} for {1}.", ret2, passive.Id);
-				}
-			}
-			else
-			{
-				Log.ErrorFormat("[AssignPassivesTask] ChoosePassive returned {0} for {1}.", ret, passive.Id);
-			}
-
-			// If there was an error, stop trying to allocate passives until user intervention.
+            // If there was an error, stop trying to allocate passives until user intervention.
 			if (error)
 			{
 				_skip = true;

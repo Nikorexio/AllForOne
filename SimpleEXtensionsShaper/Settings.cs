@@ -387,7 +387,7 @@ namespace AllForOne.SimpleEXtensionsShaper
         public ExchangeSettings JewelsExchange { get; set; } = new ExchangeSettings(100, 0);
         public ExchangeSettings ChanceExchange { get; set; } = new ExchangeSettings(100, 0);
         public ExchangeSettings ScouringsExchange { get; set; } = new ExchangeSettings(30, 30);
-        public ExchangeSettings RegretExchange { get; set; } = new ExchangeSettings(10, 120);
+        public ExchangeSettings RegretExchange { get; set; } = new ExchangeSettings(10, 80);
 
 
         public class ExchangeSettings

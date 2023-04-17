@@ -4,6 +4,7 @@ using System.Threading;
 using DreamPoeBot.BotFramework;
 using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Game;
+using DreamPoeBot.Loki.Game.Objects;
 
 namespace AllForOne.SkillPlayerMoverGC.Helpers
 {
@@ -68,6 +69,7 @@ namespace AllForOne.SkillPlayerMoverGC.Helpers
             const string phaseRunSkillName = "Phase Run";
             const string blinkArrowSkillName = "Blink Arrow";
             const string lightningWarpSkillName = "Lightning Warp";
+            const string bodyswapSkillName = "Bodyswap";
 
             var skill = LokiPoe.InGameState.SkillBarHud.Slot(skillSlot);
             var skillName = skill.Name;
@@ -88,7 +90,7 @@ namespace AllForOne.SkillPlayerMoverGC.Helpers
             var maxRange = MoveHelper.GetSkillMaxRange(skillName);
             var myPosition = myposition;
             LokiPoe.InGameState.UseResult useResult = LokiPoe.InGameState.UseResult.None;
-            if (LokiPoe.Me.HasCurrentAction && skillName != blinkArrowSkillName && skillName != lightningWarpSkillName && (LokiPoe.ProcessHookManager.GetKeyState(skill.BoundKeys.Last()) & 0x8000) != 0)//0x8000) != 0)
+            if (LokiPoe.Me.HasCurrentAction && skillName != blinkArrowSkillName && skillName != lightningWarpSkillName && skillName != bodyswapSkillName && (LokiPoe.ProcessHookManager.GetKeyState(skill.BoundKeys.Last()) & 0x8000) != 0)//0x8000) != 0)
             {
                 // If I'm close enough to use it, use it at the exact point... otherwise just move the mcursor
                 if (myPosition.Distance(finalDestination) <= maxRange)
@@ -105,7 +107,7 @@ namespace AllForOne.SkillPlayerMoverGC.Helpers
             else
             {
                 LokiPoe.ProcessHookManager.ClearAllKeyStates();
-                if (skillName != blinkArrowSkillName && skillName != lightningWarpSkillName && myPosition.Distance(finalDestination) <= maxRange)
+                if (skillName != blinkArrowSkillName && skillName != lightningWarpSkillName && skillName != bodyswapSkillName && myPosition.Distance(finalDestination) <= maxRange)
                 {
                     SkillPlayerMoverGC.Log.Debug($"[SkillPlayerMoverGC:UseMovementSkill] Using skill {skillName} at position {skillTargetPoint}.");                        
                     useResult = LokiPoe.InGameState.SkillBarHud.BeginUseAt(skillSlot, inPlace, skillTargetPoint);
@@ -127,7 +129,7 @@ namespace AllForOne.SkillPlayerMoverGC.Helpers
             return true;            
         }
 
-        public static int SkillReady(bool ignorMana = false)
+        public static int SkillReady(Vector2i movePos, bool ignorMana = false)
         {
             int moveSkillSlot = -1;
             var listskill = LokiPoe.Me.AvailableSkills.Where(s => (
@@ -141,32 +143,32 @@ namespace AllForOne.SkillPlayerMoverGC.Helpers
                                                                       (s.Name == "Leap Slam" && SkillPlayerMoverGCSettings.Instance.EnableLsValue) ||
                                                                       (s.Name == "Whirling Blades" && SkillPlayerMoverGCSettings.Instance.EnableWbValue) ||
                                                                       (s.Name == "Shield Charge" && SkillPlayerMoverGCSettings.Instance.EnableScValue) ||
-                                                                      (s.Name == "Frostblink" && SkillPlayerMoverGCSettings.Instance.EnableFbValue)
+                                                                      (s.Name == "Frostblink" && SkillPlayerMoverGCSettings.Instance.EnableFbValue) ||
+                                                                      (s.Name == "Bodyswap" && SkillPlayerMoverGCSettings.Instance.EnableBsValue)
                                                                   ) &&
                                                                   s.IsOnSkillBar);
             foreach (var skill in listskill)
             {
                 moveSkillSlot = skill.Slot;
-                if (CanUseSkillToMove(moveSkillSlot, ignorMana))
+                if (CanUseSkillToMove(movePos, moveSkillSlot, ignorMana))
                 {
                     return moveSkillSlot;
                 }
-                else
-                {
-                    moveSkillSlot = -1;
-                }
+
+                moveSkillSlot = -1;
             }
 
             return moveSkillSlot;
         }
-        private static bool CanUseSkillToMove(int skillSlot, bool ignoreManaCost = false)
+        private static bool CanUseSkillToMove(Vector2i movePos, int skillSlot, bool ignoreManaCost = false)
         {
             var skill = LokiPoe.InGameState.SkillBarHud.Slot(skillSlot);
+            if (skill.Name.Equals("Bodyswap") && !LokiPoe.ObjectManager.GetObjectsByType<Monster>().Any(m => m.Position.Distance(movePos) < 15)) return false;
             if (skill.IsOnCooldown && skill.UsesAvailable <= 0) return false;
             if (LokiPoe.Me.EquippedItems.Any(x => x.FullName == "Soul Taker")) return true;
             if (SkillPlayerMoverGCSettings.Instance.UseBloodMagicValue) return true;
 
-            if (!ignoreManaCost && (LokiPoe.Me.ManaReservedPercent == 100 || LokiPoe.Me.ManaPercent < SkillPlayerMoverGCSettings.Instance.MoveMinManaValue))
+            if (!ignoreManaCost && (LokiPoe.Me.ManaReservedPercent >= 100 || LokiPoe.Me.ManaPercent < SkillPlayerMoverGCSettings.Instance.MoveMinManaValue))
                 return false;
 
             return skill.CanUse();

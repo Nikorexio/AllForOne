@@ -29,7 +29,7 @@ namespace AllForOne.ChaosRecipe
             if (!RecipeData.IsItemForChaosRecipe(item, out var type))
                 return false;
 
-            if (StashData.GetItemCount(type) + PickupData.GetItemCount(type) >= AllForOne.ChaosRecipe.Settings.Instance.GetMaxItemCount(type))
+            if (StashData.GetItemCount(type) + PickupData.GetItemCount(type) >= settings.Instance.GetMaxItemCount(type))
                 return false;
 
             Log.Warn($"[ChaosRecipe] Adding \"{item.Name}\" (iLvl: {item.ItemLevel}) for pickup.");

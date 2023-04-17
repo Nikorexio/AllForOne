@@ -34,7 +34,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
         //private static CachedObject _chest;
         private static CachedObject _specialChest;
         private static CachedObject _shrine;
-        private static CachedStrongbox _strongbox;
+        public static CachedStrongbox _strongbox;
 
         public async Task<bool> Run()
         {

@@ -131,7 +131,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 }
                 if (!await Inventories.FastMoveFromInventory(itemPos))
                 {
-                    ErrorManager.ReportError("Full Tab");
+                    ErrorManager.ReportError("FullTab");
                     return true;
                 }
                 GlobalLog.Info($"[Events] Item stashed ({item.FullName})");

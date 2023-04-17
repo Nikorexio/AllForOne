@@ -13,11 +13,11 @@ namespace AllForOne.SimpleEXtensions
         //private static Stopwatch _runtimePause = Stopwatch.StartNew();
         //private static double _genericPauseFactor = 0.01;
         //private static double _townPauseFactor = 0.01;
-        public static async Task<bool> For(Func<bool> condition, string desc, int step = 100, int timeout = 3000)
+        public static async Task<bool> For(Func<bool> condition, string desc, int step = 100, int timeout = 5000)
         {
             return await For(condition, desc, () => step, timeout);
         }
-        public static async Task<bool> For(Func<bool> condition, string desc, Func<int> step, int timeout = 3000)
+        public static async Task<bool> For(Func<bool> condition, string desc, Func<int> step, int timeout = 5000)
         {
             if (condition())
                 return true;
@@ -73,7 +73,7 @@ namespace AllForOne.SimpleEXtensions
         }
         public static async Task<bool> ForAreaChange(uint areaHash, int timeout = 60000)
         {
-            if (await For(() => LokiPoe.StateManager.IsAreaLoadingStateActive, "loading screen", 100, 3000))
+            if (await For(() => LokiPoe.StateManager.IsAreaLoadingStateActive, "loading screen", 100, 5000))
             {
                 return await For(() => LokiPoe.IsInGame, "is ingame", 200, timeout);
             }
@@ -83,7 +83,7 @@ namespace AllForOne.SimpleEXtensions
         }
         public static async Task<bool> ForHOChange(int timeout = 60000)
         {
-            if (await For(() => LokiPoe.StateManager.IsAreaLoadingStateActive, "loading screen", 100, 3000))
+            if (await For(() => LokiPoe.StateManager.IsAreaLoadingStateActive, "loading screen", 100, 5000))
             {
                 return await For(() => LokiPoe.IsInGame, "is ingame", 200, timeout);
             }

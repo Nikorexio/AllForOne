@@ -82,7 +82,7 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
 			//{
    //             _item = validItems.OrderBy(i => i.Position.DistanceSqr).First();
 			//}
-
+            await Wait.SleepSafe(1000);
             foreach (var _item in validItems)
             {
 

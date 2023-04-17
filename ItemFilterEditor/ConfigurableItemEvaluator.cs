@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using AllForOne.ChaosRecipe;
 using AllForOne.SimpleEXtensions;
 using AllForOne.TryOutNew;
 using log4net;
@@ -114,6 +115,16 @@ namespace AllForOne.ItemFilterEditor
 					cachedSockets++;
 				}
 			}
+
+            if (type == MyEvaluationType.PickUp)
+            {
+                if (RecipeData.IsItemForChaosRecipe(item,out var typo))
+                {
+                    if (!ChaosRecipe.ChaosRecipe.ShouldPickup(item))
+                        return false;
+                }
+
+            }
 
 			// New feature to limit picking up SoW/Portal based on inventory count. This is just a hardcoded feature and ideally would be
 			// more flexible in the next item filter version.

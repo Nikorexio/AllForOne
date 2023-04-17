@@ -22,6 +22,181 @@ namespace AllForOne.SimpleEXtensions
 {
     public static class TownNpcs
     {
+        public static readonly List<string> DivToDestroy = new List<string>()
+        {
+            //В начале лиги убрать из фильтра и выключить здесь 100%
+            //"Rain of Chaos",
+            //"The Scholar",
+            //"Loyalty",
+            //"The Gemcutter",
+            //"Alivia's Grace",
+            //"Dialla's Subjugation",
+            //"Gemcutter's Promise",
+            //"Lost Worlds",
+            //"The Master",
+            //"The Surveyor",
+            //"The Trial",
+            //"The Doppelganger",
+
+            "A Dab of Ink",
+            "Audacity",
+            "Birth of the Three",
+            "Call to the First Ones",
+            "Cursed Words",
+            "Destined to Crumble",
+            "Doedre's Madness",
+            "Forbidden Power",
+            "Grave Knowledge",
+            "Lantador's Lost Love",
+            "Lingering Remnants",
+            "Might is Right",
+            "Misery in Darkness",
+            "Pride Before the Fall",
+            "Prosperity",
+            "Rain Tempter",
+            "Rats",
+            "Reckless Ambition",
+            "Struck by Lightning",
+            "The Adventuring Spirit",
+            "The Arena Champion",
+            "The Army of Blood",
+            "The Avenger",
+            "The Beast",
+            "The Betrayal",
+            "The Blazing Fire",
+            "The Carrion Crow",
+            "The Coming Storm",
+            "The Conduit",
+            "The Cursed King",
+            "The Darkest Dream",
+            "The Deceiver",
+            "The Deep Ones",
+            "The Demoness",
+            "The Dragon",
+            "The Drunken Aristocrat",
+            "The Explorer",
+            "The Fathomless Depths",
+            "The Feast",
+            "The Fletcher",
+            "The Forsaken",
+            "The Harvester",
+            "The Hermit",
+            "The Incantation",
+            "The Inoculated",
+            "The Insatiable",
+            "The Journalist",
+            "The King's Blade",
+            "The Lich",
+            "The Lunaris Priestess",
+            "The Mad King",
+            "The Metalsmith's Gift",
+            "The Mountain",
+            "The Oath",
+            "The Opulent",
+            "The Poet",
+            "The Return of the Rat",
+            "The Ruthless Ceinture",
+            "The Scarred Meadow",
+            "The Scavenger",
+            "The Siren",
+            "The Skeleton",
+            "The Standoff",
+            "The Summoner",
+            "The Sun",
+            "The Sword King's Salute",
+            "The Thaumaturgist",
+            "The Throne",
+            "The Twins",
+            "The Visionary",
+            "The Warden",
+            "The Watcher",
+            "The Web",
+            "The Witch",
+            "The Wolf's Shadow",
+            "Thirst for Knowledge",
+            "Thunderous Skies",
+            "Vile Power",
+            "The Flora's Gift",
+            "The Puzzle",
+            "The Catalyst",
+            "Her Mask",
+            "Assassin's Favour",
+            "Treasure Hunter",
+            "Echoes of Love",
+            "Etched in Blood",
+            "The Wolverine",
+            "Unchained",
+            "The Wolf",
+            "The Wind",
+            "The Undisputed",
+            "The Tyrant",
+            "The Tumbleweed",
+            "The Traitor",
+            "The Tower",
+            "The Stormcaller",
+            "The Road to Power",
+            "The Rite of Elements",
+            "The Prince of Darkness",
+            "The Lord of Celebration",
+            "The Lion",
+            "The Golden Era",
+            "The Gentleman",
+            "The Endurance",
+            "Gift of the Gemling Queen",
+            "The Calling",
+            "The Brawny Battle Mage",
+            "The Bear Woman",
+            "The Battle Born",
+            "The Archmage's Right Hand",
+            "Shard of Fate",
+            "Merciless Armament",
+            "Buried Treasure",
+            "The Master Artisan",
+            "Three Voices",
+            "Boon of Justice",
+            "Coveted Possession",
+            "The Survivalist",
+            "The Tireless Extractor",
+            "Hunter's Resolve",
+            "Alone in the Darkness",
+            "Astral Protection",
+            "Atziri's Arsenal",
+            "Dark Temptation",
+            "Earth Drinker",
+            "Haunting Shadows",
+            "Scholar of the Seas",
+            "The Wolf's Legacy",
+            "The Realm",
+            "The Penitent",
+            "The Pact",
+            "The Pack Leader",
+            "The Messenger",
+            "The Mercenary",
+            "The Twilight Moon",
+            "The King's Heart",
+            "The Jester",
+            "The Gladiator",
+            "The Encroaching Darkness",
+            "The Cache",
+            "The Breach",
+            "The Brittle Emperor",
+            "The Cataclysm",
+            "The Body",
+            "The Bones",
+            "The Blessing of Moosh",
+            "The Aesthete",
+            "Prejudice",
+            "The Heroic Shot",
+            "The Inventor",
+            "Turn the Other Cheek",
+            "The Unexpected Prize",
+            "The Tinkerer's Table",
+            "The Formless Sea",
+            "The Enthusiasts",
+            "The Dreamer",
+            "A Mother's Parting Gift"
+        };
+
         public static readonly TownNpc DyingExile = new TownNpc(new WalkablePosition("Dying Exile", 329, 246));
 
         public static readonly TownNpc Nessa = new TownNpc(new WalkablePosition("Nessa", 346, 270));
@@ -294,7 +469,29 @@ namespace AllForOne.SimpleEXtensions
                 changeItems.Add(new CachedItem(item));
 
                 if (LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items.Count != 0)
-                    LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+                {
+                    if (LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items.FirstOrDefault().Tags
+                        .Any(t => t.Contains("divination")))
+                    {
+                        if (DivToDestroy.Contains(LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items
+                                .FirstOrDefault().FullName))
+                        {
+                            LokiPoe.InGameState.CardTradeUi.InventoryControl.Pickup();
+                            await Coroutines.LatencyWait(2);
+                            LokiPoe.InGameState.ChatPanel.Commands.destroy();
+                        }
+                        else
+                        {
+                            await Wait.LatencySleep();
+                            LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+                        }
+                    }
+                    else
+                    {
+                        await Wait.LatencySleep();
+                        LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+                    }
+                }
 
                 await Wait.LatencySleep();
 
@@ -308,7 +505,7 @@ namespace AllForOne.SimpleEXtensions
 
                 await Wait.LatencySleep();
 
-                if(LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove() != FastMoveResult.None)
+                if (LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove() != FastMoveResult.None)
                     ErrorManager.ReportError();
 
                 await Wait.LatencySleep();
