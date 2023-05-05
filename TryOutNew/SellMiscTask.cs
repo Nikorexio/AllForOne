@@ -67,6 +67,7 @@ namespace AllForOne.TryOutNew
                                                                        || (i.Rarity == Rarity.Magic && i.IsSellable())
                                                                        && !(i.FullName.ContainsIgnorecase("voidforg"))
                                                                        && !(i.FullName.ContainsIgnorecase("dying"))
+                                                                       && !(i.FullName.ContainsIgnorecase("Ultimatum Aspect"))
                                                                        && !(i.FullName.ContainsIgnorecase("kalandra") 
                                                                        && !i.Name.ContainsIgnorecase("kalandra"))
                     ).ToList();
@@ -193,6 +194,7 @@ namespace AllForOne.TryOutNew
                                                                 || (i.Rarity == Rarity.Normal && i.IsSellable()) 
                                                                 || (i.Rarity == Rarity.Magic && i.IsSellable())
                                                                 && !(i.FullName.ContainsIgnorecase("voidforg"))
+                                                                && !(i.FullName.ContainsIgnorecase("Ultimatum Aspect"))
                                                                 && !(i.FullName.ContainsIgnorecase("dying"))
                                                                 && !(i.FullName.ContainsIgnorecase("kalandra") 
                                                                 && !i.Name.ContainsIgnorecase("kalandra"))).Select(m => m.LocationTopLeft).ToList();

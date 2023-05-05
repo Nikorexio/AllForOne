@@ -43,23 +43,6 @@ namespace AllForOne.TryOutNew
                 await CastAuras(auras);
             }
 
-            var skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalName == "BloodSandStance");
-
-            if (skill != null)
-            {
-                if (!LokiPoe.Me.HasBuff("Blood Stance"))
-                {
-                    skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalName == "BloodSandStance");
-                   
-                    var err1 = LokiPoe.InGameState.SkillBarHud.Use(skill.Slot, false);
-                    if (err1 == LokiPoe.InGameState.UseResult.None)
-                    {
-                        return false;
-                    }
-                   
-                }
-            }
-
             return false;
         }
 
@@ -67,13 +50,29 @@ namespace AllForOne.TryOutNew
         {
             //int slotForHidden = AllAuras.First(a => a.IsOnSkillBar).Slot;
             int slotForHidden = 13;
+
             foreach (var aura in auras.OrderByDescending(a => a.Slot))
             {
                 if (SkillBlacklist.IsBlacklisted(aura))
                     continue;
 
+                var skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalName == "BloodSandStance");
+
+                if (skill != null)
+                {
+                    if (!LokiPoe.Me.HasBuff("Blood Stance"))
+                    {
+                        skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalName == "BloodSandStance");
+                   
+                        var err1 = LokiPoe.InGameState.SkillBarHud.Use(skill.Slot, false);
+
+                    }
+                }
+
                 if (aura.Slot == -1)
                     await SetAuraToSlot(aura, slotForHidden);
+
+                await Wait.LatencySleep();
 
                 await ApplyAura(aura);
             }
@@ -141,7 +140,10 @@ namespace AllForOne.TryOutNew
             "Precision",
             "Dread Banner",
             "Herald of Purity",
-            "Pride"
+            "Pride",
+            "Herald of Agony",
+            "Agony",
+            "Grace",
 
             // auras
             //"Anger",

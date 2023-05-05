@@ -177,6 +177,11 @@ namespace AllForOne.TryOutNew
                 if (!Settings.RunUnId && !map.IsIdentified)
                     continue;
 
+                if (map.ImplicitStats.TryGetValue(StatTypeGGG.MapElderBossVariation, out _))
+                    continue;
+                if(map.ImplicitStats.TryGetValue(StatTypeGGG.MapContainsCitadel,out _))
+                    continue;
+
                 if (map.HasBannedAffix())
                 {
                     if (map.IsCorrupted || map.IsMirrored)

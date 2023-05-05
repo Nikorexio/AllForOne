@@ -308,7 +308,7 @@ namespace AllForOne.TryOutNew
             _taskManager.Add(new IdTask());
             _taskManager.Add(new SellTask());
             _taskManager.Add(new StashTask());
-            _taskManager.Add(new CurrencyRestockTask());// viklychi
+            //_taskManager.Add(new CurrencyRestockTask());// viklychi
             //_taskManager.Add(new SortInventoryTask());
             //_taskManager.Add(new CheckForGCP());
             //_taskManager.Add(new CheckForCurrency());

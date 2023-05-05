@@ -16,7 +16,7 @@ using System.Windows.Shapes;
 namespace AllForOne.DDRoutine
 {
     /// <summary>
-    /// Interaction logic for BankiRoutineGui.xaml
+    /// Interaction logic for DoomRoutineGui.xaml
     /// </summary>
     public partial class DDRoutineGui : UserControl
     {

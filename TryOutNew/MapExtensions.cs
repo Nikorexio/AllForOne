@@ -20,7 +20,7 @@ namespace AllForOne.TryOutNew
 
         public static bool IsSellable(this Item item)
         {
-            return item.Class != ItemClasses.StackableCurrency && item.Class != ItemClasses.QuestItem && item.Class != ItemClasses.PantheonSoul && (/*!item.Metadata.Contains("HeistContractQuestKuraiRepeatable")||*/!item.Metadata.Contains("QuestContracts")) && item.Class != ItemClasses.Map && item.Class != ItemClasses.MapFragment && !item.Metadata.Contains("MemoryLine");
+            return item.Class != ItemClasses.StackableCurrency && item.Class != ItemClasses.QuestItem && item.Class != ItemClasses.PantheonSoul && (/*!item.Metadata.Contains("HeistContractQuestKuraiRepeatable")||*/!item.Metadata.Contains("QuestContracts")) && item.Class != ItemClasses.Map && item.Class != ItemClasses.MapFragment && !item.Metadata.Contains("MemoryLine") && !item.Metadata.Contains("/MapFragments/VoidbornVaultKey");
         }
 
         public static string CleanName(this Item map)

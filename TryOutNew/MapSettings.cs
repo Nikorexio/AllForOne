@@ -42,7 +42,7 @@ namespace AllForOne.TryOutNew
             MapList.Add(new MapData(MapNames.ForbiddenWoods, 7, MapType.Bossroom)); //CHECK MAPTYPE!!!
             MapList.Add(new MapData(MapNames.Courthouse, 12, MapType.Bossroom)); //CHECK MAPTYPE!!!
             MapList.Add(new MapData(MapNames.Geode, 11, MapType.Bossroom)); 
-            MapList.Add(new MapData(MapNames.CrystalOre, 8, MapType.Regular)); //CHECK MAPTYPE!!!
+            MapList.Add(new MapData(MapNames.CrystalOre, 8, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.PrimordialBlocks, 3, MapType.Bossroom));
            //MapList.Add(new MapData(MapNames.Academy, 8, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.SpiderLair, 2, MapType.Multilevel));
@@ -56,12 +56,12 @@ namespace AllForOne.TryOutNew
             MapList.Add(new MapData(MapNames.Leyline, 13, MapType.Regular)); //CHECK MAPTYPE!!!
             MapList.Add(new MapData(MapNames.CastleRuins, 6, MapType.Regular)); //CHECK MAPTYPE!!!
             //MapList.Add(new MapData(MapNames.Pen, 13, MapType.Regular)); //CHECK MAPTYPE!!!!
-            MapList.Add(new MapData(MapNames.SulphurVents, 7, MapType.Regular)); //CHECK MAPTYPE!!!!
-            MapList.Add(new MapData(MapNames.Siege, 9, MapType.Bossroom)); //CHECK MAPTYPE!!!!
-            MapList.Add(new MapData(MapNames.Core, 15, MapType.Bossroom)); //CHECK MAPTYPE!!!!
+            MapList.Add(new MapData(MapNames.SulphurVents, 7, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Siege, 9, MapType.Bossroom)); 
+            MapList.Add(new MapData(MapNames.Core, 15, MapType.Multilevel)); //CHECK MAPTYPE!!!!
 
             MapList.Add(new MapData(MapNames.Silo, 2, MapType.Bossroom));
-            MapList.Add(new MapData(MapNames.Residence,5, MapType.Bossroom));
+            MapList.Add(new MapData(MapNames.Residence,5, MapType.Multilevel));
             //MapList.Add(new MapData(MapNames.ForkingRiver, 2, MapType.Bossroom));
             //MapList.Add(new MapData(MapNames.Bog, 5, MapType.Bossroom));
             MapList.Add(new MapData(MapNames.ColdRiver, 9, MapType.Bossroom));

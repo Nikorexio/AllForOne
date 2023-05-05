@@ -1,17 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using AllForOne.SimpleEXtensions.CachedObjects;
+﻿using AllForOne.SimpleEXtensions.CachedObjects;
 using AllForOne.SimpleEXtensions.Global;
 using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.GameData;
 using DreamPoeBot.Loki.Game.Objects;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using DreamPoeBot.Loki.Bot.Pathfinding;
 using Message = DreamPoeBot.Loki.Bot.Message;
+using DreamPoeBot.Loki.Coroutine;
 
 namespace AllForOne.SimpleEXtensions.CommonTasks
 {
@@ -29,7 +30,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
         private static readonly Interval TickInterval = new Interval(100);
 
         private static readonly Dictionary<int, Stopwatch> TemporaryIgnoredObjects = new Dictionary<int, Stopwatch>();
-        private static readonly TimeSpan IgnoringTime = TimeSpan.FromSeconds(4);
+        private static readonly TimeSpan IgnoringTime = TimeSpan.FromSeconds(3);
 
         //private static CachedObject _chest;
         private static CachedObject _specialChest;
@@ -40,6 +41,9 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
         {
             if (!World.CurrentArea.IsCombatArea)
                 return false;
+
+            //if (GCRoutine.GCRoutine.NumberOfMobsNear(LokiPoe.Me, 70) > 0)
+            //    return false;
 
             var cache = CombatAreaCache.Current;
 
@@ -73,7 +77,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             }
             if (Settings.StrongboxOpenRange != 0)
             {
-                if (_strongbox != null)
+                if (_strongbox != null && !IsTemporaryIgnored(_strongbox.Id))
                 {
                     await ProcessStrongbox();
                     return true;
@@ -203,6 +207,23 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             }
         }
         */
+        private static NetworkObject Finder(string name)
+        {
+            return LokiPoe.ObjectManager.Objects.Closest(s => s != null && s.Name.Contains(name));
+        }
+
+        private static async Task<bool> EnableAlwaysHiglight()
+        {
+            if (!LokiPoe.ConfigManager.IsAlwaysHighlightEnabled)
+            {
+                GlobalLog.Info("[EnableAlwaysHiglight] Now enabling Always Highlight.");
+                LokiPoe.Input.SimulateKeyEvent(LokiPoe.Input.Binding.highlight_toggle, true, false, false);
+                await Wait.SleepSafe(16);
+                return true;
+            }
+            return false;
+        }
+
         private static async Task ProcessStrongbox()
         {
             var pos = _strongbox.Position;
@@ -226,8 +247,10 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                     _strongbox.Unwalkable = true;
                     _strongbox = null;
                 }
+
                 return;
             }
+
             var boxObj = _strongbox.Object;
             if (boxObj == null || boxObj.IsOpened)
             {
@@ -235,6 +258,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 _strongbox = null;
                 return;
             }
+
             var attempts = ++_strongbox.InteractionAttempts;
             if (attempts > MaxStrongboxAttempts)
             {
@@ -244,31 +268,214 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 return;
             }
 
+            var name = boxObj.Name;
             var position = boxObj.Position;
             GlobalLog.Warn($"Position before interact:{position}");
-            CombatAreaCache.Current.Strongboxes.Remove(_strongbox);
-            _strongbox = null;
+            GlobalLog.Warn($"Name before interact:{name}");
+            var states = boxObj.ExplicitStats;
+            int j = 0;
+            foreach (var stat in states)
+            {
+                GlobalLog.Warn($"{j} stat :{stat}");
+                j++;
+            }
+
+            await Coroutines.FinishCurrentAction();
+
             if (await Coroutines.InteractWith(boxObj))
             {
-                
+
             }
-            var box = LokiPoe.ObjectManager.Objects.Find(s => s.Position == position);
-            await Wait.LatencySleep();
-            var strong = new CachedStrongbox(box.Id, box.WalkablePosition(), Rarity.Rare);
-            _strongbox = strong;
-            GlobalLog.Warn($"_strong?:{_strongbox == null}");
-            boxObj = _strongbox.Object;
-            GlobalLog.Warn($"boxObj?:{boxObj == null}");
 
             GlobalLog.Debug($"[Interact] has been successfully interacted.");
+            CombatAreaCache.Current.Strongboxes.Remove(_strongbox);
+            _strongbox = null;
+            await Wait.LatencySleep();
+            //await EnableAlwaysHiglight();
+            //int val;
+            //int i = 0;
+            //var box = Finder(name);
+            //if (box != null)
+            //{
+            //    var strongbox = box as Chest;
+            //    if (strongbox != null)
+            //    {
+            //        int i = 0;
+            //        try
+            //        {
+            //            var stats = strongbox.ExplicitStats;
+            //            foreach (var stat in stats)
+            //            {
+            //                GlobalLog.Warn($"{i} stat :{stat}");
+            //                i++;
+            //            }
+            //            GlobalLog.Warn("WOW IT WORKS NORMALLY");
+            //        }
+            //        catch (ArgumentException exception)
+            //        {
+            //            Console.WriteLine(exception);
+            //            try
+            //            {
+            //                foreach (var strong in CombatAreaCache.Current.Strongboxes)
+            //                {
+            //                    if (strong.Position == position)
+            //                    {
+            //                        _strongbox = strong;
+            //                        if (_strongbox.Object != null)
+            //                        {
+            //                            var chest = _strongbox.Object;
+            //                            int t = 0;
+            //                            try
+            //                            {
+            //                                var stats = chest.ExplicitStats;
+            //                                foreach (var stat in stats)
+            //                                {
+            //                                    GlobalLog.Warn($"{t} stat :{stat}");
+            //                                    t++;
+            //                                }
+            //                                GlobalLog.Warn("WOW IT WORKS STRANGE");
+            //                            }
+            //                            catch (ArgumentException e)
+            //                            {
+            //                                Console.WriteLine(e);
+            //                                throw;
+            //                            }
+            //                        }
+            //                    }
+            //                }
+            //            }
+            //            catch (ArgumentException exc)
+            //            {
+            //                Console.WriteLine(exc);
+            //                throw;
+            //            }
+            //            throw;
+            //        }
+            //    }
+            //}
+        //if (box != null)
+            //{
+            //    var strongbox = box as Chest;
+            //    if (strongbox != null)
+            //    {
+            //        GlobalLog.Warn("WE FOUND BOX");
+            //        GlobalLog.Warn(strongbox.Name);
+            //        var stats = strongbox.ExplicitStats;
+            //        foreach (var stat in stats)
+            //        {
+            //            GlobalLog.Warn($"{i} stat :{stat}");
+            //            i++;
+            //        }
+
+            //        foreach (var stat in stats)
+            //        {
+            //            if(stat.Key == StatTypeGGG.ChestDisplayExplodesCorpses ||
+            //               stat.Key == StatTypeGGG.ChestDisplayIceNova ||
+            //               stat.Key == StatTypeGGG.ChestDisplayExplosion)
+            //            //if (stats.TryGetValue(StatTypeGGG.ChestDisplayExplodesCorpses, out val) ||
+            //            //    stats.TryGetValue(StatTypeGGG.ChestDisplayIceNova, out val) ||
+            //            //    stats.TryGetValue(StatTypeGGG.ChestDisplayExplosion, out val))
+            //            {
+            //                //PlayerMoverManager.MoveTowards(new Vector2i(position.X + LokiPoe.Random.Next(-5, 5),
+            //                //    position.Y + LokiPoe.Random.Next(-5, 5)));
+            double escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+            prop:
+            Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
+            if (!ExilePather.IsWalkable(newPosition))
+                goto prop;
+            GlobalLog.Warn($"Safe position {newPosition}");
+
+            //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
+            var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
+            if (err1 != LokiPoe.InGameState.UseResult.None)
+            {
+                GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
+            }
+
+            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+            PlayerMoverManager.Current.MoveTowards(newPosition);
+
+            await Coroutines.FinishCurrentAction();
+
+            escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(newPosition.ToVector2(), LokiPoe.Me.Position.ToVector2());
+            prop1:
+            Vector2i newPosition1 = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 20);
+            if (!ExilePather.IsWalkable(newPosition1) && newPosition1.Distance(position) > 50)
+                goto prop1;
+            GlobalLog.Warn($"Safe position {newPosition1}");
+
+            //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
+            if (newPosition1.Distance(newPosition) >= 27)
+            {
+                var err2 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition1, true);
+                if (err2 != LokiPoe.InGameState.UseResult.None)
+                {
+                    GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
+                }
+            }
+            else
+            {
+                PlayerMoverManager.Current.MoveTowards(newPosition1);
+            }
+
+            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+
+            PlayerMoverManager.Current.MoveTowards(newPosition1);
+
+            await Wait.LatencySleep();
+            await Wait.LatencySleep();
+            //            }
+            //        }
+            //    }
+            //    else
+            //    {
+            //        GlobalLog.Warn("SHEESH,WE DIDN'T FOUND BOX");
+            //        double escapeAngle =
+            //            GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+            //        Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
+            //        GlobalLog.Warn($"Safe position {newPosition}");
+            //        if (newPosition != LokiPoe.Me.Position)
+            //        {
+            //            //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
+            //            var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
+            //            if (err1 != LokiPoe.InGameState.UseResult.None)
+            //            {
+            //                GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
+            //            }
+
+            //            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+            //            PlayerMoverManager.Current.MoveTowards(newPosition);
+            //        }
+            //        return;
+            //    }
+            //}
+            //else
+            //{
+            //    GlobalLog.Warn("SHEESH,WE DIDN'T FOUND BOX");
+            //    double escapeAngle =
+            //        GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+            //    Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
+            //    GlobalLog.Warn($"Safe position {newPosition}");
+            //    if (newPosition != LokiPoe.Me.Position)
+            //    {
+            //        //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
+            //        var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
+            //        if (err1 != LokiPoe.InGameState.UseResult.None)
+            //        {
+            //            GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
+            //        }
+
+            //        //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+            //        PlayerMoverManager.Current.MoveTowards(newPosition);
+            //    }
+            //    return;
+            //}
+
             //if (CombatAreaCache.Current.Strongboxes.Contains(_strongbox))
             //    CombatAreaCache.Current.Strongboxes.Remove(_strongbox);
-            GlobalLog.Warn($"boxObj.Id?:{boxObj.Id == null}");
-            if (IsTemporaryIgnored(boxObj.Id))
-                TemporaryIgnore(boxObj.Id);
-            _strongbox = null;
+            
 
-            return ;
+            return;
             //if (await PlayerAction.Interact(boxObj))
             //{
 
@@ -381,6 +588,9 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                     CombatAreaCache.Current.SpecialChests.Remove(_specialChest);
                     _specialChest = null;
                 }
+                await Wait.LatencySleep();
+                await Wait.LatencySleep();
+                await Wait.LatencySleep();
                 return;
             }
         }

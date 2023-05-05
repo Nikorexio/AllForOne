@@ -458,7 +458,7 @@ namespace AllForOne.SkillPlayerMover
             if (dangerousObjects.Any())
             {
                 var nearestThreat = dangerousObjects.ClosestN();
-                    if (nearestThreat != null && nearestThreat.Distance <= 90)
+                    if (nearestThreat != null && nearestThreat.Distance <= 80)
                     {
                         foreach (var VARIABLE in Threats)
                         {
@@ -467,19 +467,19 @@ namespace AllForOne.SkillPlayerMover
                             if (nearestThreat.AnimatedPropertiesMetadata.ContainsIgnorecase(VARIABLE.Key))
                                 dangerRadius = VARIABLE.Value;
                         }
-                        Log.Warn("[GCMOVER] " +
+                        Log.Warn("[SKILLPLAYERMOVER] " +
                                  $"Name: {nearestThreat.Name}, " +
                                  $"Metadata: {nearestThreat.Metadata}, " +
                                  $"Position: {nearestThreat.Position}, " +
                                  $"Safe Distance: {dangerRadius}");
-                        if (nearestThreat.Distance <= dangerRadius)
+                        if (nearestThreat.Distance <= dangerRadius || point.Distance(nearestThreat.Position) <= dangerRadius)
                         {
                             List<Vector2> positions = dangerousObjects.Select(o => o.Position.ToVector2()).ToList();
                             Vector2 dangerCenter = getAveragePoint(positions);
                             Log.Warn($"Danger center {dangerCenter}");
                             double escapeAngle = GetAngleBetweenPoints(dangerCenter, LokiPoe.Me.Position.ToVector2());
                             Vector2i newPosition = CalcSafePositionDanger(escapeAngle, dangerRadius+3);
-                            Log.Warn($"Safe position {newPosition}");
+                            Log.Warn($"[SKILLPLAYERMOVER] Safe position {newPosition}");
                             if (newPosition != LokiPoe.Me.Position)
                             {
                                 //PlayerMoverManager.MoveTowards(newPosition);// Does not seem to work when the character is busy.
@@ -531,40 +531,42 @@ namespace AllForOne.SkillPlayerMover
             }
 
             // Cache actual position
-            if (LokiPoe.LocalData.WorldArea.Id == "2_6_14")
-            {
-                // If we're close by a fuel cart that is being moved, we don't want the CR to move away from it.
-                // This is an ugly hack to solve a problem introduced in 3.1.0+.
-                var fuelCarts = LokiPoe.ObjectManager.GetObjectsByMetadata("Metadata/QuestObjects/Act6/BeaconPayload").ToList();
-                foreach (var fuelCart in fuelCarts)
-                {
-                    //Log.WarnFormat($"BeaconPayload detected. Flag2:{fuelCart.Components.TransitionableComponent.Flag2}, Flag1:{fuelCart.Components.TransitionableComponent.Flag1}, Flag3:{fuelCart.Components.TransitionableComponent.Flag3}");
-                    if (fuelCart.Components.TransitionableComponent.Flag1 == 1 && fuelCart.Distance < 30)
-                    {
-                        canUseMoveSkill = false;
-                        break;
-                    }
-                }
-            }
+            //if (LokiPoe.LocalData.WorldArea.Id == "2_6_14")
+            //{
+            //    // If we're close by a fuel cart that is being moved, we don't want the CR to move away from it.
+            //    // This is an ugly hack to solve a problem introduced in 3.1.0+.
+            //    var fuelCarts = LokiPoe.ObjectManager.GetObjectsByMetadata("Metadata/QuestObjects/Act6/BeaconPayload").ToList();
+            //    foreach (var fuelCart in fuelCarts)
+            //    {
+            //        //Log.WarnFormat($"BeaconPayload detected. Flag2:{fuelCart.Components.TransitionableComponent.Flag2}, Flag1:{fuelCart.Components.TransitionableComponent.Flag1}, Flag3:{fuelCart.Components.TransitionableComponent.Flag3}");
+            //        if (fuelCart.Components.TransitionableComponent.Flag1 == 1 && fuelCart.Distance < 30)
+            //        {
+            //            canUseMoveSkill = false;
+            //            break;
+            //        }
+            //    }
+            //}
             _cachePosition = myPosition;
 
             CachedStrongbox strongbox = OpenChestTask._strongbox;
+            bool can = true;
+
             if (strongbox != null && strongbox.Position.PathDistance < 60)
-                canUseMoveSkill = false;
-            if (!canUseMoveSkill)
+                can = false;
+            if (can)
             {
                 List<CachedWorldItem> lootItems = LootItemTask.validItems;
-                if (lootItems != null && lootItems.Count != 0 && lootItems.ClosestValid().Position.PathDistance < 60)
-                    canUseMoveSkill = false;
+                if (lootItems != null && lootItems.Count != 0 && lootItems.ClosestValid().Position.PathDistance < 30)
+                    can = false;
             }
 
             var monsters = CombatAreaCache.Current.Monsters;//.ConvertAll(t=> t != null ? t.Object:null);
             var closest = monsters.ClosestF();
 
-            if (closest == null || (closest != null && closest.Position.Distance > 90))
+            if (closest == null || (closest != null && closest.Position.PathDistance > 60) && can)
             {
                 if(closest != null)
-                    GlobalLog.Warn(closest.Position.Distance);
+                    GlobalLog.Warn(closest.Position.PathDistance);
 
                 _moveSkillSlot = SkillsHelpers.SkillReady(point);
                 if (_moveSkillSlot == -1 || cwa.IsTown || cwa.IsHideoutArea || cwa.IsMapRoom ||
@@ -583,6 +585,15 @@ namespace AllForOne.SkillPlayerMover
                     if (_recievedFleeBroadcast)
                     {
                         _recievedFleeBroadcast = false;
+                        var submove = LokiPoe.InGameState.SkillBarHud.Slot8;
+                        if (submove.CanUse() && !submove.IsOnCooldown)
+                        {
+                            var err1 = LokiPoe.InGameState.SkillBarHud.Use(submove.Slot, false, false);
+                            if (err1 == LokiPoe.InGameState.UseResult.None)
+                            {
+                                //Log.Debug("Something went wrong...GC LOL");
+                            }
+                        }
                         CastSkillToMove(_moveSkillSlot, point, point, myPosition);
                         _casted = true;
                         return true;
@@ -591,6 +602,15 @@ namespace AllForOne.SkillPlayerMover
                     var skillMovePoint = FindSkillPosition(_moveSkillSlot, position, _cmd, BlacklistedLocations);
                     if (skillMovePoint != Vector2i.Zero)
                     {
+                        var submove = LokiPoe.InGameState.SkillBarHud.Slot8;
+                        if (submove.CanUse() && !submove.IsOnCooldown)
+                        {
+                            var err1 = LokiPoe.InGameState.SkillBarHud.Use(submove.Slot, false, false);
+                            if (err1 == LokiPoe.InGameState.UseResult.None)
+                            {
+                                //Log.Debug("Something went wrong...GC LOL");
+                            }
+                        }
                         _casted = CastSkillToMove(_moveSkillSlot, skillMovePoint, point, myPosition);
                         if (_recievedFleeBroadcast) _recievedFleeBroadcast = false;
                         return true;

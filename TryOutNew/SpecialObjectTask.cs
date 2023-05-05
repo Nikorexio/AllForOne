@@ -119,19 +119,20 @@ namespace AllForOne.TryOutNew
 
             if (obj.Metadata.Contains("Metadata/Terrain/Leagues/Betrayal/Objects/BetrayalMakeChoice"))
             {
-                await obj.AsTownNpc().OpenDialogPanel();
+                //await obj.AsTownNpc().OpenDialogPanel();
+                await PlayerAction.Interact(obj);
                 await BetrayalInteraction();
             }
 
-            if (obj.Metadata.Contains("Envoy"))
-            {
-                await PlayerAction.Interact(obj);
-                await obj.AsTownNpc().OpenDialogPanel();
-                await Coroutines.CloseBlockingWindows();
-                _current.Ignored = true;
-                _current = null;
-                return true;
-            }
+            //if (obj.Metadata.Contains("Envoy"))
+            //{
+            //    await PlayerAction.Interact(obj);
+            //    await obj.AsTownNpc().OpenDialogPanel();
+            //    await Coroutines.CloseBlockingWindows();
+            //    _current.Ignored = true;
+            //    _current = null;
+            //    return true;
+            //}
             GlobalLog.Warn("Here???");
             if (await PlayerAction.Interact(obj,
                     () => !obj.Fresh().IsTargetable,
@@ -197,24 +198,26 @@ namespace AllForOne.TryOutNew
 
             foreach (var obj in LokiPoe.ObjectManager.Objects)
             {
-                if (obj.Metadata == "Metadata/Terrain/Leagues/Crucible/Objects/CrucibleDevice")
-                {
-                    if (!crucibleBlocked)
-                    {
-                        ExilePather.PolyPathfinder.AddObstacle(obj.Position, 20);
-                        ExilePather.PolyPathfinder.UpdateObstacles();
-                        _crucible.Restart();
-                        crucibleBlocked = true;
-                        continue;
-                    }
+                //if (obj.Metadata == "Metadata/Terrain/Leagues/Crucible/Objects/CrucibleDevice")
+                //{
+                //    if (!crucibleBlocked)
+                //    {
+                //        ExilePather.PolyPathfinder.AddObstacle(obj.Position, 20);
+                //        ExilePather.PolyPathfinder.UpdateObstacles();
+                //        _crucible.Restart();
+                //        crucibleBlocked = true;
+                //        continue;
+                //    }
 
-                    if (crucibleBlocked && !crucibleRestart && _crucible.ElapsedMilliseconds >= 750)
-                    {
-                        ExilePather.PolyPathfinder.RemoveObstacle(obj.Position);
-                        crucibleRestart = true;
-                        continue;
-                    }
-                }
+                //    if (crucibleBlocked && !crucibleRestart && _crucible.ElapsedMilliseconds >= 1800)
+                //    {
+                //        ExilePather.PolyPathfinder.AddObstacle(obj.Position, 7);
+                //        ExilePather.PolyPathfinder.UpdateObstacles();
+                //        ExilePather.PolyPathfinder.RemoveObstacle(obj.Position);
+                //        crucibleRestart = true;
+                //        continue;
+                //    }
+                //}
 
                 if (!SpecialObjectMetadata.Contains(obj.Name))
                     continue;
@@ -283,7 +286,8 @@ namespace AllForOne.TryOutNew
 
         private static readonly HashSet<string> SpecialObjectMetadata = new HashSet<string>
         {
-            "The Envoy",
+            "Valve",
+            //"The Envoy",
             //"Metadata/Terrain/Missions/CraftingUnlocks/",
             // Ivory Temple
             "Metadata/Terrain/EndGame/MapInnerTemple/Objects/BossFightInitiator",

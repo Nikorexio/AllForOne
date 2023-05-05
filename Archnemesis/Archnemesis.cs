@@ -150,11 +150,11 @@ namespace AllForOne.Archnemesis
             };
             var goodGem = new string[]
             {
-                "Divination Card which rewards Quality Gems", "Divination Card which rewards Gems"
+                "Divination Card which rewards Quality Gems", "Divination Card which rewards Gems", "Orbs of Annulment", 
             };
             var stdGem = new string[]
             {
-                "Divination Cards which rewards Quality Gems", "Divination Cards which rewards Gems"
+                "Divination Cards which rewards Quality Gems", "Divination Cards which rewards Gems", "Corrupted"
             };
             var betterMods = new string[]
             {
@@ -162,11 +162,11 @@ namespace AllForOne.Archnemesis
             };
             var defaultMods = new string[]
             {
-                "Chaos orbs", "Chaos orb", "Chaos Orbs", "Chaos Orb", "increased Quantity"
+                "Chaos orbs", "Chaos orb", "Chaos Orbs", "Chaos Orb", "increased Quantity", "fus"
             };
             var badMods = new string[]
             {
-                "Chaos Damage per second", "-3000 to Armour","-6000 to Armour","increased Flask Charges used", "Meteor"
+                "Chaos Damage per second", "-3000 to Armour","-6000 to Armour", "Meteor"
             };
 
             if(charStats.TryGetValue(StatTypeGGG.UncappedFireDamageResistancePct, out value))
@@ -201,15 +201,15 @@ namespace AllForOne.Archnemesis
             if (option.Text.Any(t => goodMods.Any(t.Contains)))
                 score += 500;
             if (option.Text.Any(t => averageMods.Any(t.Contains)))
-                score += 100;
+                score += 200;
             if (option.Text.Any(t => goodGem.Any(t.Contains)))
                 score += 75;
             if (option.Text.Any(t => stdGem.Any(t.Contains)))
                 score += 60;
             if (option.Text.Any(t => betterMods.Any(t.Contains)))
-                score += 75;
+                score += 80;
             if (option.Text.Any(t => defaultMods.Any(t.Contains)))
-                score += 50;
+                score += 65;
             if (option.Text.Any(t => badMods.Any(t.Contains)))
             {
                 GlobalLog.Warn("Do not take, chaos damage");
@@ -332,7 +332,7 @@ namespace AllForOne.Archnemesis
                 }
 
                 // "Remnants"
-                foreach (var a in LokiPoe.ObjectManager.GetObjectsByType<TangleAltar>().Where(a => !CachedData.Tangles.ContainsKey(a.Id)))
+                foreach (var a in LokiPoe.ObjectManager.GetObjectsByType<TangleAltar>().Where(a => !CachedData.Tangles.ContainsKey(a.Id) && a.IsTargetable))
                 {
                     CachedData.Tangles.Add(a.Id, new CachedObject(a));
                 }
@@ -358,7 +358,7 @@ namespace AllForOne.Archnemesis
                     return true;
                 }
                 await Coroutines.FinishCurrentAction();
-                if (nextTangle.Position.Distance > 20)
+                if (nextTangle.Position.Distance > 35)
                 {
                     nextTangle.Position.TryCome();
                     return true;
@@ -374,7 +374,7 @@ namespace AllForOne.Archnemesis
                     var best = scores.IndexOf(scores.Max());
                     ta.Options[best].Activate();
                     nextTangle.Ignored = true;
-                    await Coroutine.Sleep(500);
+                    await Wait.LatencySleep();
                 }
             }
 

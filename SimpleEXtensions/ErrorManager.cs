@@ -54,8 +54,9 @@ namespace AllForOne.SimpleEXtensions
             SpecificErrors.TryGetValue(error, out var count);
             SpecificErrors[error] = ++count;
             GlobalLog.Error($"[ErrorManager] \"{error}\" error count: {count}");
-            if (error.ContainsIgnorecase("FullTab") && count >= 3 || SpecificErrors["FullTab"] >= 3)
+            if (error.ContainsIgnorecase("FullTab") && count >= 1 || SpecificErrors["FullTab"] >= 1)
             {
+                StuckDetection.FlagExit = true;
                 StuckDetection.HandleStuck();
             }
         }

@@ -26,6 +26,7 @@ namespace AllForOne.SimpleEXtensions.Global
         private static int _longStuckCount;
 
         private static readonly Dictionary<int, int> MobData = new Dictionary<int, int>();
+        public static bool FlagExit = false;
 
         private static Vector2i _myLastPos;
         private static int _lastWorldItemCount;
@@ -210,16 +211,8 @@ namespace AllForOne.SimpleEXtensions.Global
                 GlobalLog.Error($"[StuckDetection] Too many stuck incidents in current area ({World.CurrentArea.Name}). Now requesting a new instance.");
                 EXtensions.AbandonCurrentArea();
             }
-
-            var err = LokiPoe.EscapeState.LogoutToTitleScreen();
-            if (err != LokiPoe.EscapeState.LogoutError.None)
-            {
-                GlobalLog.Error($"[StuckDetection] Logout error: \"{err}\".");
-                //stuck incident was not properly handled if we did not logout
-                --cache.StuckCount;
-            }
-
-            if(Settings.Instance.IsTabFull("1")||Settings.Instance.IsTabFull("3"))
+            GlobalLog.Warn("We are here, before checking is Tab Full");
+            if(FlagExit)
             {
                 GlobalLog.Info($"[StuckDetection] Triggered event ({cache.StuckCount})");
                 Triggered?.Invoke(cache.StuckCount);
@@ -231,6 +224,14 @@ namespace AllForOne.SimpleEXtensions.Global
                 GlobalLog.Warn("TOO MUCH ERRORS, LEAVING");
                 LokiPoe.EscapeState.ExitGame();
 
+            }
+            GlobalLog.Warn("We are here, after checking is Tab Full");
+            var err = LokiPoe.EscapeState.LogoutToTitleScreen();
+            if (err != LokiPoe.EscapeState.LogoutError.None)
+            {
+                GlobalLog.Error($"[StuckDetection] Logout error: \"{err}\".");
+                //stuck incident was not properly handled if we did not logout
+                --cache.StuckCount;
             }
         }
 

@@ -106,11 +106,11 @@
       <DependentUpon>DDRoutineGui.xaml</DependentUpon>
     </Compile>
     <Compile Include="DDRoutine\DDRoutineSettings.cs" />
-    <Compile Include="BankiRoutine\BankiRoutine.cs" />
-    <Compile Include="BankiRoutine\BankiRoutineGui.xaml.cs">
-      <DependentUpon>BankiRoutineGui.xaml</DependentUpon>
+    <Compile Include="DoomRoutine\DoomRoutine.cs" />
+    <Compile Include="DoomRoutine\DoomRoutineGui.xaml.cs">
+      <DependentUpon>DoomRoutineGui.xaml</DependentUpon>
     </Compile>
-    <Compile Include="BankiRoutine\BankiRoutineSettings.cs" />
+    <Compile Include="DoomRoutine\DoomRoutineSettings.cs" />
     <Compile Include="ChaosExaltRecipe\Class1.cs" />
     <Compile Include="ChaosExaltRecipe\Gui.xaml.cs">
       <DependentUpon>Gui.xaml</DependentUpon>
@@ -493,6 +493,15 @@
     <Compile Include="Simulacrum\TrackMobTask.cs" />
     <Compile Include="Simulacrum\TransitionTriggerTask.cs" />
     <Compile Include="Simulacrum\TravelToHideoutTask.cs" />
+    <Compile Include="SkillPlayerMoverDM\Helpers\MiscHelpers.cs" />
+    <Compile Include="SkillPlayerMoverDM\Helpers\MoveHelper.cs" />
+    <Compile Include="SkillPlayerMoverDM\Helpers\RoutineHelpers.cs" />
+    <Compile Include="SkillPlayerMoverDM\Helpers\SkillsHelpers.cs" />
+    <Compile Include="SkillPlayerMoverDM\SkillPlayerMoverDM.cs" />
+    <Compile Include="SkillPlayerMoverDM\SkillPlayerMoverDMGui.xaml.cs">
+      <DependentUpon>SkillPlayerMoverDMGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="SkillPlayerMoverDM\SkillPlayerMoverDMSettings.cs" />
     <Compile Include="SkillPlayerMoverGC\Helpers\MiscHelpers.cs" />
     <Compile Include="SkillPlayerMoverGC\Helpers\MoveHelper.cs" />
     <Compile Include="SkillPlayerMoverGC\Helpers\RoutineHelpers.cs" />
@@ -564,7 +573,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="BankiRoutine\BankiRoutineGui.xaml">
+    <Page Include="DoomRoutine\DoomRoutineGui.xaml">
       <SubType>Designer</SubType>
       <Generator>XamlIntelliSenseFileGenerator</Generator>
     </Page>
@@ -609,6 +618,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Simulacrum\Gui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="SkillPlayerMoverDM\SkillPlayerMoverDMGui.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

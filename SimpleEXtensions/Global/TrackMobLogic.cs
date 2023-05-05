@@ -125,15 +125,15 @@ namespace AllForOne.SimpleEXtensions.Global
                     return true;
                 }
 
-                if (attempts == 3)
-                {
-                    var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, monsterObj.Position, true);
+                //if (attempts == 3)
+                //{
+                //    var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, monsterObj.Position, true);
 
-                    if (err1 != LokiPoe.InGameState.UseResult.None)
-                    {
-                        GlobalLog.Error("OH NOOOOOOOOOOOOOOOOOOOOO");
-                    }
-                }
+                //    if (err1 != LokiPoe.InGameState.UseResult.None)
+                //    {
+                //        GlobalLog.Error("OH NOOOOOOOOOOOOOOOOOOOOO");
+                //    }
+                //}
                 GlobalLog.Debug($"[TrackMobTask] Alive monster is nearby, this is our {attempts}/{MaxKillAttempts} attempt to kill it.");
                 await DreamPoeBot.Loki.Coroutine.Coroutine.Sleep(200);
             }

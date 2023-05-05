@@ -258,6 +258,7 @@ namespace AllForOne.SimpleEXtensions
 
             if (forceNewPortal || (portal = PortalInRangeOf(70)) == null)
             {
+                await MoveAway(15, 20);
                 portal = await CreateTownPortal();
                 if (portal == null)
                 {
@@ -293,6 +294,19 @@ namespace AllForOne.SimpleEXtensions
             //}
             //return true;
         }
+
+        private static async Task<bool> MoveAway(int min, int max)
+        {
+            WorldPosition pos = WorldPosition.FindPathablePositionAtDistance(min, max, 5);
+            if (pos == null)
+            {
+                GlobalLog.Debug("[LootItemTask] Fail to find any pathable position at distance.");
+                return false;
+            }
+            await Move.AtOnce(pos, "distant position", 10);
+            return true;
+        }
+
         public static async Task<bool> TakeTransition(AreaTransition transition, bool newInstance = false)
         {
             if (transition == null)

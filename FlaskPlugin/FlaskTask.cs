@@ -120,7 +120,7 @@ namespace AllForOne.FlaskPlugin
             {
                 Use(FlaskType.LifeFlask, $"we are at {hpPercent}% HP");
             }
-            if (hpPercent < FlaskPluginSettings.Instance.IstantHealth)
+            if (hpPercent < FlaskPluginSettings.Instance.IstantHealth || LokiPoe.Me.HasAura(Constants.Bleed) || LokiPoe.Me.HasAura(Constants.CorruptedBlood) || LokiPoe.Me.HasAura(Constants.BleedMovementEffect))
             {
                 Use(FlaskType.InstantLifeFlask, $"we are at {hpPercent}% HP");
             }

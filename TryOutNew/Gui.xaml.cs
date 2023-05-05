@@ -127,5 +127,10 @@ namespace AllForOne.TryOutNew
                 return value.Equals(true) ? parameter : Binding.DoNothing;
             }
         }
+
+        private void CheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

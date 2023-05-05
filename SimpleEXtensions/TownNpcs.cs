@@ -26,10 +26,10 @@ namespace AllForOne.SimpleEXtensions
         {
             //В начале лиги убрать из фильтра и выключить здесь 100%
             //"Rain of Chaos",
-            //"The Scholar",
+            "The Scholar",
             //"Loyalty",
             //"The Gemcutter",
-            //"Alivia's Grace",
+            "Alivia's Grace",
             //"Dialla's Subjugation",
             //"Gemcutter's Promise",
             //"Lost Worlds",
