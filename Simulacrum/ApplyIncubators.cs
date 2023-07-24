@@ -21,9 +21,7 @@ namespace AllForOne.Simulacrum
         public static bool isAvailable = true;
         public async Task<bool> Run()
         {
-            if (!LootItemTask.MustStash)
-                return false;
-            if (!isAvailable)
+            if (Inventories.InventoryItems.Count <= 2)
                 return false;
 
             List<Item> incubators = Inventories.InventoryItems.FindAll(i => i.Metadata.Contains("CurrencyIncubation"));
@@ -63,7 +61,7 @@ namespace AllForOne.Simulacrum
 
             Available = false;
             LootItemTask.MustStash = true;
-            return true;
+            return false;
         }
 
 

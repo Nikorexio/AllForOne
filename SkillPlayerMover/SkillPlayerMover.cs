@@ -75,8 +75,9 @@ namespace AllForOne.SkillPlayerMover
             { "Monsters/SaplingMonster/Objects/seed_Thorn", 20 },
             { "FlameBubbleVolatileSpawnDaemon", 20 },
             { "/LeagueArchnemesis/ToxicVolatile", 20 },
+            { "Metadata/Monsters/VolatileCore/VolatileCoreArchnemesis", 20 },
             { "/super_blackhole/rig", 15},
-            {"/ao/meteor_fall.ao", 25},
+            { "/ao/meteor_fall.ao", 25},
             { "/Hydra/frost_bolt/projectile.ao", 10}
         };
 

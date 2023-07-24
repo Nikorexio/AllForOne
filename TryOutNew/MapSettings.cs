@@ -49,10 +49,10 @@ namespace AllForOne.TryOutNew
             MapList.Add(new MapData(MapNames.Coves, 16, MapType.Regular)); // CHECK MAPTYPE
             MapList.Add(new MapData(MapNames.Chateau,7, MapType.Regular)); //CHECK MAPTYPE
             //MapList.Add(new MapData(MapNames.Cage, 2, MapType.Bossroom));//CHECK MAPTYPE
-            MapList.Add(new MapData(MapNames.Crater,13, MapType.Regular)); //CHECK MAPTYPE
-            MapList.Add(new MapData(MapNames.Pier,9, MapType.Regular)); //CHECK MAPTYPE
-            MapList.Add(new MapData(MapNames.Stagnation, 2, MapType.Regular)); //CHECK MAPTYPE!!!
-            MapList.Add(new MapData(MapNames.Racecourse, 15, MapType.Regular)); //CHECK MAPTYPE!!!
+            MapList.Add(new MapData(MapNames.Crater,13, MapType.Regular));
+            MapList.Add(new MapData(MapNames.Pier,9, MapType.Multilevel)); //CHECK MAPTYPE
+            MapList.Add(new MapData(MapNames.Stagnation, 2, MapType.Bossroom)); 
+            MapList.Add(new MapData(MapNames.Racecourse, 15, MapType.Multilevel));
             MapList.Add(new MapData(MapNames.Leyline, 13, MapType.Regular)); //CHECK MAPTYPE!!!
             MapList.Add(new MapData(MapNames.CastleRuins, 6, MapType.Regular)); //CHECK MAPTYPE!!!
             //MapList.Add(new MapData(MapNames.Pen, 13, MapType.Regular)); //CHECK MAPTYPE!!!!

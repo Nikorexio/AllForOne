@@ -14,6 +14,7 @@ using DreamPoeBot.Loki.Components;
 using DreamPoeBot.Loki.Controllers;
 using DreamPoeBot.Loki.Game.NativeWrappers;
 using WorldItem = DreamPoeBot.Loki.Game.Objects.WorldItem;
+using DreamPoeBot.Loki.Coroutine;
 
 namespace AllForOne.SimpleEXtensions.CommonTasks
 {
@@ -39,8 +40,16 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 
 			if (!World.CurrentArea.IsCombatArea)
                 return false;
-            
-            List<MinimapIconWrapper> icons = LokiPoe.InstanceInfo.MinimapIcons.FindAll(i => i != null && i.MinimapIcon.Name.Contains("LootFilterLargeRedStar"));
+            List<MinimapIconWrapper> icons = new List<MinimapIconWrapper>();
+            try
+            {
+                icons = LokiPoe.InstanceInfo.MinimapIcons.FindAll(i => i != null && i.NetworkObject != null && i.MinimapIcon != null && i.MinimapIcon.Name.Contains("LootFilterLargeRedStar"));
+            }
+            catch (ArgumentNullException exception)
+            {
+                GlobalLog.Warn(exception);
+                throw;
+            }
             items = CombatAreaCache.Current.Items;
             validItems = new List<CachedWorldItem>();
             var allItems = items.FindAll(i => i != null && !i.Ignored && !i.Unwalkable);
@@ -187,7 +196,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 
             WalkablePosition pos = _item.Position;
 
-            if(pos.PathDistance > 1)
+            if(pos.PathDistance > 2)
                 pos.Come();
 
 			if (pos.IsFar || pos.IsFarByPath/*pos.Distance > 28 || pos.PathDistance > 32*/)
@@ -229,15 +238,61 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                         goto rofl;
                 }
             }
-			WorldItem itemObj = _item?.Object;
+			WorldItem itemObj = _item.Object;
 			if (itemObj == null)
 			{
 				items.Remove(_item);
 				_item = null;
 				return true;
 			}
-            if(pos.PathDistance > 1)
+            if(itemObj.PathDistance() > 2)
                 PlayerMoverManager.MoveTowards(itemObj.Position);
+            
+
+            if (attempts % 2 == 0)
+			{
+				await PlayerAction.DisableAlwaysHighlight();
+            }
+
+            await PlayerAction.EnableAlwaysHighlight();
+
+			GlobalLog.Debug($"[LootItemTask] Now picking up {pos}");
+
+			CachedItem cached = new CachedItem(itemObj.Item);
+
+			int minTimeout = 200;
+			int timeout = Math.Max(LatencyTracker.Average * 2, minTimeout);
+
+
+            LokiPoe.ProcessHookManager.ClearAllKeyStates();
+            await Coroutines.FinishCurrentAction();
+            if (await FastInteraction(itemObj))
+            {
+                //await Coroutines.LatencyWait();
+                if (await Wait.For(() => _item.Object == null, "item pick up", 5, timeout))
+                {
+                    items.Remove(_item);
+                    _item = null;
+                    GlobalLog.Info($"[Events] Item looted ({cached.Name})");
+                    Utility.BroadcastMessage(this, Events.Messages.ItemLootedEvent, cached);
+                }
+
+                if (timesScrolled > 0)
+                    for (int i = 0; i < timesScrolled+1; i++)
+                    {
+                        MouseManager.ScrollMouseDown();
+                        timesScrolled--;
+                    }
+
+                return true;
+            }
+
+            if (timesScrolled > 0)
+                for (int i = 0; i < timesScrolled+1; i++)
+                {
+                    MouseManager.ScrollMouseDown();
+                    timesScrolled--;
+                }
 
             if (_item.Position.Name == CurrencyNames.Mirror)
             {
@@ -263,53 +318,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 }
                 return true;
             }
-
-
-            if (attempts % 2 == 0)
-			{
-				await PlayerAction.DisableAlwaysHighlight();
-            }
-
-            await PlayerAction.EnableAlwaysHighlight();
-
-			GlobalLog.Debug($"[LootItemTask] Now picking up {pos}");
-
-			CachedItem cached = new CachedItem(itemObj.Item);
-
-			int minTimeout = 300;
-			int timeout = Math.Max(LatencyTracker.Average * 2, minTimeout);
-
-            if (itemObj.Position.Distance(LokiPoe.MyPosition) < 5)
-            {
-                LokiPoe.ProcessHookManager.ClearAllKeyStates();
-                if (await FastInteraction(itemObj))
-                {
-                    //await Coroutines.LatencyWait();
-                    if (await Wait.For(() => _item.Object == null, "item pick up", 5, timeout))
-                    {
-                        items.Remove(_item);
-                        _item = null;
-                        GlobalLog.Info($"[Events] Item looted ({cached.Name})");
-                        Utility.BroadcastMessage(this, Events.Messages.ItemLootedEvent, cached);
-                    }
-
-                    if (timesScrolled > 0)
-                        for (int i = 0; i < timesScrolled+1; i++)
-                        {
-                            MouseManager.ScrollMouseDown();
-                            timesScrolled--;
-                        }
-
-                    return true;
-                }
-
-                if (timesScrolled > 0)
-                    for (int i = 0; i < timesScrolled+1; i++)
-                    {
-                        MouseManager.ScrollMouseDown();
-                        timesScrolled--;
-                    }
-            }
+            
 
             return true;
         }

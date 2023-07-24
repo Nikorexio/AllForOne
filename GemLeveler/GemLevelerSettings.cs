@@ -169,7 +169,7 @@ namespace AllForOne.GemLeveler
 								continue;
 							}
 
-							skillGemEntries.Add(new SkillGemEntry(gem.Name, inv.PageSlot, idx));
+							skillGemEntries.Add(new SkillGemEntry(gem.FullName, inv.PageSlot, idx));
 						}
 					}
 				}

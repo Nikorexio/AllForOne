@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using AllForOne.SimpleEXtensionsSimulacrum.Positions;
+using AllForOne.Simulacrum;
 using DreamPoeBot.BotFramework;
 using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Bot;
@@ -569,6 +570,7 @@ namespace AllForOne.SimpleEXtensionsSimulacrum
                 return false;
 
             GlobalLog.Debug($"[TakePortal] Portal to \"{pos.Name}\" has been successfully taken.");
+            SimulacrumBot.OnNewRealmEnter();
             return true;
         }
 

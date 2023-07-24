@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
@@ -119,8 +120,14 @@ namespace AllForOne.AutoPassives
 				return false;
 			}
 
+            HashSet<ushort> idList = new HashSet<ushort>();
+            foreach(var id in LokiPoe.InstanceInfo.MasterySkillIds){
+                idList.Add(id.Item1);
+                idList.Add(id.Item2);
+            }
+
 			var pendingPassives =
-				AutoPassivesSettings.Instance.Passives.Where(p => !LokiPoe.InstanceInfo.PassiveSkillIds.Contains(p.Id)).ToList();
+				AutoPassivesSettings.Instance.Passives.Where(p => !LokiPoe.InstanceInfo.PassiveSkillIds.Contains(p.Id) && !idList.Contains(p.Id)).ToList();
 			if (!pendingPassives.Any())
 			{
 				_levelWait.Reset(TimeSpan.FromMilliseconds(LokiPoe.Random.Next(5000, 10000)));
@@ -135,7 +142,7 @@ namespace AllForOne.AutoPassives
 
 				return false;
 			}
-
+            
 			if (!await OpenSkillsUi())
 			{
 				Log.ErrorFormat("[AssignPassivesTask] OpenSkillsUi failed.");
@@ -169,6 +176,33 @@ namespace AllForOne.AutoPassives
             if (!LokiPoe.InGameState.SkillsUi.IsMastery(passive.Id))
             {
                 var ret = LokiPoe.InGameState.SkillsUi.ChoosePassive(passive.Id);
+                if (ret == LokiPoe.InGameState.ChoosePassiveError.None)
+                {
+                    var ret2 = LokiPoe.InGameState.SkillsUi.ConfirmOperation();
+                    if (ret2 == LokiPoe.InGameState.PassiveAllocationActionError.None)
+                    {
+                        Log.InfoFormat("[AssignPassivesTask] The passive {0} was assigned.", passive.Id);
+                        error = false;
+                    }
+                    else
+                    {
+                        Log.ErrorFormat("[AssignPassivesTask] ConfirmOperation returned {0} for {1}.", ret2,
+                            passive.Id);
+                    }
+                }
+                else
+                {
+                    Log.ErrorFormat("[AssignPassivesTask] ChoosePassive returned {0} for {1}.", ret, passive.Id);
+                }
+            }
+            else
+            {
+                List<int> masteryId =
+                    new List<int>()
+                    {
+                        pendingPassives[pendingPassives.FindIndex(p => p == passive) + 1].Id
+                    };
+                var ret = LokiPoe.InGameState.SkillsUi.ChoosePassiveMastery(passive.Id, masteryId);
                 if (ret == LokiPoe.InGameState.ChoosePassiveError.None)
                 {
                     var ret2 = LokiPoe.InGameState.SkillsUi.ConfirmOperation();

@@ -54,9 +54,34 @@ namespace AllForOne.SimpleEXtensions
             SpecificErrors.TryGetValue(error, out var count);
             SpecificErrors[error] = ++count;
             GlobalLog.Error($"[ErrorManager] \"{error}\" error count: {count}");
+            
             if (error.ContainsIgnorecase("FullTab") && count >= 1 || SpecificErrors["FullTab"] >= 1)
             {
                 StuckDetection.FlagExit = true;
+                if (LatencyTracker.Current >= 600)
+                {
+                    var latency = LatencyTracker.Current;
+                    var sw = Stopwatch.StartNew();
+                    while (latency > 600)
+                    {
+                        latency = LatencyTracker.Current;
+                        if (sw.IsRunning)
+                        {
+                            if (sw.ElapsedMilliseconds >= 60000)
+                            {
+                                sw.Stop();
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            sw.Start();
+                        }
+
+                        if (latency < 600 && StuckDetection.FlagExit)
+                            StuckDetection.FlagExit = false;
+                    }
+                }
                 StuckDetection.HandleStuck();
             }
         }

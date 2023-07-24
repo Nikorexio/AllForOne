@@ -32,7 +32,7 @@ namespace AllForOne.Archnemesis
         #endregion
         
         private static readonly ILog Log = Logger.GetLoggerInstanceForType();
-        static int curUncapFireRes = 0, curUncapColdRes = 0, curUncapLightningRes = 0, curUncapChaosRes = 0;
+        static int curUncapFireRes = 0, curUncapColdRes = 0, curUncapLightningRes = 0;
         static int maxFireRes = 75;
         static int maxColdRes = 75;
         static int maxLightningRes = 75;
@@ -44,7 +44,7 @@ namespace AllForOne.Archnemesis
         private static readonly Interval ScanInterval = new Interval(1000);
         
         private static List<string> _modsToPickup = new List<string>();
-        private bool _shouldUpdate = false;
+        //private bool _shouldUpdate = false;
         
 
         #region Recipe Altars
@@ -351,7 +351,7 @@ namespace AllForOne.Archnemesis
                 // come close and make sure we are standing still
                 if (nextTangle.Position.Distance > 20)
                 {
-                    if (!nextTangle.Position.TryCome())
+                    if (!await nextTangle.Position.TryCome())
                     {
                         nextTangle.Ignored = true;
                     }
@@ -360,7 +360,7 @@ namespace AllForOne.Archnemesis
                 await Coroutines.FinishCurrentAction();
                 if (nextTangle.Position.Distance > 35)
                 {
-                    nextTangle.Position.TryCome();
+                    await nextTangle.Position.TryCome();
                     return true;
                 }
 

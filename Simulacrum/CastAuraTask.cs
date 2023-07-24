@@ -126,6 +126,8 @@ namespace AllForOne.Simulacrum
             "Herald of Purity",
             "Pride",
             "Tempest Shield",
+            "Defiance Banner",
+            "ArmourEvasionBanner",
 
             "Anger",
             "Clarity",

@@ -43,12 +43,14 @@ namespace AllForOne.SimpleEXtensions.Positions
             await Move.AtOnce(Vector, Name, distance);
         }
 
-        public bool TryCome()
+        public async Task<bool> TryCome()
         {
             if (!Initialized && !Initialize())
                 return false;
 
-            return Move.Towards(Vector, Name);
+            if (!Move.Towards(Vector, Name))
+                await PlayerAction.MoveAway(8, 13);
+            return true;
         }
 
         public async Task<bool> TryComeAtOnce(int distance = 20)
@@ -56,7 +58,8 @@ namespace AllForOne.SimpleEXtensions.Positions
             if (!Initialized && !Initialize())
                 return false;
 
-            await Move.AtOnce(Vector, Name, distance);
+            if(!await Move.AtOnce(Vector, Name, distance))
+                await PlayerAction.MoveAway(8, 13);
             return true;
         }
 

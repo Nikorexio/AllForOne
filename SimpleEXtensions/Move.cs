@@ -23,21 +23,23 @@ namespace AllForOne.SimpleEXtensions
             return true;
         }
 
-        public static void TowardsWalkable(Vector2i pos, string destination)
+        public static bool TowardsWalkable(Vector2i pos, string destination)
         {
             if (!Towards(pos, destination))
             {
                 GlobalLog.Error($"[MoveTowardsWalkable] Unexpected error. Fail to move towards {destination} at {pos}");
-                if(BotManager.Current.Name.ContainsIgnorecase("quest"))
-                    ErrorManager.ReportError("Find transition");
-                
+                //if(BotManager.Current.Name.ContainsIgnorecase("quest"))
+                //    ErrorManager.ReportError("Find transition");
+                return false;
             }
+
+            return true;
         }
 
-        public static async Task AtOnce(Vector2i pos, string destination, int minDistance = 20)
+        public static async Task<bool> AtOnce(Vector2i pos, string destination, int minDistance = 20)
         {
             if (LokiPoe.MyPosition.Distance(pos) <= minDistance)
-                return;
+                return false;
 
             while (LokiPoe.MyPosition.Distance(pos) > minDistance)
             {
@@ -48,17 +50,20 @@ namespace AllForOne.SimpleEXtensions
                 }
 
                 if (!LokiPoe.IsInGame || LokiPoe.Me.IsDead || BotManager.IsStopping)
-                    return;
+                    return false;
                 if (!await OpenDoor())
                 {
                     GlobalLog.Error($"[MoveAtOnce] Unable to open door while moving to {destination} at {pos}");
                     ErrorManager.ReportError();
                     continue;
                 }
-                TowardsWalkable(pos, destination);
+
+                if (!TowardsWalkable(pos, destination))
+                    return false;
                 await Wait.Sleep(50);
             }
             await Coroutines.FinishCurrentAction();
+            return true;
         }
         private static async Task<bool> OpenDoor()
         {

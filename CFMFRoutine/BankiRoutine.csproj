@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{440D2CDD-5D3F-4A58-B390-5A2836AA80C3}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>BankiRoutine</RootNamespace>
+    <AssemblyName>BankiRoutine</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>bin\x64\Release\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="log4net">
+      <HintPath>..\folder\DreamPoeBot\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="MahApps.Metro">
+      <HintPath>..\folder\DreamPoeBot\MahApps.Metro.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\folder\DreamPoeBot\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Tlaprof">
+      <HintPath>..\DreamPoeBot\Tlaprof.exe</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ExampleRoutine.cs" />
+    <Compile Include="ExampleRoutineGui.xaml.cs">
+      <DependentUpon>ExampleRoutineGui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ExampleRoutineSettings.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SimpleEXtensions\AreaInfo.cs" />
+    <Compile Include="SimpleEXtensions\BotStructure.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedItem.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedObject.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedStrongbox.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedTransition.cs" />
+    <Compile Include="SimpleEXtensions\CachedObjects\CachedWorldItem.cs" />
+    <Compile Include="SimpleEXtensions\ClassExtensions.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\AssignMoveSkillTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\CastAuraTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\ClearCursorTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\CombatTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\CurrencyRestockTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\FallbackTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\HandleBlockingChestsTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\HandleBlockingObjectTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\LeaveAreaTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\LootItemTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\OpenChestTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\PostCombatHookTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\ReturnAfterTownrunTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\SortInventoryTask.cs" />
+    <Compile Include="SimpleEXtensions\CommonTasks\StashTask.cs" />
+    <Compile Include="SimpleEXtensions\CurrencyNames.cs" />
+    <Compile Include="SimpleEXtensions\Enums.cs" />
+    <Compile Include="SimpleEXtensions\ErrorManager.cs" />
+    <Compile Include="SimpleEXtensions\ErrorReporter.cs" />
+    <Compile Include="SimpleEXtensions\EventArgs.cs" />
+    <Compile Include="SimpleEXtensions\Events.cs" />
+    <Compile Include="SimpleEXtensions\EXtensions.cs" />
+    <Compile Include="SimpleEXtensions\GlobalLog.cs" />
+    <Compile Include="SimpleEXtensions\Global\CombatAreaCache.cs" />
+    <Compile Include="SimpleEXtensions\Global\ComplexExplorer.cs" />
+    <Compile Include="SimpleEXtensions\Global\ResurrectionLogic.cs" />
+    <Compile Include="SimpleEXtensions\Global\StuckDetection.cs" />
+    <Compile Include="SimpleEXtensions\Global\TrackMobLogic.cs" />
+    <Compile Include="SimpleEXtensions\Global\Travel.cs" />
+    <Compile Include="SimpleEXtensions\Interval.cs" />
+    <Compile Include="SimpleEXtensions\Inventories.cs" />
+    <Compile Include="SimpleEXtensions\ITaskManagerHolder.cs" />
+    <Compile Include="SimpleEXtensions\MapNames.cs" />
+    <Compile Include="SimpleEXtensions\Move.cs" />
+    <Compile Include="SimpleEXtensions\PlayerAction.cs" />
+    <Compile Include="SimpleEXtensions\Positions\Position.cs" />
+    <Compile Include="SimpleEXtensions\Positions\StaticPositions.cs" />
+    <Compile Include="SimpleEXtensions\Positions\TgtPosition.cs" />
+    <Compile Include="SimpleEXtensions\Positions\WalkablePosition.cs" />
+    <Compile Include="SimpleEXtensions\Positions\WorldPosition.cs" />
+    <Compile Include="SimpleEXtensions\RarityColors.cs" />
+    <Compile Include="SimpleEXtensions\Settings.cs" />
+    <Compile Include="SimpleEXtensions\Tgt.cs" />
+    <Compile Include="SimpleEXtensions\Wait.cs" />
+    <Compile Include="SimpleEXtensions\World.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="ExampleRoutineGui.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="SimpleEXtensions\CommonTasks\VendoringModules\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

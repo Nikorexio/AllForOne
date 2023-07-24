@@ -1679,7 +1679,7 @@ namespace AllForOne.SimpleEXtensionsShaper.Global
             = new TgtPosition(World.Act2.Caverns.Name, "waterfall_cave_entrance_v01_01.tgt");
 
         private static readonly TgtPosition AncientPyramidTgt
-            = new TgtPosition(World.Act2.AncientPyramid.Name, "dungeon_stairs_up_v01_01.tgt");
+            = new TgtPosition(World.Act2.AncientPyramid.Name, "dungeon_stairs_up_v01_01.tgt", true);
 
         private static readonly TgtPosition CityOfSarnTgt
             = new TgtPosition("Next pyramid level", "dungeon_stairs_up_v01_01.tgt | dungeon_huangdoor_v01_01.tgt", true);

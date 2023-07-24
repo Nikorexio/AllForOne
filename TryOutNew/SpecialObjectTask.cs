@@ -71,7 +71,7 @@ namespace AllForOne.TryOutNew
            var pos = _current.Position;
             if ((pos.IsFar || pos.IsFarByPath))// && !_current.Object.Metadata.Contains("SanctumWorldTransition"))
             {
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Error($"[SpecialObjectTask] Fail to move to {pos}. Marking this special object as unwalkable.");
                     _current.Unwalkable = true;

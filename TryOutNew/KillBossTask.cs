@@ -103,7 +103,7 @@ namespace AllForOne.TryOutNew
                 {
                     GlobalLog.Debug($"[KillBossTask] Going to {pos}");
                 }
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Error(MapData.Current.Type == MapType.Regular
                         ? $"[KillBossTask] Unexpected error. Fail to move to map boss ({pos.Name}) in a regular map."

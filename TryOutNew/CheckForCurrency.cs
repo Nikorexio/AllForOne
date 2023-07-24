@@ -31,6 +31,9 @@ namespace AllForOne.TryOutNew
             if (m.ShouldExecute)
                 return false;
 
+            //if (!(LokiPoe.Me.Metadata.Contains("Int") || LokiPoe.Me.Name.Contains("Pyssble")))
+            //    return false;
+
             var area = World.CurrentArea;
 
             if (!area.IsTown && !area.IsHideoutArea)

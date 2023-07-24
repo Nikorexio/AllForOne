@@ -1,17 +1,24 @@
-﻿using System.Linq;
+﻿using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
+using AllForOne.SimpleEXtensions.CommonTasks;
 using DreamPoeBot.Loki.Bot;
 using DreamPoeBot.Loki.Components;
 using DreamPoeBot.Loki.Game;
 using AllForOne.SimpleEXtensionsSimulacrum;
 using AllForOne.SimpleEXtensionsSimulacrum.Global;
+using Inventories = AllForOne.SimpleEXtensionsSimulacrum.Inventories;
+using LootItemTask = AllForOne.SimpleEXtensionsSimulacrum.CommonTasks.LootItemTask;
+using Routine = AllForOne.CremationRoutine.CremationRoutine;
 
 namespace AllForOne.Simulacrum
 {
     public class MapExplorationTask : ITask
     {
         private static readonly Interval TickInterval = new Interval(100);
-
+        public static Stopwatch _waitForMobSpawn = new Stopwatch();
+        public static Stopwatch _waitForFinish = new Stopwatch();
+        public static bool Move = true;
         private static bool _mapCompletionPointReached;
         private static bool _mapCompleted;
         private static bool _bossInTheEnd;
@@ -32,7 +39,9 @@ namespace AllForOne.Simulacrum
             if (MapCompleted || !World.CurrentArea.IsMap)
                 return false;
             //if (CombatAreaCache.Current.Monsters.Count == 0)
+            if (Move)
                 return await CombatAreaCache.Current.Explorer.Execute();
+            return true;
         }
 
         public void Tick()
@@ -52,109 +61,87 @@ namespace AllForOne.Simulacrum
             var mapData = MapData.Current;
             var type = mapData.Type;
 
-            //if (KillBossTask.BossKilled)
-            //{
-            //    if (_mapCompletionPointReached)
-            //    {
-            //        GlobalLog.Debug("[MapExplorationTask] Boss is killed and map completion point is reached. Map is complete.");
-            //        MapCompleted = true;
-            //        I = 0;
-            //        return;
-            //    }
-            //    if (type == MapType.Bossroom)
-            //    {
-            //        GlobalLog.Debug("[MapExplorationTask] Boss is killed and map type is bossroom. Map is complete.");
-            //        MapCompleted = true;
-            //        I = 0;
-            //        return;
-            //    }
-            //    if (type == MapType.Multilevel)
-            //    {
-            //        GlobalLog.Debug("[MapExplorationTask] Boss is killed and map type is multilevel. Map is complete.");
-            //        MapCompleted = true;
-            //        I = 0;
-            //        return;
-            //    }
-            //    if (_bossInTheEnd)
-            //    {
-            //        GlobalLog.Debug("[MapExplorationTask] Boss is killed and BossInTheEnd flag is true. Map is complete.");
-            //        MapCompleted = true;
-            //        I = 0;
-            //        return;
-            //    }
-            //}
-
             if (!_mapCompletionPointReached)
             {
                 if (SpecialObjectTask.CurrentWave == 30)
                 {
-                    if (LokiPoe.InstanceInfo.MonstersRemaining == 0)
+                    if (!_waitForFinish.IsRunning)
+                        _waitForFinish.Start();
+                    if (_waitForFinish.ElapsedMilliseconds >= 7500)
                     {
-                        GlobalLog.Warn($"[MapExplorationTask] Monsters are killed, finishing simulacrum");
-                        MapCompleted = true;
-                        I = 0;
-                        _mapCompletionPointReached = true;
+                        if (LokiPoe.InstanceInfo.MonstersRemaining == 0)
+                        {
+                            SpecialObjectTask.MustLoot = true;
+                        }
+
+                        if (SpecialObjectTask.IsInteracted)
+                        {
+                            if (LootItemTask.Looted)
+                            {
+                                if (Inventories.InventoryItems.Count <= 2)
+                                {
+                                    var obj = LokiPoe.ObjectManager.AflictionInitiator;
+                                    if (obj != null && !obj.IsTargetable)
+                                    {
+                                        GlobalLog.Warn(
+                                            $"[MapExplorationTask] Monsters are killed, finishing simulacrum");
+                                        MapCompleted = true;
+                                        I = 0;
+                                        _mapCompletionPointReached = true;
+                                    }
+                                }
+                            }
+                        }
+
+                        _waitForFinish.Restart();
                     }
                 }
-                //if (LokiPoe.InstanceInfo.MonstersRemaining <= mapData.MobRemaining)
-                //{
-                //    GlobalLog.Warn($"[MapExplorationTask] Monster remaining limit has been reached ({mapData.MobRemaining})");
-                //    if (mapData.StrictMobRemaining)
-                //    {
-                //        GlobalLog.Debug("[MapExplorationTask] Strict monster remaining is true. Map is complete.");
-                //        MapCompleted = true;
-                //        return;
-                //    }
-                //    if (type == MapType.Bossroom)
-                //    {
-                //        if (mapData.IgnoredBossroom)
-                //        {
-                //            GlobalLog.Debug("[MapExplorationTask] Bossroom is ignored. Map is complete.");
-                //            MapCompleted = true;
-                //            I = 0;
-                //            return;
-                //        }
-                //        TrackMobTask.RestrictRange();
-                //        CombatAreaCache.Current.Explorer.Settings.FastTransition = true;
-                //    }
-                //    _mapCompletionPointReached = true;
-                //    return;
-                //}
-                //if (type == MapType.Regular || type == MapType.Bossroom)
-                //{
-                //    if (CombatAreaCache.Current.Explorer.BasicExplorer.PercentComplete >= mapData.ExplorationPercent)
-                //    {
-                //        GlobalLog.Warn($"[MapExplorationTask] Exploration limit has been reached ({mapData.ExplorationPercent}%)");
-                //        if (mapData.StrictExplorationPercent)
-                //        {
-                //            GlobalLog.Debug("[MapExplorationTask] Strict exploration percent is true. Map is complete.");
-                //            MapCompleted = false;
-                //            I = 0;
-                //            return;
-                //        }
-                //        if (type == MapType.Bossroom)
-                //        {
-                //            if (mapData.IgnoredBossroom)
-                //            {
-                //                GlobalLog.Debug("[MapExplorationTask] Bossroom is ignored. Map is complete.");
-                //                MapCompleted = false;
-                //                I = 0;
-                //                return;
-                //            }
-                //            TrackMobTask.RestrictRange();
-                //            CombatAreaCache.Current.Explorer.Settings.FastTransition = true;
-                //        }
-                //        _mapCompletionPointReached = true;
-                //    }
-                //}
+
+                if (!Move)
+                {
+                    if (SpecialObjectTask.IsInteracted)
+                    {
+                        if (!_waitForMobSpawn.IsRunning)
+                            _waitForMobSpawn.Start();
+                        if (_waitForMobSpawn.ElapsedMilliseconds >= 26100)
+                        {
+                            GlobalLog.Warn($"[MapExplorationTask] Monsters are killed, start exploring");
+                            Move = true;
+                        }
+
+                        if (Routine.NumberOfMobsNear(LokiPoe.Me,
+                                45) == 0)
+                        {
+                            if (!Routine.countdown.IsRunning)
+                                Routine.countdown.Start();
+                            if (Routine.countdown.ElapsedMilliseconds >= 7500)
+                            {
+                                GlobalLog.Warn($"[MapExplorationTask] Monsters around player are killd, start exploring");
+                                Move = true;
+                            }
+
+                            Routine.countdown.Restart();
+                        }
+                    }
+                }
             }
         }
 
-        private static void Reset(string areaName)
+        public static void Reset(string areaName)
         {
             MapCompleted = false;
             _mapCompletionPointReached = false;
             _bossInTheEnd = false;
+
+            Move = false;
+            Routine.countdown.Restart();
+            Routine.FirstUse = true;
+            _waitForMobSpawn.Restart();
+            SpecialObjectTask.IsInteracted = true;
+            SpecialObjectTask.MustLoot = false;
+            LootItemTask.Looted = false;
+            Routine.TemporaryIgnoredObjects.Clear();
+            SpecialObjectTask.CurrentWave = 0;
 
             if (areaName == MapNames.Excavation || areaName == MapNames.Arena)
             {

@@ -12,6 +12,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using DreamPoeBot.Loki.Bot.Pathfinding;
 using Message = DreamPoeBot.Loki.Bot.Message;
+using DreamPoeBot.Loki.RemoteMemoryObjects;
 using DreamPoeBot.Loki.Coroutine;
 
 namespace AllForOne.SimpleEXtensions.CommonTasks
@@ -41,9 +42,6 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
         {
             if (!World.CurrentArea.IsCombatArea)
                 return false;
-
-            //if (GCRoutine.GCRoutine.NumberOfMobsNear(LokiPoe.Me, 70) > 0)
-            //    return false;
 
             var cache = CombatAreaCache.Current;
 
@@ -241,7 +239,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 
             if (pos.IsFar)
             {
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Error($"[OpenChestTask] Fail to move to {pos}. Marking this strongbox as unwalkable.");
                     _strongbox.Unwalkable = true;
@@ -290,10 +288,64 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             GlobalLog.Debug($"[Interact] has been successfully interacted.");
             CombatAreaCache.Current.Strongboxes.Remove(_strongbox);
             _strongbox = null;
-            await Wait.LatencySleep();
-            //await EnableAlwaysHiglight();
-            //int val;
-            //int i = 0;
+            int trying = 0;
+            double escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+            prop:
+            Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
+            if (!ExilePather.IsWalkable(newPosition) && trying <= 5)
+            {
+                trying++;
+                goto prop;
+            }
+
+            GlobalLog.Warn($"Safe position {newPosition}");
+
+            //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
+            var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
+            if (err1 != LokiPoe.InGameState.UseResult.None)
+            {
+                GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
+            }
+
+            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+            PlayerMoverManager.Current.MoveTowards(newPosition);
+
+            trying = 0;
+            await Coroutines.FinishCurrentAction();
+
+            escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(newPosition.ToVector2(), LokiPoe.Me.Position.ToVector2());
+            prop1:
+            Vector2i newPosition1 = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 20);
+            if (!ExilePather.IsWalkable(newPosition1) && newPosition1.Distance(position) > 50 && trying <= 5)
+            {
+                trying++;
+                goto prop1;
+            }
+            GlobalLog.Warn($"Safe position {newPosition1}");
+
+            //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
+            if (newPosition1.Distance(newPosition) >= 27)
+            {
+                var err2 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition1, true);
+                if (err2 != LokiPoe.InGameState.UseResult.None)
+                {
+                    GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
+                }
+            }
+            else
+            {
+                PlayerMoverManager.Current.MoveTowards(newPosition1);
+            }
+
+            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+
+            PlayerMoverManager.Current.MoveTowards(newPosition1);
+
+            if (LokiPoe.Me.Metadata.Contains("Characters/Str/Str"))
+            {
+                await Coroutines.LatencyWait();
+                await Coroutines.LatencyWait();
+            }
             //var box = Finder(name);
             //if (box != null)
             //{
@@ -324,14 +376,14 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             //                        if (_strongbox.Object != null)
             //                        {
             //                            var chest = _strongbox.Object;
-            //                            int t = 0;
+            //                            int k = 0;
             //                            try
             //                            {
             //                                var stats = chest.ExplicitStats;
             //                                foreach (var stat in stats)
             //                                {
-            //                                    GlobalLog.Warn($"{t} stat :{stat}");
-            //                                    t++;
+            //                                    GlobalLog.Warn($"{k} stat :{stat}");
+            //                                    k++;
             //                                }
             //                                GlobalLog.Warn("WOW IT WORKS STRANGE");
             //                            }
@@ -353,7 +405,10 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             //        }
             //    }
             //}
-        //if (box != null)
+            //await EnableAlwaysHiglight();
+            //int val;
+            //int t = 0;
+            //if (box != null)
             //{
             //    var strongbox = box as Chest;
             //    if (strongbox != null)
@@ -363,111 +418,66 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             //        var stats = strongbox.ExplicitStats;
             //        foreach (var stat in stats)
             //        {
-            //            GlobalLog.Warn($"{i} stat :{stat}");
-            //            i++;
+            //            GlobalLog.Warn($"{t} stat :{stat}");
+            //            t++;
             //        }
 
             //        foreach (var stat in stats)
             //        {
-            //            if(stat.Key == StatTypeGGG.ChestDisplayExplodesCorpses ||
+            //            if (stat.Key == StatTypeGGG.ChestDisplayExplodesCorpses ||
             //               stat.Key == StatTypeGGG.ChestDisplayIceNova ||
             //               stat.Key == StatTypeGGG.ChestDisplayExplosion)
             //            //if (stats.TryGetValue(StatTypeGGG.ChestDisplayExplodesCorpses, out val) ||
             //            //    stats.TryGetValue(StatTypeGGG.ChestDisplayIceNova, out val) ||
             //            //    stats.TryGetValue(StatTypeGGG.ChestDisplayExplosion, out val))
             //            {
-            //                //PlayerMoverManager.MoveTowards(new Vector2i(position.X + LokiPoe.Random.Next(-5, 5),
-            //                //    position.Y + LokiPoe.Random.Next(-5, 5)));
-            double escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
-            prop:
-            Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
-            if (!ExilePather.IsWalkable(newPosition))
-                goto prop;
-            GlobalLog.Warn($"Safe position {newPosition}");
-
-            //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
-            var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
-            if (err1 != LokiPoe.InGameState.UseResult.None)
-            {
-                GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
-            }
-
-            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
-            PlayerMoverManager.Current.MoveTowards(newPosition);
-
-            await Coroutines.FinishCurrentAction();
-
-            escapeAngle = GCRoutine.GCRoutine.GetAngleBetweenPoints(newPosition.ToVector2(), LokiPoe.Me.Position.ToVector2());
-            prop1:
-            Vector2i newPosition1 = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 20);
-            if (!ExilePather.IsWalkable(newPosition1) && newPosition1.Distance(position) > 50)
-                goto prop1;
-            GlobalLog.Warn($"Safe position {newPosition1}");
-
-            //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
-            if (newPosition1.Distance(newPosition) >= 27)
-            {
-                var err2 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition1, true);
-                if (err2 != LokiPoe.InGameState.UseResult.None)
-                {
-                    GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
-                }
-            }
-            else
-            {
-                PlayerMoverManager.Current.MoveTowards(newPosition1);
-            }
-
-            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
-
-            PlayerMoverManager.Current.MoveTowards(newPosition1);
-
-            await Wait.LatencySleep();
-            await Wait.LatencySleep();
+            //                PlayerMoverManager.Current.MoveTowards(newPosition1);
+            //                GlobalLog.Warn("TOO MUCH SHIT");
+            //                await Coroutines.LatencyWait();
             //            }
             //        }
             //    }
             //    else
             //    {
             //        GlobalLog.Warn("SHEESH,WE DIDN'T FOUND BOX");
-            //        double escapeAngle =
-            //            GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
-            //        Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
-            //        GlobalLog.Warn($"Safe position {newPosition}");
-            //        if (newPosition != LokiPoe.Me.Position)
-            //        {
-            //            //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
-            //            var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
-            //            if (err1 != LokiPoe.InGameState.UseResult.None)
-            //            {
-            //                GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
-            //            }
+            //        //double escapeAngle =
+            //        //    GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+            //        //Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
+            //        //GlobalLog.Warn($"Safe position {newPosition}");
+            //        //if (newPosition != LokiPoe.Me.Position)
+            //        //{
+            //        //    //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
+            //        //    var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
+            //        //    if (err1 != LokiPoe.InGameState.UseResult.None)
+            //        //    {
+            //        //        GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
+            //        //    }
 
-            //            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
-            //            PlayerMoverManager.Current.MoveTowards(newPosition);
-            //        }
-            //        return;
+            //        //    //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+            //        //    PlayerMoverManager.Current.MoveTowards(newPosition);
+            //        //}
+            //        //return;
             //    }
             //}
             //else
             //{
             //    GlobalLog.Warn("SHEESH,WE DIDN'T FOUND BOX");
-            //    double escapeAngle =
-            //        GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
-            //    Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
-            //    GlobalLog.Warn($"Safe position {newPosition}");
-            //    if (newPosition != LokiPoe.Me.Position)
-            //    {
-            //        //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
-            //        var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
-            //        if (err1 != LokiPoe.InGameState.UseResult.None)
-            //        {
-            //            GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
-            //        }
+            //    //double escapeAngle =
+            //    //    GCRoutine.GCRoutine.GetAngleBetweenPoints(position.ToVector2(), LokiPoe.Me.Position.ToVector2());
+            //    //Vector2i newPosition = GCRoutine.GCRoutine.CalcSafePositionDanger(escapeAngle, 45);
+            //    //GlobalLog.Warn($"Safe position {newPosition}");
+            //    //if (newPosition != LokiPoe.Me.Position)
+            //    //{
+            //    //    //PlayerMoverManager.MoveTowards(newPosition); // Does not seem to work when the character is busy.
+            //    //    var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, newPosition, true);
+            //    //    if (err1 != LokiPoe.InGameState.UseResult.None)
+            //    //    {
+            //    //        GlobalLog.Warn("[OpenChestTask]ERROR on jumping out from danger");
+            //    //    }
 
-            //        //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
-            //        PlayerMoverManager.Current.MoveTowards(newPosition);
-            //    }
+            //    //    //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+            //    //    PlayerMoverManager.Current.MoveTowards(newPosition);
+            //    //}
             //    return;
             //}
 
@@ -516,7 +526,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 
             if (pos.IsFar)
             {
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Error($"[OpenChestTask] Fail to move to {pos}. Marking this shrine as unwalkable.");
                     _shrine.Unwalkable = true;
@@ -557,7 +567,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
 
             if (pos.IsFar)
             {
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Error($"[OpenChestTask] Fail to move to {pos}. Marking this special chest as unwalkable.");
                     _specialChest.Unwalkable = true;

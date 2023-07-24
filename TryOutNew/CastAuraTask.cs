@@ -69,6 +69,19 @@ namespace AllForOne.TryOutNew
                     }
                 }
 
+                //skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalId == "petrified_blood");
+
+                //if (skill != null)
+                //{
+                //    if (!LokiPoe.Me.HasPetrifiedBloodBuff)
+                //    {
+                //        skill = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalId == "petrified_blood");
+                   
+                //        var err1 = LokiPoe.InGameState.SkillBarHud.Use(skill.Slot, false);
+
+                //    }
+                //}
+
                 if (aura.Slot == -1)
                     await SetAuraToSlot(aura, slotForHidden);
 
@@ -144,31 +157,38 @@ namespace AllForOne.TryOutNew
             "Herald of Agony",
             "Agony",
             "Grace",
+            "BloodstainedBanner",
+            "War Banner",
+            "banner_war",
+            "Malevolence",
+            //"Petrified Blood",
+            //"petrified_blood",
+
 
             // auras
-            //"Anger",
-            //"Clarity",
-            //"Determination",
-            //"Discipline",
-            //"Grace",
-            //"Haste",
-            //"Hatred",
-            //"Purity of Elements",
-            //"Purity of Fire",
-            //"Purity of Ice",
-            //"Purity of Lightning",
-            //"Vitality",
+            "Anger",
+            "Clarity",
+            "Determination",
+            "Discipline",
+            "Grace",
+            "Haste",
+            "Hatred",
+            "Purity of Elements",
+            "Purity of Fire",
+            "Purity of Ice",
+            "Purity of Lightning",
+            "Vitality",
             //"Wrath",
-            //"Precision",
+            "Precision",
 
 
-            //// heralds
-            //"Herald of Ash",
-            //"Herald of Ice",
-            //"Herald of Thunder",
+            // heralds
+            "Herald of Ash",
+            "Herald of Ice",
+            "Herald of Thunder",
 
-            //// the rest
-            //"Arctic Armour",
+            // the rest
+            "Arctic Armour",
         };
 
 

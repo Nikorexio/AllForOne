@@ -302,18 +302,18 @@ namespace AllForOne.Simulacrum
             _taskManager.Add(new StashTask());
             _taskManager.Add(new CurrencyRestockTask());
             _taskManager.Add(new SpecialObjectTask());
-            _taskManager.Add(new TrackMobTask());
             _taskManager.Add(new CombatTask(-1));
+            _taskManager.Add(new TrackMobTask());
             _taskManager.Add(new MapExplorationTask());
             //_taskManager.Add(new EnterTrialTask());
             //_taskManager.Add(new SellTask());
-            // _taskManager.Add(new CurrencyRestockTask());// viklychi
+            _taskManager.Add(new CurrencyRestockTask());// viklychi
             //_taskManager.Add(new SortInventoryTask());
             //_taskManager.Add(new VendorTask());
             _taskManager.Add(new TravelToHideoutTask());
             //_taskManager.Add(new SextantTask());
             //_taskManager.Add(new SellMapTask());
-            //_taskManager.Add(new SellMiscTask());
+            _taskManager.Add(new SellMiscTask());
             _taskManager.Add(new TakeSimulacrum());
             //_taskManager.Add(new TravelToLabTask());
             _taskManager.Add(new CastAuraTask());
@@ -350,7 +350,7 @@ namespace AllForOne.Simulacrum
             );
         }
 
-        private static void OnNewRealmEnter()
+        public static void OnNewRealmEnter()
         {
             var areaName = World.CurrentArea.Name;
             Log.Info($"[MapBot] New map has been entered: {areaName}.");

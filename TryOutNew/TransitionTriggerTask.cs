@@ -51,7 +51,7 @@ namespace AllForOne.TryOutNew
 
             if (pos.IsFar)
             {
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Error(
                         $"[TransitionTriggerTask] Fail to move to {pos}. Transition trigger is unwalkable. Bot will not be able to enter a bossroom.");

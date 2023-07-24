@@ -20,6 +20,7 @@ using AllForOne.SimpleEXtensions;
 using AllForOne.SimpleEXtensions.CommonTasks;
 using AllForOne.SimpleEXtensions.Global;
 using AllForOne.DefaultMover;
+using DreamPoeBot.Loki.Game.GameData;
 
 namespace AllForOne.SkillPlayerMoverDM
 {
@@ -76,8 +77,9 @@ namespace AllForOne.SkillPlayerMoverDM
             { "Monsters/SaplingMonster/Objects/seed_Thorn", 20 },
             { "FlameBubbleVolatileSpawnDaemon", 20 },
             { "/LeagueArchnemesis/ToxicVolatile", 20 },
+            { "Metadata/Monsters/VolatileCore/VolatileCoreArchnemesis", 20 },
             { "/super_blackhole/rig", 15},
-            {"/ao/meteor_fall.ao", 25},
+            { "/ao/meteor_fall.ao", 25},
             { "/Hydra/frost_bolt/projectile.ao", 10}
         };
 
@@ -274,6 +276,7 @@ namespace AllForOne.SkillPlayerMoverDM
                 Log.ErrorFormat("[SkillPlayerMover.MoveTowards] Recieved 0,0 as position return false.");
                 return false;
             }
+
             var myPosition = LokiPoe.MyPosition;
 
             if (_casted ||
@@ -552,19 +555,61 @@ namespace AllForOne.SkillPlayerMoverDM
             CachedStrongbox strongbox = OpenChestTask._strongbox;
             bool can = true;
 
-            if (strongbox != null && strongbox.Position.PathDistance < 75)
+            if (strongbox != null && strongbox.Position.PathDistance < 60)
                 can = false;
             if (can)
             {
                 List<CachedWorldItem> lootItems = LootItemTask.validItems;
-                if (lootItems != null && lootItems.Count != 0 && lootItems.ClosestValid().Position.PathDistance < 20)
+                if (lootItems != null && lootItems.Count != 0 && lootItems.ClosestValid().Position.PathDistance < 30)
                     can = false;
             }
 
             var monsters = CombatAreaCache.Current.Monsters;//.ConvertAll(t=> t != null ? t.Object:null);
             var closest = monsters.ClosestF();
 
-            if (closest == null || (closest != null && closest.Position.Distance > 60) && can)
+            if (LokiPoe.Me.Metadata.Contains("StrDex"))
+            {
+                int bloodSurgeSlot = 11;
+                int petrifiedBloodSlot = 9;
+
+                var skill = LokiPoe.InGameState.SkillBarHud.Slot(bloodSurgeSlot);
+                if (!LokiPoe.Me.HasAura("Corrupting Fever") && CremationRoutine.CremationRoutine.NumberOfMobsNear(LokiPoe.Me,30) < 10)
+                {
+                    if (skill.CanUse())
+                    {
+                        var err1 = LokiPoe.InGameState.SkillBarHud.Use(bloodSurgeSlot, false, false);
+                    }
+                }
+                
+                if (LokiPoe.Me.HasPetrifiedBloodBuff && !LokiPoe.Me.HasAura("Corrupting Fever"))
+                {
+                    skill = LokiPoe.InGameState.SkillBarHud.Slot(petrifiedBloodSlot);
+                    if (!skill.CanUse())
+                    {
+                        var err1 = LokiPoe.InGameState.SkillBarHud.Use(petrifiedBloodSlot, false, false);
+                    }
+                }
+                
+                if (LokiPoe.Me.HasAura("Corrupting Fever") && !LokiPoe.Me.HasPetrifiedBloodBuff)
+                {
+                    skill = LokiPoe.InGameState.SkillBarHud.Slot(petrifiedBloodSlot);
+                    if (skill.CanUse())
+                    {
+                        var err1 = LokiPoe.InGameState.SkillBarHud.Use(petrifiedBloodSlot, false, false);
+                    }
+                }
+
+            }
+
+            var fuelCarts = LokiPoe.ObjectManager.GetObjectsByMetadata("Metadata/QuestObjects/Act6/BeaconPayload").ToList();
+            if (fuelCarts.Count > 0)
+            {
+                var cart = fuelCarts.Closest();
+                if (cart != null && cart.Distance < 65)
+                    can = false;
+            }
+
+            if ((closest == null || (closest != null && closest.Position.PathDistance > 70)) && can)
             {
                 if(closest != null)
                     GlobalLog.Warn(closest.Position.Distance);
@@ -586,6 +631,20 @@ namespace AllForOne.SkillPlayerMoverDM
                     if (_recievedFleeBroadcast)
                     {
                         _recievedFleeBroadcast = false;
+                        if (LokiPoe.Me.Metadata.Contains("StrDex"))
+                        {
+                            var submove = LokiPoe.InGameState.SkillBarHud.Slot7;
+                            if (submove.CanUse())
+                            {
+                                
+                                var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(submove.Slot, false,LokiPoe.MyPosition.GetPointAtDistanceAfterThis(point, 5), false);
+                                if (err1 == LokiPoe.InGameState.UseResult.None)
+                                {
+                                    //Log.Debug("Something went wrong...GC LOL");
+                                }
+                            }
+                        }
+
                         CastSkillToMove(_moveSkillSlot, point, point, myPosition);
                         _casted = true;
                         return true;
@@ -594,6 +653,18 @@ namespace AllForOne.SkillPlayerMoverDM
                     var skillMovePoint = FindSkillPosition(_moveSkillSlot, position, _cmd, BlacklistedLocations);
                     if (skillMovePoint != Vector2i.Zero)
                     {
+                        if (LokiPoe.Me.Metadata.Contains("StrDex"))
+                        {
+                            var submove = LokiPoe.InGameState.SkillBarHud.Slot7;
+                            if (submove.CanUse())
+                            {
+                                var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(submove.Slot, false,LokiPoe.MyPosition.GetPointAtDistanceAfterThis(point, 5), false);
+                                if (err1 == LokiPoe.InGameState.UseResult.None)
+                                {
+                                    //Log.Debug("Something went wrong...GC LOL");
+                                }
+                            }
+                        }
                         _casted = CastSkillToMove(_moveSkillSlot, skillMovePoint, point, myPosition);
                         if (_recievedFleeBroadcast) _recievedFleeBroadcast = false;
                         return true;

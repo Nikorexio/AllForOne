@@ -2,6 +2,7 @@
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using AllForOne.QuestBot;
 using AllForOne.SimpleEXtensions.Positions;
 using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Bot;
@@ -68,6 +69,9 @@ namespace AllForOne.SimpleEXtensions
             await Coroutines.CloseBlockingWindows();
             await Coroutines.FinishCurrentAction();
             await Wait.LatencySleep();
+            QuestManager.ClearStatesAndWaypoints();
+            QuestManager.UpdateStatesAndWaypoints();
+            await Coroutines.LatencyWait();
             if (await Coroutines.InteractWith(obj, name == "Tane Octavius"))
             {
                 if (name == "Tane Octavius")
@@ -82,6 +86,8 @@ namespace AllForOne.SimpleEXtensions
                 return true;
             }
             GlobalLog.Error($"[Interact] Fail to interact with \"{name}\".");
+            QuestManager.ClearStatesAndWaypoints();
+            QuestManager.UpdateStatesAndWaypoints();
             await Wait.SleepSafe(300, 500);
             return false;
         }
@@ -295,7 +301,7 @@ namespace AllForOne.SimpleEXtensions
             //return true;
         }
 
-        private static async Task<bool> MoveAway(int min, int max)
+        public static async Task<bool> MoveAway(int min, int max)
         {
             WorldPosition pos = WorldPosition.FindPathablePositionAtDistance(min, max, 5);
             if (pos == null)

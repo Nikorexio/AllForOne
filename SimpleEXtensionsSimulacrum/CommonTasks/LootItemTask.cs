@@ -15,6 +15,7 @@ using DreamPoeBot.BotFramework;
 using DreamPoeBot.Loki.Controllers;
 using DreamPoeBot.Loki.Game.NativeWrappers;
 using SpecialObjectTask = AllForOne.Simulacrum.SpecialObjectTask;
+using DreamPoeBot.Loki.Models;
 
 namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
 {
@@ -25,6 +26,7 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
         private int attempts = 0;
         private bool blob = false;
         public static bool MustStash = false;
+        public static bool Looted = false;
         public static int timesScrolled = 0;
 
 		public static bool IsPoeFiltered(WorldItem worldItem) =>
@@ -43,7 +45,9 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
                 MustStash = false;
                 return false;
             }
+            var itemFilter = ItemEvaluator.Instance;
             GlobalLog.Warn("loot must loot");
+            await Wait.SleepSafe(500);
             List<MinimapIconWrapper> icons = LokiPoe.InstanceInfo.MinimapIcons.FindAll(i => i.MinimapIcon.Name.Contains("LootFilterLargeRedStar"));
             List<CachedWorldItem> items = CombatAreaCache.Current.Items;
             List<CachedWorldItem> validItems = new List<CachedWorldItem>();
@@ -59,7 +63,7 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
             //var refPos = FollowBot.Leader != null ? FollowBot.Leader.Position : LokiPoe.Me.Position;
 
             await PlayerAction.EnableAlwaysHighlight();
-			validItems = allItems.FindAll(i => !i.Ignored && !i.Unwalkable);
+			validItems = allItems.FindAll(i => i != null && i.Object != null && !i.Ignored && !i.Unwalkable && itemFilter.Match(i.Object.Item, EvaluationType.PickUp));
 			var itToFarCount = allItems.Count - validItems.Count;
             
 
@@ -80,13 +84,11 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
 
 			//if (_item == null)
 			//{
-   //             _item = validItems.OrderBy(i => i.Position.DistanceSqr).First();
+            //  _item = validItems.OrderBy(i => i.Position.DistanceSqr).First();
 			//}
-            await Wait.SleepSafe(1000);
+            
             foreach (var _item in validItems)
             {
-
-
                 //if (_item.Position.AsVector.Distance(FollowBot.Leader != null
                 //        ? FollowBot.Leader.Position
                 //        : LokiPoe.Me.Position) > FollowBotSettings.Instance.MaxLootDistance)
@@ -221,8 +223,8 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
                 }
 
                 WalkablePosition pos = _item.Position;
-
-                if (pos.Distance > 30 || pos.PathDistance > 34)
+                creck:
+                if (pos.Distance > 5 || pos.PathDistance > 10)
                 {
                     if (LogInterval.Elapsed)
                     {
@@ -232,7 +234,7 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
 
                     // Cast Phase run if we have it.
                     // FollowBot.PhaseRun();
-
+                    
                     if (!PlayerMoverManager.MoveTowards(pos))
                     {
                         if (_item.Object != null)
@@ -249,16 +251,53 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
                             //_item = null;
                         }
                     }
-
-                    return true;
                 }
 
-                WorldItem itemObj = _item.Object;
+                WorldItem itemObj = _item?.Object;
                 if (itemObj == null)
                 {
                     items.Remove(_item);
                     //_item = null;
                     return true;
+                }
+
+                if(itemObj.PathDistance() > 2)
+                    PlayerMoverManager.MoveTowards(itemObj.Position);
+
+                if (attempts % 2 == 0)
+                {
+                    MouseManager.ScrollMouseUp();
+                    timesScrolled++;
+                }
+
+                if (attempts % 3 == 0)
+                {
+                    await PlayerAction.DisableAlwaysHighlight();
+                }
+
+                await PlayerAction.EnableAlwaysHighlight();
+
+                GlobalLog.Debug($"[LootItemTask] Now picking up {pos}");
+
+                CachedItem cached = new CachedItem(itemObj.Item);
+
+                int minTimeout = 300;
+                int timeout = Math.Max(LatencyTracker.Average * 2, minTimeout);
+                PlayerMoverManager.MoveTowards(itemObj.Position);
+                await Coroutines.FinishCurrentAction();
+                LokiPoe.ProcessHookManager.ClearAllKeyStates();
+                if (await FastInteraction(itemObj))
+                {
+                    await Coroutines.LatencyWait();
+                    if (await Wait.For(() => _item.Object == null, "item pick up", 5, timeout))
+                    {
+                        items.Remove(_item);
+                        //_item = null;
+                        GlobalLog.Info($"[Events] Item looted ({cached.Name})");
+                        Utility.BroadcastMessage(this, Events.Messages.ItemLootedEvent, cached);
+                    }
+
+                    //return true;
                 }
 
                 if (_item.Position.Name == CurrencyNames.Mirror)
@@ -287,39 +326,9 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
 
                     return true;
                 }
-
-
-                if (attempts % 2 == 0)
-                {
-                    await PlayerAction.DisableAlwaysHighlight();
-                    MouseManager.ScrollMouseUp();
-                    timesScrolled++;
-                }
-
-                await PlayerAction.EnableAlwaysHighlight();
-
-                GlobalLog.Debug($"[LootItemTask] Now picking up {pos}");
-
-                CachedItem cached = new CachedItem(itemObj.Item);
-
-                int minTimeout = 300;
-                int timeout = Math.Max(LatencyTracker.Average * 2, minTimeout);
-
-                LokiPoe.ProcessHookManager.ClearAllKeyStates();
-                if (await FastInteraction(itemObj))
-                {
-                    await Coroutines.LatencyWait();
-                    if (await Wait.For(() => _item.Object == null, "item pick up", 5, timeout))
-                    {
-                        items.Remove(_item);
-                        //_item = null;
-                        GlobalLog.Info($"[Events] Item looted ({cached.Name})");
-                        Utility.BroadcastMessage(this, Events.Messages.ItemLootedEvent, cached);
-                    }
-
-                    //return true;
-                }
+                
             }
+            Looted = true;
             return true;
         }
 
@@ -341,21 +350,21 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
                 //GlobalLog.Info($"[FastInteraction] pressing UseHighlightKey Key [{LokiPoe.Input.Binding.highlight_combo.Modifier} + {LokiPoe.Input.Binding.highlight_combo.Key}]");
 				LokiPoe.ProcessHookManager.SetKeyState(LokiPoe.Input.Binding.highlight_combo.Key, -32768, LokiPoe.Input.Binding.highlight_combo.Modifier);
                 useHighlight = true;
-                await Wait.SleepSafe(5);
+                await Wait.SleepSafe(10);
             }
             if (LokiPoe.Input.Binding.KeyPickup == LokiPoe.ConfigManager.KeyPickupType.UseBoundKey)
             {
                 //GlobalLog.Info($"[FastInteraction] pressing UseBoundKey [{LokiPoe.Input.Binding.enable_key_pickup_combo.Modifier} + {LokiPoe.Input.Binding.enable_key_pickup_combo.Key}]");
 				LokiPoe.ProcessHookManager.SetKeyState(LokiPoe.Input.Binding.enable_key_pickup_combo.Key, -32768, LokiPoe.Input.Binding.enable_key_pickup_combo.Modifier);
                 useBound = true;
-				await Wait.SleepSafe(5);
+				await Wait.SleepSafe(10);
 			}
 
 			for (int i = 1; i < 6; i++)
             {
                 point = new Vector2i((int)(label.Coordinate.X + (label.Size.X / 7) * i), (int)(label.Coordinate.Y + (label.Size.Y / 2)));
                 MouseManager.SetMousePosition(point, false);
-                await Wait.SleepSafe(5);
+                await Wait.SleepSafe(10);
 				if (GameController.Instance.Game.IngameState.FrameUnderCursor == item.Entity.Address)
                 {
 					found = true;
@@ -368,28 +377,43 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
 				if (useHighlight)
                 {
                     LokiPoe.ProcessHookManager.SetKeyState(LokiPoe.Input.Binding.highlight_combo.Key, 0, LokiPoe.Input.Binding.highlight_combo.Modifier);
-                    await Wait.SleepSafe(5);
+                    await Wait.SleepSafe(10);
 				}
+
+                //for (int i = 1; i < 6; i++)
+                //{
+                    
+                //    await Wait.SleepSafe(30);
+                //    label = item.WorldItemLabel;
+                //    point = new Vector2i((int)(label.Coordinate.X + (label.Size.X / 7) * i), (int)(label.Coordinate.Y + (label.Size.Y / 2)));
+                //    MouseManager.SetMousePosition(point, false);
+                //    await Wait.SleepSafe(10);
+                //    if (GameController.Instance.Game.IngameState.FrameUnderCursor == item.Entity.Address)
+                //    {
+                //        found = true;
+                //        break;
+                //    }
+                //}
 
                 if (useBound)
                 {
                     LokiPoe.ProcessHookManager.SetKeyState(LokiPoe.Input.Binding.enable_key_pickup_combo.Key, 0, LokiPoe.Input.Binding.enable_key_pickup_combo.Modifier);
                     await Wait.SleepSafe(5);
 				}
-				return false;
+                return false;
             }
             MouseManager.ClickLMB(point.X, point.Y);
-			await Wait.SleepSafe(5, 15);
+			await Wait.SleepSafe(10, 23);
 			if (useHighlight)
             {
                 LokiPoe.ProcessHookManager.SetKeyState(LokiPoe.Input.Binding.highlight_combo.Key, 0, LokiPoe.Input.Binding.highlight_combo.Modifier);
-                await Wait.SleepSafe(5);
+                await Wait.SleepSafe(10);
 			}
 
             if (useBound)
             {
                 LokiPoe.ProcessHookManager.SetKeyState(LokiPoe.Input.Binding.enable_key_pickup_combo.Key, 0, LokiPoe.Input.Binding.enable_key_pickup_combo.Modifier);
-                await Wait.SleepSafe(5);
+                await Wait.SleepSafe(10);
 			}
             return true;
 		}

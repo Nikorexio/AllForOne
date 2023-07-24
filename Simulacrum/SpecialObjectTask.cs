@@ -119,9 +119,14 @@ namespace AllForOne.Simulacrum
             {
                 if (_postInteraction != null)
                     await _postInteraction();
+                MapExplorationTask.Move = false;
+                CremationRoutine.CremationRoutine.countdown.Restart();
+                CremationRoutine.CremationRoutine.FirstUse = true;
+                MapExplorationTask._waitForMobSpawn.Restart();
                 IsInteracted = true;
                 MustLoot = false;
-                DDRoutine.DDRoutine.TemporaryIgnoredObjects.Clear();
+                LootItemTask.Looted = false;
+                CremationRoutine.CremationRoutine.TemporaryIgnoredObjects.Clear();
                 ApplyIncubators.isAvailable = true;
                 SimulacrumBot.IsOnRun = true;
             }
@@ -134,11 +139,11 @@ namespace AllForOne.Simulacrum
 
         private static bool IsTemporaryIgnored(int id)
         {
-            if (DDRoutine.DDRoutine.TemporaryIgnoredObjects.TryGetValue(id, out var sw))
+            if (CremationRoutine.CremationRoutine.TemporaryIgnoredObjects.TryGetValue(id, out var sw))
             {
-                if (sw.Elapsed >= DDRoutine.DDRoutine.IgnoringTime)
+                if (sw.Elapsed >= CremationRoutine.CremationRoutine.IgnoringTime)
                 {
-                    DDRoutine.DDRoutine.TemporaryIgnoredObjects.Remove(id);
+                    CremationRoutine.CremationRoutine.TemporaryIgnoredObjects.Remove(id);
                     return false;
                 }
                 return true;
@@ -281,21 +286,35 @@ namespace AllForOne.Simulacrum
             //"Metadata/Terrain/EndGame/MapTreasureIsland/Objects/FairgravesTreasureIsland",
         };
 
-        public static readonly WalkablePosition Hysteria_Stash = new WalkablePosition("Stash", new Vector2i(287, 350));
-        public static readonly WalkablePosition Hysteria_Loot = new WalkablePosition("Loot", new Vector2i(202, 350));
-        public static readonly WalkablePosition Hysteria_Afflictionator = new WalkablePosition("Afflictionator", new Vector2i(309, 391));
-        public static readonly WalkablePosition Lunacy_Stash = new WalkablePosition("Stash", new Vector2i(386, 630));
-        public static readonly WalkablePosition Lunacy_Loot = new WalkablePosition("Loot", new Vector2i(324, 621));
-        public static readonly WalkablePosition Lunacy_Afflictionator = new WalkablePosition("Afflictionator", new Vector2i(355, 669));
-        public static readonly WalkablePosition Enraptured_Stash = new WalkablePosition("Stash", new Vector2i(593, 627));
-        public static readonly WalkablePosition Enraptured_Loot = new WalkablePosition("Loot", new Vector2i(544, 648));
-        public static readonly WalkablePosition Enraptured_Afflictionator = new WalkablePosition("Afflictionator", new Vector2i(552, 705));
-        public static readonly WalkablePosition Syndrome_Stash = new WalkablePosition("Stash", new Vector2i(316, 449));
-        public static readonly WalkablePosition Syndrome_Loot = new WalkablePosition("Loot", new Vector2i(322, 407));
-        public static readonly WalkablePosition Syndrome_Afflictionator = new WalkablePosition("Afflictionator", new Vector2i(382, 481));
-        public static readonly WalkablePosition Delusion_Stash = new WalkablePosition("Stash", new Vector2i(374, 300));
-        public static readonly WalkablePosition Delusion_Loot = new WalkablePosition("Loot", new Vector2i(417, 278));
-        public static readonly WalkablePosition Delusion_Afflictionator = new WalkablePosition("Afflictionator", new Vector2i(439, 366));
+        public static readonly WalkablePosition Hysteria_Stash = new WalkablePosition("Stash", new Vector2i(287, 350),5);
+        public static readonly WalkablePosition Hysteria_Loot = new WalkablePosition("Loot", new Vector2i(202, 350),5);
+
+        public static readonly WalkablePosition Hysteria_Afflictionator =
+            new WalkablePosition("Afflictionator", new Vector2i(309, 391),5);
+
+        public static readonly WalkablePosition Lunacy_Stash = new WalkablePosition("Stash", new Vector2i(386, 630),5);
+        public static readonly WalkablePosition Lunacy_Loot = new WalkablePosition("Loot", new Vector2i(324, 621),5);
+
+        public static readonly WalkablePosition Lunacy_Afflictionator =
+            new WalkablePosition("Afflictionator", new Vector2i(355, 669),5);
+
+        public static readonly WalkablePosition
+            Enraptured_Stash = new WalkablePosition("Stash", new Vector2i(593, 627),5);
+        public static readonly WalkablePosition Enraptured_Loot = new WalkablePosition("Loot", new Vector2i(544, 648),5);
+
+        public static readonly WalkablePosition Enraptured_Afflictionator =
+            new WalkablePosition("Afflictionator", new Vector2i(552, 705),5);
+        public static readonly WalkablePosition Syndrome_Stash = new WalkablePosition("Stash", new Vector2i(316, 449),5);
+        public static readonly WalkablePosition Syndrome_Loot = new WalkablePosition("Loot", new Vector2i(322, 407),5);
+
+        public static readonly WalkablePosition Syndrome_Afflictionator =
+            new WalkablePosition("Afflictionator", new Vector2i(382, 481),5);
+
+        public static readonly WalkablePosition Delusion_Stash = new WalkablePosition("Stash", new Vector2i(374, 300),5);
+        public static readonly WalkablePosition Delusion_Loot = new WalkablePosition("Loot", new Vector2i(417, 278),5);
+
+        public static readonly WalkablePosition Delusion_Afflictionator =
+            new WalkablePosition("Afflictionator", new Vector2i(439, 366),5);
 
         private static List<WalkablePosition> GetPositions()
         {
@@ -325,9 +344,6 @@ namespace AllForOne.Simulacrum
                         Enraptured_Afflictionator
                     };
                 case "The Syndrome Encampment":
-                    //ExilePather.PolyPathfinder.AddObstacle(new Vector2i(236, 558),20);
-                    //ExilePather.PolyPathfinder.AddObstacle(new Vector2i(318, 609),25);
-                    //ExilePather.PolyPathfinder.UpdateObstacles();
                     return new List<WalkablePosition>()
                     {
                         Syndrome_Stash,

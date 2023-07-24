@@ -29,12 +29,12 @@ namespace AllForOne.Simulacrum
 
             if (!area.IsTown && !area.IsHideoutArea)
                 return false;
-            var portal = LokiPoe.ObjectManager.Objects.Closest<Portal>();
-            if (portal != null)
-            {
-                SimulacrumBot.IsOnRun = true;
-                return true;
-            }
+            //var portal = LokiPoe.ObjectManager.Objects.Closest<Portal>();
+            //if (portal != null)
+            //{
+            //    SimulacrumBot.IsOnRun = true;
+            //    return true;
+            //}
 
             var fragmentTabs = ExSettings.Instance.GetTabsForCategory(ExSettings.StashingCategory.Map);
 

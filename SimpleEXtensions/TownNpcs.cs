@@ -197,7 +197,7 @@ namespace AllForOne.SimpleEXtensions
             "A Mother's Parting Gift"
         };
 
-        public static readonly TownNpc DyingExile = new TownNpc(new WalkablePosition("Dying Exile", 329, 246));
+        public static readonly TownNpc DyingExile = new TownNpc(new WalkablePosition("Dying Exile", 329, 660));
 
         public static readonly TownNpc Nessa = new TownNpc(new WalkablePosition("Nessa", 346, 270));
         public static readonly TownNpc Bestel = new TownNpc(new WalkablePosition("Bestel", 362, 247));
@@ -218,7 +218,7 @@ namespace AllForOne.SimpleEXtensions
         public static readonly TownNpc PetarusAndVanja = new TownNpc(new WalkablePosition("Petarus and Vanja", 213, 552));
         public static readonly TownNpc Tasuni = new TownNpc(new WalkablePosition("Tasuni", 407, 447));
         public static readonly TownNpc Dialla = new TownNpc(new WalkablePosition("Lady Dialla", 555, 505));
-        public static readonly TownNpc Oyun = new TownNpc(new WalkablePosition("Oyun", 566, 498));
+        public static readonly TownNpc Oyun = new TownNpc(new WalkablePosition("Oyun", 559, 498));
 
         public static readonly TownNpc Utula = new TownNpc(new WalkablePosition("Utula", 352, 318));
         public static readonly TownNpc Lani = new TownNpc(new WalkablePosition("Lani", 370, 310));
@@ -246,7 +246,7 @@ namespace AllForOne.SimpleEXtensions
         public static readonly TownNpc LillyRoth_A10 = new TownNpc(new WalkablePosition("Lilly Roth", 448, 364));
         public static readonly TownNpc WeylamRoth_A10 = new TownNpc(new WalkablePosition("Weylam Roth", 457, 356));
 
-        public static readonly TownNpc Lani_A11 = new TownNpc(new WalkablePosition("Lani", 770, 1056));
+        public static readonly TownNpc Lani_A11 = new TownNpc(new WalkablePosition("Lani", 804, 870));
 
         public static TownNpc GetSellVendor()
         {
@@ -593,41 +593,66 @@ namespace AllForOne.SimpleEXtensions
 
         public async Task<bool> Converse(string partialDialogName)
         {
+            //if (!await OpenDialogPanel())
+            //    return false;
+
+            //var dialog = DialogUi.DialogEntries.Find(d => d.Text.ContainsIgnorecase(partialDialogName))?.Text;
+            //QuestManager.UpdateStatesAndWaypoints();
+            //var err = DialogUi.Converse(dialog);
+            //if (err != LokiPoe.InGameState.ConverseResult.None)
+            //{
+            //    GlobalLog.Error($"[Converse] Fail to converse \"{dialog}\". Error: \"{err}\".");
+            //    if (dialog == null)
+            //    {
+            //        QuestManager.UpdateStatesAndWaypoints();
+
+            //        await Wait.LatencySleep();
+            //        await Wait.LatencySleep();
+            //        await Wait.SleepSafe(2000, 3000);
+            //        QuestManager.UpdateStatesAndWaypoints();
+            //        GlobalLog.Error($"[Converse] Fail to find any dialog with \"{partialDialogName}\" in it.");
+            //        var err1 = LokiPoe.EscapeState.LogoutToTitleScreen();
+            //        if (err1 == LokiPoe.EscapeState.LogoutError.None)
+            //        {
+            //            if (!await Wait.For(() => LokiPoe.IsInLoginScreen, "log out", 200, 5000))
+
+            //                GlobalLog.Debug("[Logout] Player has been successfully logged out.");
+            //            return true;
+            //        }
+            //        GlobalLog.Error($"[Logout] Fail to log out. Error: \"{err1}\".");
+            //        await Wait.SleepSafe(2000, 3000);
+            //        return false;
+            //    }
+            //    return false;
+            //}
+
+            //if (Settings.Instance.ArtificialDelays)
+            //    await Wait.ArtificialDelay();
+
+            //return true;
             if (!await OpenDialogPanel())
                 return false;
 
             var dialog = DialogUi.DialogEntries.Find(d => d.Text.ContainsIgnorecase(partialDialogName))?.Text;
-            QuestManager.UpdateStatesAndWaypoints();
+            if (dialog == null)
+            {
+                GlobalLog.Error($"[Converse] Fail to find any dialog with \"{partialDialogName}\" in it.");
+                StuckDetection.HandleStuck();
+                return false;
+            }
             var err = DialogUi.Converse(dialog);
             if (err != LokiPoe.InGameState.ConverseResult.None)
             {
                 GlobalLog.Error($"[Converse] Fail to converse \"{dialog}\". Error: \"{err}\".");
-                if (dialog == null)
-                {
-                    QuestManager.UpdateStatesAndWaypoints();
-
-                    await Wait.LatencySleep();
-                    await Wait.LatencySleep();
-                    await Wait.SleepSafe(2000, 3000);
-                    QuestManager.UpdateStatesAndWaypoints();
-                    GlobalLog.Error($"[Converse] Fail to find any dialog with \"{partialDialogName}\" in it.");
-                    var err1 = LokiPoe.EscapeState.LogoutToTitleScreen();
-                    if (err1 == LokiPoe.EscapeState.LogoutError.None)
-                    {
-                        if (!await Wait.For(() => LokiPoe.IsInLoginScreen, "log out", 200, 5000))
-
-                            GlobalLog.Debug("[Logout] Player has been successfully logged out.");
-                        return true;
-                    }
-                    GlobalLog.Error($"[Logout] Fail to log out. Error: \"{err1}\".");
-                    await Wait.SleepSafe(2000, 3000);
-                    return false;
-                }
                 return false;
             }
 
             if (Settings.Instance.ArtificialDelays)
                 await Wait.ArtificialDelay();
+
+            QuestManager.ClearStatesAndWaypoints();
+            QuestManager.UpdateStatesAndWaypoints();
+            await Coroutines.LatencyWait();
 
             return true;
         }
@@ -685,7 +710,7 @@ namespace AllForOne.SimpleEXtensions
             var item = inv.Inventory.Items.FirstOrDefault<Item>(i => i.FullName == reward);
             var itemMetadata = item.Metadata;
             inv.FastMove(item.LocalId);
-
+            CheckForGemTask.Available = true;
             if (!await Wait.For(() => Inventories.InventoryItems.Count == itemCount + 1, "quest reward appear in inventory"))
                 return false;
 
@@ -712,21 +737,21 @@ namespace AllForOne.SimpleEXtensions
             await Wait.LatencySleep();
             await Wait.SleepSafe(1000);
 
-            var state = QuestManager.GetState(QuestManager._currentQuest);
-            GlobalLog.Warn($"Состояние квеста до обновления: {QuestManager._currentQuestState}");
-            QuestManager.UpdateStatesAndWaypoints();
+            //var state = QuestManager.GetState(QuestManager._currentQuest);
+            //GlobalLog.Warn($"Состояние квеста до обновления: {QuestManager._currentQuestState}");
+            //QuestManager.UpdateStatesAndWaypoints();
 
             await Wait.LatencySleep();
 
-            GlobalLog.Warn($"Состояние квеста перед его сдачей: {QuestManager._currentQuestState}");
+            //GlobalLog.Warn($"Состояние квеста перед его сдачей: {QuestManager._currentQuestState}");
             //state = QuestManager.GetState(QuestManager._currentQuest);
-            GlobalLog.Warn($"Состояние квеста после его сдачи: {state}");
-            if (QuestManager._currentQuestState == state && !reward.ContainsIgnorecase("mirage"))
-            {
-                GlobalLog.Warn("Состояния совпадают, перелогиниваемся");
-                StuckDetection.HandleStuck();
-                GlobalLog.Warn($"Состояние квеста после релога: {QuestManager.GetState(QuestManager._currentQuest)}");
-            }
+           // GlobalLog.Warn($"Состояние квеста после его сдачи: {state}");
+            //if (QuestManager._currentQuestState == state && !reward.ContainsIgnorecase("mirage"))
+            //{
+              //  GlobalLog.Warn("Состояния совпадают, перелогиниваемся");
+             //   StuckDetection.HandleStuck();
+            //   GlobalLog.Warn($"Состояние квеста после релога: {QuestManager.GetState(QuestManager._currentQuest)}");
+           // }
 
             return true;
         }

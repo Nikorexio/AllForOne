@@ -395,19 +395,19 @@ namespace AllForOne.SimpleEXtensionsSimulacrum
                 return false;
 
             var dialog = DialogUi.DialogEntries.Find(d => d.Text.ContainsIgnorecase(partialDialogName))?.Text;
-            QuestManager.UpdateStatesAndWaypoints();
+            //QuestManager.UpdateStatesAndWaypoints();
             var err = DialogUi.Converse(dialog);
             if (err != LokiPoe.InGameState.ConverseResult.None)
             {
                 GlobalLog.Error($"[Converse] Fail to converse \"{dialog}\". Error: \"{err}\".");
                 if (dialog == null)
                 {
-                    QuestManager.UpdateStatesAndWaypoints();
+                    //QuestManager.UpdateStatesAndWaypoints();
 
                     await Wait.LatencySleep();
                     await Wait.LatencySleep();
                     await Wait.SleepSafe(2000, 3000);
-                    QuestManager.UpdateStatesAndWaypoints();
+                    //QuestManager.UpdateStatesAndWaypoints();
                     GlobalLog.Error($"[Converse] Fail to find any dialog with \"{partialDialogName}\" in it.");
                     var err1 = LokiPoe.EscapeState.LogoutToTitleScreen();
                     if (err1 == LokiPoe.EscapeState.LogoutError.None)

@@ -68,6 +68,11 @@ namespace AllForOne.TryOutNew
                                                                        && !(i.FullName.ContainsIgnorecase("voidforg"))
                                                                        && !(i.FullName.ContainsIgnorecase("dying"))
                                                                        && !(i.FullName.ContainsIgnorecase("Ultimatum Aspect"))
+                                                                       && !(i.FullName.ContainsIgnorecase("Greatwolf"))
+                                                                       && !(i.FullName.ContainsIgnorecase("Aegis"))
+                                                                       && !(i.FullName.ContainsIgnorecase("Marohi"))
+                                                                       && !(i.FullName.ContainsIgnorecase("Soul Taker"))
+                                                                       && !(i.FullName.ContainsIgnorecase("Covenant"))
                                                                        && !(i.FullName.ContainsIgnorecase("kalandra") 
                                                                        && !i.Name.ContainsIgnorecase("kalandra"))
                     ).ToList();

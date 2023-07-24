@@ -181,7 +181,7 @@ namespace AllForOne.SimpleEXtensions.Global
             //}
             if (pos.IsFar)
             {
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Debug(
                         $"[ComplexExplorer] Fail to move to {pos}. Marking this transition as unwalkable.");

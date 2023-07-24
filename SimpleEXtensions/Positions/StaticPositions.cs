@@ -11,11 +11,11 @@ namespace AllForOne.SimpleEXtensions.Positions
         public static readonly WalkablePosition StashPosAct4 = new WalkablePosition("Stash", new Vector2i(203, 515));
         public static readonly WalkablePosition StashPosAct5 = new WalkablePosition("Stash", new Vector2i(326, 341));
         public static readonly WalkablePosition StashPosAct6 = new WalkablePosition("Stash", new Vector2i(313, 404));
-        public static readonly WalkablePosition StashPosAct7 = new WalkablePosition("Stash", new Vector2i(588, 615));
+        public static readonly WalkablePosition StashPosAct7 = new WalkablePosition("Stash", new Vector2i(601, 632));
         public static readonly WalkablePosition StashPosAct8 = StashPosAct3;
         public static readonly WalkablePosition StashPosAct9 = StashPosAct4;
-        public static readonly WalkablePosition StashPosAct10 = new WalkablePosition("Stash", new Vector2i(525, 281));
-        public static readonly WalkablePosition StashPosAct11 = new WalkablePosition("Stash", new Vector2i(593, 657));
+        public static readonly WalkablePosition StashPosAct10 = new WalkablePosition("Stash", new Vector2i(528, 291));
+        public static readonly WalkablePosition StashPosAct11 = new WalkablePosition("Stash", new Vector2i(832, 833));
 
         public static readonly WalkablePosition WaypointPosAct1 = new WalkablePosition("Waypoint", new Vector2i(256, 169));
         public static readonly WalkablePosition WaypointPosAct2 = new WalkablePosition("Waypoint", new Vector2i(188, 216));
@@ -23,11 +23,11 @@ namespace AllForOne.SimpleEXtensions.Positions
         public static readonly WalkablePosition WaypointPosAct4 = new WalkablePosition("Waypoint", new Vector2i(274, 482));
         public static readonly WalkablePosition WaypointPosAct5 = new WalkablePosition("Waypoint", new Vector2i(313, 363));
         public static readonly WalkablePosition WaypointPosAct6 = new WalkablePosition("Waypoint", new Vector2i(272, 320));
-        public static readonly WalkablePosition WaypointPosAct7 = new WalkablePosition("Waypoint", new Vector2i(544, 529));
+        public static readonly WalkablePosition WaypointPosAct7 = new WalkablePosition("Waypoint", new Vector2i(560, 529));
         public static readonly WalkablePosition WaypointPosAct8 = WaypointPosAct3;
         public static readonly WalkablePosition WaypointPosAct9 = WaypointPosAct4;
         public static readonly WalkablePosition WaypointPosAct10 = new WalkablePosition("Waypoint", new Vector2i(586, 313));
-        public static readonly WalkablePosition WaypointPosAct11 = new WalkablePosition("Waypoint", new Vector2i(591, 689));
+        public static readonly WalkablePosition WaypointPosAct11 = new WalkablePosition("Waypoint", new Vector2i(810, 831));
 
         public static readonly WalkablePosition CommonPortalSpotAct1 = new WalkablePosition("common portal spot", new Vector2i(200, 235));
         public static readonly WalkablePosition CommonPortalSpotAct2 = new WalkablePosition("common portal spot", new Vector2i(220, 268));
@@ -39,7 +39,7 @@ namespace AllForOne.SimpleEXtensions.Positions
         public static readonly WalkablePosition CommonPortalSpotAct8 = CommonPortalSpotAct3;
         public static readonly WalkablePosition CommonPortalSpotAct9 = CommonPortalSpotAct4;
         public static readonly WalkablePosition CommonPortalSpotAct10 = new WalkablePosition("common portal spot", new Vector2i(400, 285));
-        public static readonly WalkablePosition CommonPortalSpotAct11 = new WalkablePosition("common portal spot", new Vector2i(560, 790));
+        public static readonly WalkablePosition CommonPortalSpotAct11 = new WalkablePosition("common portal spot", new Vector2i(943, 881));
 
         public static WalkablePosition GetStashPosByAct()
         {

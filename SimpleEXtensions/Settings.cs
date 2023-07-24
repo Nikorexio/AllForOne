@@ -149,193 +149,372 @@ namespace AllForOne.SimpleEXtensions
                 GemsEquipped = new ObservableCollection<GemsInItems>();
             }
 
-            if (GemsToBuy_lvl_1_12 == null)
+            if (GemsToBuy_before_submerged == null)
             {
-                GemsToBuy_lvl_1_12 = new ObservableCollection<GemsBuy>
+                GemsToBuy_before_submerged = new ObservableCollection<GemsBuy>
                 {
-                    new GemsBuy(GemItemNames.VolleySupport,4),
-                    new GemsBuy(GemItemNames.Steelskin,4),
-                    new GemsBuy(GemItemNames.LesserMultipleProjectilesSupport,8),
-                    new GemsBuy(GemItemNames.Vitality,10),
+                    new GemsBuy(GemItemNames.Dash,4),
+                    new GemsBuy(GemItemNames.WarBanner,4),
                 };
             }
 
-            if (GemsToBuy_lvl_12_24 == null)
+            if (GemsToBuy_before_fairgraves == null)
             {
-                GemsToBuy_lvl_12_24 = new ObservableCollection<GemsBuy>
+                GemsToBuy_before_fairgraves = new ObservableCollection<GemsBuy>
+                {
+                    new GemsBuy(GemItemNames.FasterAttacks,8),
+                    new GemsBuy(GemItemNames.Precision,10),
+                    new GemsBuy(GemItemNames.Vitality,10),
+                    new GemsBuy(GemItemNames.Maim,8),
+                    new GemsBuy(GemItemNames.EnduringCry,1),
+                };
+            }
+
+            if (GemsToBuy_when_Intruders == null)
+            {
+                GemsToBuy_when_Intruders = new ObservableCollection<GemsBuy>
                 {
                     new GemsBuy(GemItemNames.BloodRage,16),
-                    new GemsBuy(GemItemNames.PurityOfElements,24),
-                    new GemsBuy(GemItemNames.PlagueBearer,24),
                 };
             }
 
-            if (GemsToBuy_lvl_24_38 == null)
+            if (GemsToBuy_after_Piety == null)
             {
-                GemsToBuy_lvl_24_38 = new ObservableCollection<GemsBuy>
+                GemsToBuy_after_Piety = new ObservableCollection<GemsBuy>
                 {
-                    new GemsBuy(GemItemNames.GreaterVolleySupport,38),
-                    new GemsBuy(GemItemNames.UnboundAilments,8),
-                    new GemsBuy(GemItemNames.CastWhenDamageTaken,38),
-                    new GemsBuy(GemItemNames.IncreasedDuration,31),
-                    new GemsBuy(GemItemNames.WitheringStep,31),
+                    new GemsBuy(GemItemNames.Pride,24),
                 };
             }
 
-            if (GemsToBuy == null)
+            if (GemsToBuy_main == null)
             {
-                GemsToBuy = new ObservableCollection<GemsBuy>
+                GemsToBuy_after_Piety = new ObservableCollection<GemsBuy>
                 {
-                    new GemsBuy(GemItemNames.VolleySupport,4),
-                    new GemsBuy(GemItemNames.Steelskin,4),
-                    new GemsBuy(GemItemNames.LesserMultipleProjectilesSupport,8),
-                    new GemsBuy(GemItemNames.Vitality,10),
-                    new GemsBuy(GemItemNames.BloodRage,16),
-                    new GemsBuy(GemItemNames.PurityOfElements,24),
-                    new GemsBuy(GemItemNames.PlagueBearer,24),
-                    //new GemsInItems(GemItemNames.Despair,24),
-                    new GemsBuy(GemItemNames.GreaterVolleySupport,38),
-                    new GemsBuy(GemItemNames.UnboundAilments,8),
-                    new GemsBuy(GemItemNames.CastWhenDamageTaken,38),
-                    new GemsBuy(GemItemNames.IncreasedDuration,31),
-                    new GemsBuy(GemItemNames.WitheringStep,31),
+                    new GemsBuy(GemItemNames.Pride,24),
                 };
             }
 
-            if (GemsMustEquipped_lvl_1_12 == null)
+            if (GemsMustEquipped_After_Hillock == null)
             {
-                GemsMustEquipped_lvl_1_12 = new ObservableCollection<GemsInItems>
+                GemsMustEquipped_After_Hillock = new ObservableCollection<GemsInItems>
                 {
-                    new GemsInItems(GemItemNames.CausticArrow,1,SocketColor.Green),
-                    new GemsInItems(GemItemNames.MirageArcherSupport,4,SocketColor.Green),
-                    new GemsInItems(GemItemNames.VoidManipulationSupport,8, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Vitality,10,SocketColor.Red),
-                    new GemsInItems(GemItemNames.Steelskin,4, SocketColor.Red),
+                    new GemsInItems(GemItemNames.GroundSlam,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
                 };
             }
-            if (GemsMustEquipped_lvl_12_24 == null)
+            if (GemsMustEquipped_After_Hailrake == null)
             {
-                GemsMustEquipped_lvl_12_24 = new ObservableCollection<GemsInItems>
+                GemsMustEquipped_After_Hailrake = new ObservableCollection<GemsInItems>
                 {
-                    new GemsInItems(GemItemNames.PoisonousConcoction,12, SocketColor.Green),
-                    new GemsInItems(GemItemNames.VolleySupport,4, SocketColor.Green),
-                    new GemsInItems(GemItemNames.LesserMultipleProjectilesSupport,8, SocketColor.Green),
-                    new GemsInItems(GemItemNames.VoidManipulationSupport,8, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Vitality,10,SocketColor.Red),
-                    new GemsInItems(GemItemNames.WitheringStep,10, SocketColor.Green),
+                    new GemsInItems(GemItemNames.GroundSlam,1, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
                     new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
-                    new GemsInItems(GemItemNames.HeraldOfAgony,16, SocketColor.Green),
-                    new GemsInItems(GemItemNames.BloodRage,16, SocketColor.Green),
+                    //new GemsInItems(GemItemNames.Dash,4,SocketColor.Green),
+                    new GemsInItems(GemItemNames.WarBanner,4,SocketColor.Red),
                 };
             }
-            if (GemsMustEquipped_lvl_24_38 == null)
+            if (GemsMustEquipped_After_Dweller == null)
             {
-                GemsMustEquipped_lvl_24_38 = new ObservableCollection<GemsInItems>
+                GemsMustEquipped_After_Dweller = new ObservableCollection<GemsInItems>
                 {
-                    new GemsInItems(GemItemNames.PoisonousConcoction, 12, SocketColor.Green, false),
-                    new GemsInItems(GemItemNames.VolleySupport, 4, SocketColor.Green),
-                    new GemsInItems(GemItemNames.LesserMultipleProjectilesSupport, 8, SocketColor.Green),
-                    new GemsInItems(GemItemNames.VoidManipulationSupport, 8, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Vitality, 10, SocketColor.Red),
-                    new GemsInItems(GemItemNames.WitheringStep, 10, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Steelskin, 4, SocketColor.Red),
-                    new GemsInItems(GemItemNames.HeraldOfAgony, 16, SocketColor.Green),
-                    new GemsInItems(GemItemNames.PurityOfElements, 24, SocketColor.Blue),
-                    new GemsInItems(GemItemNames.BloodRage, 16, SocketColor.Green),
-                    new GemsInItems(GemItemNames.PlagueBearer, 24, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Despair, 24, SocketColor.Blue),
+                    new GemsInItems(GemItemNames.GroundSlam,1, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    //new GemsInItems(GemItemNames.Dash,4,SocketColor.Green),
+                    new GemsInItems(GemItemNames.WarBanner,4,SocketColor.Red),
+                    //new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
                 };
             }
-            if (GemsMustEquipped_lvl_38 == null)
+            if (GemsMustEquipped_After_Brutus == null)
             {
-                GemsMustEquipped_lvl_38 = new ObservableCollection<GemsInItems>
+                GemsMustEquipped_After_Brutus = new ObservableCollection<GemsInItems>
                 {
-                    new GemsInItems(GemItemNames.PoisonousConcoction, 12, SocketColor.Green),
-                    new GemsInItems(GemItemNames.GreaterVolleySupport, 38, SocketColor.Green),
-                    new GemsInItems(GemItemNames.GreaterMultipleProjectilesSupport, 38, SocketColor.Green),
-                    new GemsInItems(GemItemNames.VoidManipulationSupport, 8, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Vitality, 10, SocketColor.Red),
-                    new GemsInItems(GemItemNames.WitheringStep, 10, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Steelskin, 4, SocketColor.Red),
-                    new GemsInItems(GemItemNames.HeraldOfAgony, 16, SocketColor.Green),
-                    new GemsInItems(GemItemNames.PurityOfElements, 24, SocketColor.Blue),
-                    new GemsInItems(GemItemNames.BloodRage, 16, SocketColor.Green),
-                    new GemsInItems(GemItemNames.PlagueBearer, 24, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Despair, 24, SocketColor.Blue),
+                    new GemsInItems(GemItemNames.GroundSlam,1, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Maim,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.LeapSlam,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.WarBanner,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.FasterAttacks,8,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Precision,10,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality,10,SocketColor.Red),
+                };
+            }
+            if (GemsMustEquipped_After_Cavern_of_Wraith == null)
+            {
+                GemsMustEquipped_After_Cavern_of_Wraith = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.Sunder,12, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Maim,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.LeapSlam,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.WarBanner,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.FasterAttacks,8,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Precision,10,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality,10,SocketColor.Red),
+                };
+            }
+            if (GemsMustEquipped_After_Fedelitas == null)
+            {
+                GemsMustEquipped_After_Fedelitas = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.Sunder,12, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Maim,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.LeapSlam,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.HeraldOfAsh,16,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.FasterAttacks,8,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Precision,10,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.BloodRage,16,SocketColor.Green),
+                };
+            }
+            if (GemsMustEquipped_After_Weaver == null)
+            {
+                GemsMustEquipped_After_Weaver = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.Sunder,12, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Maim,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.LeapSlam,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.HeraldOfAsh,16,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.FasterAttacks,8,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Precision,10,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Vitality,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.BloodRage,16,SocketColor.Green),
+                    new GemsInItems(GemItemNames.MeleePhysicalDamage,18,SocketColor.Red),
+                };
+            }
+            if (GemsMustEquipped_After_Piety == null)
+            {
+                GemsMustEquipped_After_Piety = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.Sunder,12, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Maim,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.LeapSlam,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Determination,24,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.FasterAttacks,8,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Precision,10,SocketColor.Green),
+                    new GemsInItems(GemItemNames.BloodRage,16,SocketColor.Green),
+                    new GemsInItems(GemItemNames.MeleePhysicalDamage,18,SocketColor.Red),
+                };
+            }
+            if (GemsMustEquipped_After_Gravicious == null)
+            {
+                GemsMustEquipped_After_Gravicious = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.Sunder,12, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Maim,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.LeapSlam,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Determination,24,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.FasterAttacks,8,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Precision,10,SocketColor.Green),
+                    new GemsInItems(GemItemNames.BloodRage,16,SocketColor.Green),
+                    new GemsInItems(GemItemNames.MeleePhysicalDamage,18,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralWarchief,28,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Pride,24,SocketColor.Red),
+                    new GemsInItems(GemItemNames.EnduringCry,10,SocketColor.Red),
+                };
+            }
+            if (GemsMustEquipped_After_Dominous == null)
+            {
+                GemsMustEquipped_After_Dominous = new ObservableCollection<GemsInItems>
+                {
+                    new GemsInItems(GemItemNames.Sunder,12, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.ChanceToBleed,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Maim,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Steelskin,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.LeapSlam,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Determination,24,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.FasterAttacks,8,SocketColor.Green),
+                    new GemsInItems(GemItemNames.Precision,10,SocketColor.Green),
+                    new GemsInItems(GemItemNames.BloodRage,16,SocketColor.Green),
+                    new GemsInItems(GemItemNames.MeleePhysicalDamage,18,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralWarchief,28,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Pride,24,SocketColor.Red),
+                    new GemsInItems(GemItemNames.EnduringCry,10,SocketColor.Red),
                 };
             }
             if (GemsMustEquipped_main == null)
             {
                 GemsMustEquipped_main = new ObservableCollection<GemsInItems>
                 {
-                    new GemsInItems(GemItemNames.PoisonousConcoction, 12, SocketColor.Green),
-                    new GemsInItems(GemItemNames.GreaterVolleySupport, 38, SocketColor.Green),
-                    new GemsInItems(GemItemNames.GreaterMultipleProjectilesSupport, 38, SocketColor.Green),
-                    new GemsInItems(GemItemNames.VoidManipulationSupport, 8, SocketColor.Green),
-                    new GemsInItems(GemItemNames.UnboundAilments, 8, SocketColor.Blue),
-                    new GemsInItems(GemItemNames.ViciousProjectilesSupport, 18, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Vitality, 10, SocketColor.Red),
-                    new GemsInItems(GemItemNames.WitheringStep, 10, SocketColor.Green),
-                    new GemsInItems(GemItemNames.HeraldOfAgony, 16, SocketColor.Green),
-                    new GemsInItems(GemItemNames.PurityOfElements, 24, SocketColor.Blue),
-                    new GemsInItems(GemItemNames.BloodRage, 16, SocketColor.Green),
-                    new GemsInItems(GemItemNames.PlagueBearer, 24, SocketColor.Green),
-                    new GemsInItems(GemItemNames.Despair, 24, SocketColor.Blue),
-                    new GemsInItems(GemItemNames.Steelskin, 4, SocketColor.Red),
-                    new GemsInItems(GemItemNames.IncreasedDuration, 31, SocketColor.Red),
-                    new GemsInItems(GemItemNames.CastWhenDamageTaken, 38, SocketColor.Red),
-                    new GemsInItems(GemItemNames.SpellTotem, 8, SocketColor.Red),
-                    new GemsInItems(GemItemNames.Wither, 10, SocketColor.Blue),
-                    new GemsInItems(GemItemNames.MultipleTotems, 38, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Boneshatter,12, SocketColor.Red),
+                    new GemsInItems(GemItemNames.Brutality,38,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Ruthless,1,SocketColor.Red),
+                    new GemsInItems(GemItemNames.MeleePhysicalDamage,18,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Impale,31,SocketColor.Green),
+                    new GemsInItems(GemItemNames.CloseCombat,18,SocketColor.Green),
+                    new GemsInItems(GemItemNames.MoltenShell,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.CastWhenDamageTaken,38,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Vulnerability,24,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Determination,24,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Pride,24,SocketColor.Red),
+                    new GemsInItems(GemItemNames.WarBanner,4,SocketColor.Red),
+                    //new GemsInItems(GemItemNames.Precision,10,SocketColor.Red),
+                    //new GemsInItems(GemItemNames.Arrogance,31,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralCry,16,SocketColor.Red),
+                    new GemsInItems(GemItemNames.LeapSlam,10,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Lifetap,8,SocketColor.Red),
+                    new GemsInItems(GemItemNames.BloodRage,16,SocketColor.Green),
+                    new GemsInItems(GemItemNames.FasterAttacks,8,SocketColor.Green),
+                    new GemsInItems(GemItemNames.AncestralProtector,4,SocketColor.Red),
+                    new GemsInItems(GemItemNames.AncestralWarchief,28,SocketColor.Red),
+                    new GemsInItems(GemItemNames.MultipleTotems,38,SocketColor.Red),
+                    new GemsInItems(GemItemNames.SummonStoneGolem,34,SocketColor.Red),
+                    new GemsInItems(GemItemNames.Maim,8,SocketColor.Red),
                 };
             }
-            if (ColorGroup_lvl_1_12 == null)
+
+            //brab
+            if (ColorGroup_After_Hillock == null)
             {
-                ColorGroup_lvl_1_12 = new ObservableCollection<ColorGroupSockets>
+                ColorGroup_After_Hillock = new ObservableCollection<ColorGroupSockets>
                 {
-                    new ColorGroupSockets(3,0,3,0),
                     new ColorGroupSockets(2,2,0,0),
                 };
             }
-            if (ColorGroup_lvl_12_24 == null)
+            if (ColorGroup_After_Hailrake == null)
             {
-                ColorGroup_lvl_12_24 = new ObservableCollection<ColorGroupSockets>
+                ColorGroup_After_Hailrake = new ObservableCollection<ColorGroupSockets>
                 {
-                    new ColorGroupSockets(4,0,4,0),
-                    new ColorGroupSockets(2,2,0,0),
-                    new ColorGroupSockets(2,0,1,1),
+                    new ColorGroupSockets(3,3,0,0),
+                    new ColorGroupSockets(1,1,0,0),
+                    new ColorGroupSockets(1,1,0,0),
                     new ColorGroupSockets(1,0,1,0),
+                    new ColorGroupSockets(1,1,1,0),
                 };
             }
-            if (ColorGroup_lvl_24_38 == null)
+            if (ColorGroup_After_Dweller == null)
             {
-                ColorGroup_lvl_24_38 = new ObservableCollection<ColorGroupSockets>
+                ColorGroup_After_Dweller = new ObservableCollection<ColorGroupSockets>
                 {
-                    new ColorGroupSockets(4,0,4,0),
-                    new ColorGroupSockets(2,2,0,0),
-                    new ColorGroupSockets(2,0,1,1),
-                    new ColorGroupSockets(3,0,2,1),
+                    new ColorGroupSockets(3,3,0,0),
+                    new ColorGroupSockets(1,1,0,0),
+                    new ColorGroupSockets(1,1,0,0),
+                    new ColorGroupSockets(2,1,1,0),
+                    new ColorGroupSockets(1,1,0,0),
                 };
             }
-            if (ColorGroup_lvl_38 == null)
+            if (ColorGroup_After_Brutus == null)
             {
-                ColorGroup_lvl_38 = new ObservableCollection<ColorGroupSockets>
+                ColorGroup_After_Brutus = new ObservableCollection<ColorGroupSockets>
                 {
-                    new ColorGroupSockets(4,0,4,0),
+                    new ColorGroupSockets(3,3,0,0),
                     new ColorGroupSockets(2,2,0,0),
-                    new ColorGroupSockets(2,0,1,1),
-                    new ColorGroupSockets(3,0,2,1),
+                    new ColorGroupSockets(1,1,0,0),
+                    new ColorGroupSockets(3,2,1,0),
+                    new ColorGroupSockets(1,2,1,0),
+                };
+            }
+            if (ColorGroup_After_Cavern_of_Wraith == null)
+            {
+                ColorGroup_After_Cavern_of_Wraith = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(3,3,0,0),
+                    new ColorGroupSockets(2,2,0,0),
+                    new ColorGroupSockets(1,1,0,0),
+                    new ColorGroupSockets(3,2,1,0),
+                    new ColorGroupSockets(1,2,1,0),
+                };
+            }
+            if (ColorGroup_After_Fedelitas == null)
+            {
+                ColorGroup_After_Fedelitas = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(3,3,0,0),
+                    new ColorGroupSockets(2,2,0,0),
+                    new ColorGroupSockets(2,1,1,0),
+                    new ColorGroupSockets(3,2,1,0),
+                    new ColorGroupSockets(3,2,1,0),
+                };
+            }
+            if (ColorGroup_After_Weaver == null)
+            {
+                ColorGroup_After_Weaver = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(4,4,0,0),
+                    new ColorGroupSockets(2,2,0,0),
+                    new ColorGroupSockets(2,1,1,0),
+                    new ColorGroupSockets(3,2,1,0),
+                    new ColorGroupSockets(3,2,1,0),
+                };
+            }
+            if (ColorGroup_After_Piety == null)
+            {
+                ColorGroup_After_Piety = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(4,4,0,0),
+                    new ColorGroupSockets(2,2,0,0),
+                    new ColorGroupSockets(2,1,1,0),
+                    new ColorGroupSockets(3,2,1,0),
+                    new ColorGroupSockets(2,1,1,0),
+                };
+            }
+            if (ColorGroup_After_Gravicious == null)
+            {
+                ColorGroup_After_Gravicious = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(4,4,0,0),
+                    new ColorGroupSockets(2,3,0,0),
+                    new ColorGroupSockets(2,1,1,0),
+                    new ColorGroupSockets(3,2,1,0),
+                    new ColorGroupSockets(2,2,1,0),
+                };
+            }
+            if (ColorGroup_After_Dominous == null)
+            {
+                ColorGroup_After_Dominous = new ObservableCollection<ColorGroupSockets>
+                {
+                    new ColorGroupSockets(4,4,0,0),
+                    new ColorGroupSockets(2,3,0,0),
+                    new ColorGroupSockets(2,2,1,0),
+                    new ColorGroupSockets(3,2,1,0),
+                    new ColorGroupSockets(2,2,1,0),
                 };
             }
             if (ColorGroup_main == null)
             {
                 ColorGroup_main = new ObservableCollection<ColorGroupSockets>
                 {
-                    new ColorGroupSockets(6,0,5,1),
-                    new ColorGroupSockets(4,3,0,1),
-                    new ColorGroupSockets(3,1,1,1),
-                    new ColorGroupSockets(3,0,3,0),
-                    new ColorGroupSockets(3,2,0,1),
+                    new ColorGroupSockets(6,4,2,0),
+                    new ColorGroupSockets(4,4,0,0),
+                    new ColorGroupSockets(1,3,0,0),
+                    new ColorGroupSockets(3,2,1,0),
+                    new ColorGroupSockets(3,4,0,0),
                 };
             }
         }
@@ -869,21 +1048,34 @@ namespace AllForOne.SimpleEXtensions
         public ObservableCollection<EquippedItem> Flask_3 { get; set; }
         public ObservableCollection<EquippedItem> Flask_4 { get; set; }
         public ObservableCollection<EquippedItem> Flask_5 { get; set; }
-        public ObservableCollection<GemsBuy> GemsToBuy_lvl_1_12 { get; set; }
-        public ObservableCollection<GemsBuy> GemsToBuy_lvl_12_24 { get; set; }
-        public ObservableCollection<GemsBuy> GemsToBuy_lvl_24_38 { get; set; }
-        public ObservableCollection<GemsBuy> GemsToBuy { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy_before_submerged { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy_before_fairgraves { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy_when_Intruders { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy_after_Piety { get; set; }
+        public ObservableCollection<GemsBuy> GemsToBuy_main { get; set; }
         public ObservableCollection<GemsInItems> GemsEquipped { get; set; }
-        public ObservableCollection<GemsInItems> GemsMustEquipped_lvl_1_12 { get; set; }
-        public ObservableCollection<GemsInItems> GemsMustEquipped_lvl_12_24 { get; set; }
-        public ObservableCollection<GemsInItems> GemsMustEquipped_lvl_24_38 { get; set; }
-        public ObservableCollection<GemsInItems> GemsMustEquipped_lvl_38 { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Hillock { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Hailrake { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Dweller { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Brutus { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Cavern_of_Wraith { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Fedelitas { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Weaver { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Piety { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Gravicious { get; set; }
+        public ObservableCollection<GemsInItems> GemsMustEquipped_After_Dominous { get; set; }
         public ObservableCollection<GemsInItems> GemsMustEquipped_main { get; set; }
 
-        public ObservableCollection<ColorGroupSockets> ColorGroup_lvl_1_12 { get; set; }
-        public ObservableCollection<ColorGroupSockets> ColorGroup_lvl_12_24 { get; set; }
-        public ObservableCollection<ColorGroupSockets> ColorGroup_lvl_24_38 { get; set; }
-        public ObservableCollection<ColorGroupSockets> ColorGroup_lvl_38 { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Hillock { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Hailrake { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Dweller { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Brutus { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Cavern_of_Wraith { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Fedelitas { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Weaver { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Piety { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Gravicious { get; set; }
+        public ObservableCollection<ColorGroupSockets> ColorGroup_After_Dominous { get; set; }
         public ObservableCollection<ColorGroupSockets> ColorGroup_main { get; set; }
 
         public class GemsInItems

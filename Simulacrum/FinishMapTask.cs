@@ -6,6 +6,9 @@ using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.Objects;
 using AllForOne.SimpleEXtensionsShaper;
 using AllForOne.SimpleEXtensionsShaper.Global;
+using ClassExtensions = AllForOne.SimpleEXtensionsSimulacrum.ClassExtensions;
+using ErrorManager = AllForOne.SimpleEXtensions.ErrorManager;
+using PlayerAction = AllForOne.SimpleEXtensions.PlayerAction;
 
 namespace AllForOne.Simulacrum
 {
@@ -46,33 +49,11 @@ namespace AllForOne.Simulacrum
 
             await Wait.LatencySleep();
 
-            var portal = LokiPoe.ObjectManager.Objects.Closest<Portal>();
-
-            if (!await Wait.For(() =>
-                    {
-                        var p = portal.Fresh();
-                        return p.IsTargetable && p.LeadsTo(a => a.Name.Contains("Hideout"));
-                    },
-                    "Is there portal to hideout??", 500, 5000))
-
+            if (!await PlayerAction.TpToTown())
             {
                 ErrorManager.ReportError();
                 return true;
             }
-
-            if (portal == null)
-            {
-                GlobalLog.Error("[FinishMapTask] Unknown error. Fail to find any portal.");
-                ErrorManager.ReportError();
-                return true;
-            }
-
-            if (!await PlayerAction.TakePortal(portal))
-            {
-                ErrorManager.ReportError();
-                return true;
-            }
-
             SimulacrumBot.IsOnRun = false;
             Statistics.Instance.OnMapFinish();
             GlobalLog.Info("[MapBot] MapFinished event.");

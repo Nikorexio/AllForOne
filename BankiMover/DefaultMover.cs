@@ -197,7 +197,7 @@ namespace AllForOne.DefaultMover
                 }
                 _pathRefreshSw.Restart();
             }
-            var canUseMoveSkill = true;
+            //var canUseMoveSkill = true;
 
             IEnumerable<CachedNetworkObject> surroundingObjects;
             {

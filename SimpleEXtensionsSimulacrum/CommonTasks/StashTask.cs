@@ -158,11 +158,11 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
                 var itemType = item.Type.ItemType;
                 var metadata = item.Metadata;
 
-                //if (metadata.Contains("DivinationCardDeck"))
-                //{
-                //    item.StashTab = "CURRENCY";
-                //    continue;
-                //}
+                if (metadata.Contains("DivinationCardDeck"))
+                {
+                    item.StashTab = "CURRENCY";
+                    continue;
+                }
 
                 if (itemType == ItemTypes.Currency)
                 {

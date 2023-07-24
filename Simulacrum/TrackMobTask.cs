@@ -3,6 +3,7 @@ using DreamPoeBot.Loki.Bot;
 using AllForOne.SimpleEXtensionsSimulacrum;
 using AllForOne.SimpleEXtensionsSimulacrum.Global;
 using AllForOne.SimpleEXtensionsSimulacrum.Positions;
+using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.GameData;
 using DreamPoeBot.Loki.Game.Objects;
@@ -24,6 +25,8 @@ namespace AllForOne.Simulacrum
             if (!World.CurrentArea.IsCombatArea)
                 return false;
 
+            if (!MapExplorationTask.Move)
+                return true;
 
             var cachedMonsters = CombatAreaCache.Current.Monsters;
 
@@ -32,9 +35,14 @@ namespace AllForOne.Simulacrum
             {
                 if (!IsTemporaryIgnored(closestMonster.Id))
                 {
-                    if (closestMonster.Position.PathDistance > 30)
+                    if (closestMonster.Position.PathDistance > CremationRoutine.CremationRoutineSettings.Instance.CombatRange)
                     {
                         GlobalLog.Warn("NEW LOGIC WORKS");
+                        if (closestMonster.Position == Vector2i.Zero)
+                        {
+                            CombatAreaCache.Current.Monsters.Remove(closestMonster);
+                            return false;
+                        }
                         closestMonster.Position.TryCome();
                         await Wait.SleepSafe(50);
                     }
@@ -51,10 +59,10 @@ namespace AllForOne.Simulacrum
                    {
                        if (!IsTemporaryIgnored(closestMonster.Id))
                        {
-                           if (closestMonster.Position.PathDistance > 30)
+                           if (closestMonster.Position.PathDistance > CremationRoutine.CremationRoutineSettings.Instance.CombatRange)
                            {
                                GlobalLog.Warn("EXTRA NEW LOGIC WORKS");
-                               m.TryCome();
+                               m.WalkablePosition().TryCome();
                                await Wait.SleepSafe(50);
                            }
                            return true;
@@ -90,23 +98,23 @@ namespace AllForOne.Simulacrum
             return MessageResult.Unprocessed;
         }
 
-        private WalkablePosition ProcessMonster(Monster m)
+        private Monster ProcessMonster(Monster m)
         {
             if (m.IsDead || m.CannotDie || m.Reaction != Reaction.Enemy || m.IsHidden || m.ArchnemesisIsTrapped)
                 return null;
 
             if ((!m.IsTargetable || m.GetStat(StatTypeGGG.CannotBeDamaged) == 1) && !IsEmerging(m))
                 return null;
-            return m.WalkablePosition();
+            return m;
         }
 
         private static bool IsTemporaryIgnored(int id)
         {
-            if (DDRoutine.DDRoutine.TemporaryIgnoredObjects.TryGetValue(id, out var sw))
+            if (CremationRoutine.CremationRoutine.TemporaryIgnoredObjects.TryGetValue(id, out var sw))
             {
-                if (sw.Elapsed >= DDRoutine.DDRoutine.IgnoringTime)
+                if (sw.Elapsed >= CremationRoutine.CremationRoutine.IgnoringTime)
                 {
-                    DDRoutine.DDRoutine.TemporaryIgnoredObjects.Remove(id);
+                    CremationRoutine.CremationRoutine.TemporaryIgnoredObjects.Remove(id);
                     return false;
                 }
                 return true;

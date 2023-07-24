@@ -52,7 +52,7 @@ namespace AllForOne.TryOutNew
             var pos = _trial.Position;
             if (pos.IsFar || pos.PathDistance > 20)
             {
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Error($"[EnterTrialTask] Fail to move to {pos}. Trial transition is unwalkable.");
                     _enabled = false;

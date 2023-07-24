@@ -31,7 +31,7 @@ namespace AllForOne.TryOutNew
             var pos = _trigger.Position;
             if (pos.Distance > 10 || pos.PathDistance > 12)
             {
-                if (!pos.TryCome())
+                if (!await pos.TryCome())
                 {
                     GlobalLog.Error($"[ProximityTriggerTask] Fail to move to {pos}. Marking this trigger object as unwalkable.");
                     _trigger.Unwalkable = true;
