@@ -10,12 +10,14 @@ using AllForOne.SimpleEXtensions;
 using AllForOne.SimpleEXtensions.CachedObjects;
 using AllForOne.SimpleEXtensions.Global;
 using AllForOne.SimpleEXtensions.Positions;
+using DreamPoeBot.Common;
+using DreamPoeBot.Loki.Bot.Pathfinding;
 
 namespace AllForOne.TryOutNew
 {
     public class KillBossTask : ITask
     {
-        private const int MaxKillAttempts = 100;
+        private static int MaxKillAttempts = 100;
 
         private static readonly Interval LogInterval = new Interval(1000);
         private static readonly Interval TickInterval = new Interval(200);
@@ -58,6 +60,7 @@ namespace AllForOne.TryOutNew
                 RegisterDeath();
                 return true;
             }
+           
 
             if (_priorityBossName != null && _currentTarget.Position.Name != _priorityBossName)
             {
@@ -70,6 +73,8 @@ namespace AllForOne.TryOutNew
                 }
             }
 
+            StuckDetection.Reset();
+
             if (_currentTarget.IsDead)
             {
                 var newBoss = CachedBosses.Valid().FirstOrDefault(b => !b.IsDead);
@@ -77,7 +82,7 @@ namespace AllForOne.TryOutNew
             }
 
             var pos = _currentTarget.Position;
-            if (pos.Distance <= 50 && pos.PathDistance <= 55)
+            if (pos.Distance <= 120 && pos.PathDistance <= 120)
             {
                 var bossObj = _currentTarget.Object as Monster;
                 if (bossObj == null)
@@ -97,6 +102,7 @@ namespace AllForOne.TryOutNew
                 }
             }
 
+
             if (pos.Distance > _bossRange)
             {
                 if (LogInterval.Elapsed)
@@ -108,8 +114,11 @@ namespace AllForOne.TryOutNew
                     GlobalLog.Error(MapData.Current.Type == MapType.Regular
                         ? $"[KillBossTask] Unexpected error. Fail to move to map boss ({pos.Name}) in a regular map."
                         : $"[KillBossTask] Fail to move to the map boss \"{pos.Name}\". Will try again after area transition.");
-                    _currentTarget.Unwalkable = true;
-                    _currentTarget = null;
+                    if (World.CurrentArea.Name != MapNames.PitOfChimera)
+                    {
+                        _currentTarget.Unwalkable = true;
+                        _currentTarget = null;
+                    }
                 }
                 return true;
             }
@@ -134,7 +143,8 @@ namespace AllForOne.TryOutNew
                 RegisterDeath();
                 return true;
             }
-            await Coroutines.FinishCurrentAction();
+            if (World.CurrentArea.Name != MapNames.PitOfChimera)
+                await Coroutines.FinishCurrentAction();
             GlobalLog.Debug($"[KillBossTask] Waiting for map boss to become active ({attempts}/{MaxKillAttempts})");
             await Wait.SleepSafe(200);
             return true;
@@ -192,6 +202,11 @@ namespace AllForOne.TryOutNew
                 }
             }
 
+        }
+
+        private static void SetMaxKillAttempts()
+        {
+            MaxKillAttempts = 500;
         }
 
         private static void RegisterDeath()
@@ -292,6 +307,7 @@ namespace AllForOne.TryOutNew
                     return MessageResult.Processed;
                 }
 
+
                 if (areaName == MapNames.MineralPools ||
                     areaName == MapNames.Palace ||
                     areaName == MapNames.Basilica ||
@@ -308,9 +324,11 @@ namespace AllForOne.TryOutNew
                     areaName == MapNames.DesertSpring ||
                     areaName == MapNames.Summit ||
                     areaName == MapNames.DarkForest ||
-                    areaName == MapNames.PutridCloister)
+                    areaName == MapNames.PutridCloister ||
+                    areaName == MapNames.PitOfChimera)
                 {
                     _teleportingBoss = true;
+                    SetMaxKillAttempts();
                     GlobalLog.Info($"[KillBossTask] TeleportingBoss is set to true ({areaName})");
                     return MessageResult.Processed;
                 }

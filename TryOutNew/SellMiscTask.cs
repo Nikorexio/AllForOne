@@ -23,8 +23,8 @@ namespace AllForOne.TryOutNew
         private static GemSet _gcpSet;
 
         private static bool Available = true;
-        private bool AvailableMisc = true;
-        private bool AvailableCards = true;
+        //private bool AvailableMisc = true;
+        //private bool AvailableCards = true;
         private bool AvailableGems = true;
 
         private static string[] tabsForSale = {"2","3"};
@@ -44,56 +44,58 @@ namespace AllForOne.TryOutNew
 
             if (!Available)
                 return false;
-            GlobalLog.Warn("misc after 1 available");
-            if(AvailableMisc)
-            {
-                bool once = false;
-                again:
-                if (!await Inventories.OpenStashTab(tabsForSale[0]))
-                {
-                    GlobalLog.Error($"[SellMiscTask] Fail to open stash tab \"{tabsForSale[0]}\".");
-                    return false;
-                }
-                if (Inventories.StashTabItems != null && Inventories.StashTabItems.Count != 0)
-                {
-                    itemsToSell = Inventories.StashTabItems.Where(i => i.IsSellable() &&
-                                                                       (i.Rarity == Rarity.Unique && 
-                                                                        (i.ItemType != InventoryType.Belt 
-                                                                         || i.ItemType == InventoryType.Belt && 
-                                                                         (!i.FullName.ContainsIgnorecase("Mageblood") || !i.FullName.ContainsIgnorecase("Headhunter")))
-                                                                        && i.ItemType != InventoryType.PassiveTree) 
-                                                                       || (i.Rarity == Rarity.Rare && i.IsSellable()) 
-                                                                       || (i.Rarity == Rarity.Normal && i.IsSellable()) 
-                                                                       || (i.Rarity == Rarity.Magic && i.IsSellable())
-                                                                       && !(i.FullName.ContainsIgnorecase("voidforg"))
-                                                                       && !(i.FullName.ContainsIgnorecase("dying"))
-                                                                       && !(i.FullName.ContainsIgnorecase("Ultimatum Aspect"))
-                                                                       && !(i.FullName.ContainsIgnorecase("Greatwolf"))
-                                                                       && !(i.FullName.ContainsIgnorecase("Aegis"))
-                                                                       && !(i.FullName.ContainsIgnorecase("Marohi"))
-                                                                       && !(i.FullName.ContainsIgnorecase("Soul Taker"))
-                                                                       && !(i.FullName.ContainsIgnorecase("Covenant"))
-                                                                       && !(i.FullName.ContainsIgnorecase("kalandra") 
-                                                                       && !i.Name.ContainsIgnorecase("kalandra"))
-                    ).ToList();
-                }
-                if (itemsToSell.Count != 0)
-                {
-                    if (!await SellMisc(itemsToSell))
-                    {
-                        ErrorManager.ReportError("SOMETHING WENT WRONG ON SELLING MISC, Probably there is no space in inventory");
-                        if (!once)
-                        {
-                            once = true;
-                            goto again;
-                        }
-                    }
-                }
-                AvailableMisc = false;
-                return true;
-            }
+            //GlobalLog.Warn("misc after 1 available");
+            //if(AvailableMisc)
+            //{
+            //    bool once = false;
+            //    again:
+            //    if (!await Inventories.OpenStashTab(tabsForSale[0]))
+            //    {
+            //        GlobalLog.Error($"[SellMiscTask] Fail to open stash tab \"{tabsForSale[0]}\".");
+            //        return false;
+            //    }
+            //    if (Inventories.StashTabItems != null && Inventories.StashTabItems.Count != 0)
+            //    {
+            //        itemsToSell = Inventories.StashTabItems.Where(i => i.IsSellable() &&
+            //                                                           (i.Rarity == Rarity.Unique && 
+            //                                                            (i.ItemType != InventoryType.Belt 
+            //                                                             || i.ItemType == InventoryType.Belt && 
+            //                                                             (!i.FullName.ContainsIgnorecase("Mageblood") || !i.FullName.ContainsIgnorecase("Headhunter")))
+            //                                                            && i.ItemType != InventoryType.PassiveTree
+            //                                                            && !(i.FullName.ContainsIgnorecase("Greatwolf"))
+            //                                                            && !(i.FullName.ContainsIgnorecase("Aegis"))
+            //                                                            && !(i.FullName.ContainsIgnorecase("Marohi"))
+            //                                                            && !(i.FullName.ContainsIgnorecase("Soul Taker"))
+            //                                                            && !(i.FullName.ContainsIgnorecase("Covenant"))
+            //                                                            && !(i.FullName.ContainsIgnorecase("kalandra") 
+            //                                                            && !i.Name.ContainsIgnorecase("kalandra"))
+            //                                                            && !(i.FullName.ContainsIgnorecase("devastation"))
+            //                                                            && !(i.FullName.ContainsIgnorecase("struggle"))) 
+            //                                                           || (i.Rarity == Rarity.Rare && i.IsSellable()) 
+            //                                                           || (i.Rarity == Rarity.Normal && i.IsSellable()) 
+            //                                                           || (i.Rarity == Rarity.Magic && i.IsSellable())
+            //                                                           && !(i.FullName.ContainsIgnorecase("voidforg"))
+            //                                                           && !(i.FullName.ContainsIgnorecase("dying"))
+            //                                                           && !(i.FullName.ContainsIgnorecase("Ultimatum Aspect"))
+            //        ).ToList();
+            //    }
+            //    if (itemsToSell.Count != 0)
+            //    {
+            //        if (!await SellMisc(itemsToSell))
+            //        {
+            //            ErrorManager.ReportError("SOMETHING WENT WRONG ON SELLING MISC, Probably there is no space in inventory");
+            //            if (!once)
+            //            {
+            //                once = true;
+            //                goto again;
+            //            }
+            //        }
+            //    }
+            //    AvailableMisc = false;
+            //    return true;
+            //}
             GlobalLog.Warn("misc after 2 available");
-            if (AvailableCards || AvailableGems)
+            if (/*AvailableCards || */AvailableGems)
             {
                 if (!await Inventories.OpenStashTab(tabsForSale[1]))
                 {
@@ -104,11 +106,11 @@ namespace AllForOne.TryOutNew
                 List<int> qualities = new List<int>();
                 if (Inventories.StashTabItems != null && Inventories.StashTabItems.Count != 0)
                 {
-                    if (AvailableCards)
-                    {
-                        cardsToChange = Inventories.StashTabItems
-                            .Where(i => i.HasFullStack && i.Tags.Any(t => t.Contains("divination"))).ToList();
-                    }
+                    //if (AvailableCards)
+                    //{
+                    //    cardsToChange = Inventories.StashTabItems
+                    //        .Where(i => i.HasFullStack && i.Tags.Any(t => t.Contains("divination"))).ToList();
+                    //}
 
                     if (AvailableGems)
                     {
@@ -116,20 +118,20 @@ namespace AllForOne.TryOutNew
                     }
                 }
 
-                if (AvailableCards)
-                {
-                    if (cardsToChange.Count != 0)
-                    {
-                        if (!await ChangeCards(cardsToChange))
-                        {
-                            ErrorManager.ReportError(
-                                "SOMETHING WENT WRONG ON CHANGING CARDS, Probably there is no space in inventory");
-                        }
-                    }
+                //if (AvailableCards)
+                //{
+                //    if (cardsToChange.Count != 0)
+                //    {
+                //        if (!await ChangeCards(cardsToChange))
+                //        {
+                //            ErrorManager.ReportError(
+                //                "SOMETHING WENT WRONG ON CHANGING CARDS, Probably there is no space in inventory");
+                //        }
+                //    }
 
-                    AvailableCards = false;
-                    return true;
-                }
+                //    AvailableCards = false;
+                //    return true;
+                //}
 
                 if (AvailableGems)
                 {
@@ -160,7 +162,7 @@ namespace AllForOne.TryOutNew
                 }
             }
 
-            if (!AvailableMisc && !AvailableCards && !AvailableGems)
+            if (/*!AvailableMisc && !AvailableCards && */ !AvailableGems)
                 Available = false;
 
             return true;
@@ -194,15 +196,16 @@ namespace AllForOne.TryOutNew
                                                                  (i.ItemType != InventoryType.Belt 
                                                                      || i.ItemType == InventoryType.Belt && 
                                                                      (!i.FullName.ContainsIgnorecase("Mageblood") || !i.FullName.ContainsIgnorecase("Headhunter")))
-                                                                  && i.ItemType != InventoryType.PassiveTree) 
+                                                                  && i.ItemType != InventoryType.PassiveTree && !(i.FullName.ContainsIgnorecase("kalandra")) 
+                                                                 && !(i.Name.ContainsIgnorecase("kalandra"))
+                                                                 && !(i.FullName.ContainsIgnorecase("devastation"))
+                                                                 && !(i.FullName.ContainsIgnorecase("struggle"))) 
                                                                 || (i.Rarity == Rarity.Rare && i.IsSellable()) 
                                                                 || (i.Rarity == Rarity.Normal && i.IsSellable()) 
                                                                 || (i.Rarity == Rarity.Magic && i.IsSellable())
                                                                 && !(i.FullName.ContainsIgnorecase("voidforg"))
                                                                 && !(i.FullName.ContainsIgnorecase("Ultimatum Aspect"))
-                                                                && !(i.FullName.ContainsIgnorecase("dying"))
-                                                                && !(i.FullName.ContainsIgnorecase("kalandra") 
-                                                                && !i.Name.ContainsIgnorecase("kalandra"))).Select(m => m.LocationTopLeft).ToList();
+                                                                && !(i.FullName.ContainsIgnorecase("dying"))).Select(m => m.LocationTopLeft).ToList();
 
             if (forSell.Count == 0)
                 return false;
@@ -514,11 +517,11 @@ namespace AllForOne.TryOutNew
 
         public MessageResult Message(Message message)
         {
-            if (message.Id == Events.Messages.AreaChanged)
+            if (message.Id == Events.Messages.ItemStashedEvent)
             {
                 Available = true; 
-                AvailableMisc = true;
-                AvailableCards = true;
+                //AvailableMisc = true;
+                //AvailableCards = true;
                 AvailableGems = true;
             }
             return MessageResult.Unprocessed;

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AllForOne.ItemFilterEditor;
 using AllForOne.SimpleEXtensions.CachedObjects;
 using AllForOne.SimpleEXtensions.Positions;
 using DreamPoeBot.Common;
@@ -17,6 +18,7 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
     {
         private static bool _checkInvalidTabs = true;
         private static bool _checkFullTabs = true;
+        private static Dictionary<bool,string> _check = new Dictionary<bool,string>();
 
         public async Task<bool> Run()
         {
@@ -91,6 +93,9 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             }
 
             GlobalLog.Info($"[StashTask] {itemsToStash.Count} items to stash.");
+
+             //_check = await CheckForPremiumCurrency();
+             //if (_check.ContainsKey(true))
 
             AssignStashTabs(itemsToStash);
 
@@ -222,7 +227,6 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             var tabs = forCurrency
                 ? settings.GetTabsForCurrency(name)
                 : settings.GetTabsForCategory(name);
-
             var tab = tabs.Find(t => !settings.IsTabFull(t, metadata));
             if (tab == null)
             {
@@ -257,6 +261,31 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
             return tab;
         }
 
+        private static async Task<Dictionary<bool,string>> CheckForPremiumCurrency()
+        {
+            Dictionary<bool, string> result = new Dictionary<bool, string>();
+            var actualTabs = LokiPoe.InGameState.StashUi.TabControl.TabNames;
+            foreach (var tab in actualTabs)
+            {
+                await Inventories.OpenStashTab(tab);
+                if (LokiPoe.InGameState.StashUi.StashTabInfo.IsPremiumCurrency)
+                {
+                    result.Add(true,tab);
+                    return result;
+                }
+            }
+
+            return result;
+        }
+
+        //тут я имею ввиду под вкладку currency
+        private static void ChangeDefaultToPremium()
+        {
+            //Settings.Instance.GetDefaultGeneralStashingRules()
+                //.Remove(new Settings.StashingRule(Settings.StashingCategory.Currency, "1"));
+            //Settings.Instance.GetDefaultGeneralStashingRules().Add(new Settings.StashingRule(Settings.StashingCategory.Currency, "1"));
+        }
+        
         private static HashSet<string> GetNonexistentTabs()
         {
             var result = new HashSet<string>();

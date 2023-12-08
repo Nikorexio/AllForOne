@@ -32,6 +32,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <GroupBox Grid.Row="0"
@@ -183,6 +184,93 @@
                         </StackPanel>
                     </GroupBox>
 
+                    <GroupBox Grid.Row="0"
+                              Grid.Column="2"
+                              Header="Stashing">
+
+                        <StackPanel Orientation="Vertical">
+                            
+                            <TextBox x:Name="CurrencyTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="CurrencyTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="RareTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="RareTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="UniqueTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="UniqueTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="GemTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="GemTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="FlaskTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="FlasksTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="CardTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="CardTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="EssenseTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="EssenseTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="JewelTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="JewelTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="MapTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="MapTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="FragmentTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="FragmentTabTextBox_TextChanged" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
                     <GroupBox Grid.Row="1"
                               Grid.Column="0"
                               Header="Misc">
@@ -292,6 +380,37 @@
                                       Margin="0,10,0,0"
                                       Content="Atlas exploration mode"
                                       IsChecked="{Binding Path=AtlasExplorationEnabled}" />
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Grid.Row="1"
+                              Grid.Column="2"
+                              Header="Stashing">
+
+                        <StackPanel Orientation="Vertical">
+                            
+                            <TextBox x:Name="LeagueTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="LeagueTabTextBox_TextChanged" />
+
+                            <TextBox x:Name="OtherTabTextBox"
+                                     Width="auto"
+                                     HorizontalAlignment="Left"
+                                     mahapps:TextBoxHelper.ClearTextButton="True"
+                                     TextChanged="OtherTabTextBox_TextChanged" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                            </Grid>
                         </StackPanel>
                     </GroupBox>
                 </Grid>

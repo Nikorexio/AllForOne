@@ -1,0 +1,4 @@
+C:\forPoe\folder\ChaosExaltRecipe\obj\Debug\ChaosExaltRecipe.csproj.AssemblyReference.cache
+C:\forPoe\folder\ChaosExaltRecipe\obj\Debug\UserControl1.g.cs
+C:\forPoe\folder\ChaosExaltRecipe\obj\Debug\ChaosExaltRecipe_MarkupCompile.cache
+C:\forPoe\folder\ChaosExaltRecipe\obj\Debug\ChaosExaltRecipe_MarkupCompile.lref

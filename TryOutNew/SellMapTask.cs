@@ -13,6 +13,35 @@ namespace AllForOne.TryOutNew
     public class SellMapTask : ITask
     {
         private static readonly GeneralSettings Settings = GeneralSettings.Instance;
+        private static bool Enabled = true;
+        List<string> _neededMaps = new List<string>()
+        {
+            "Carcass",
+            "Dunes",
+            "Atoll",
+            "Tower",
+            "Channel",
+            "Promenade",
+            "Underground Sea",
+            "Cemetery",
+            "Spider Forest",
+            "Crimson Temple",
+            "Putrid Cloister",
+            "Twilight Temple",
+            "Coward Trial",
+            "City Square",
+            "Pit Of Chimera",
+            "Forge Of Phoenix",
+            "Maze Of Minotaur",
+            "Lair Of Hydra"
+        };
+
+        private bool Check(Item map)
+        {
+            if (map.MapArea != null && map.MapArea.Name != null)
+                return _neededMaps.Contains(map.MapArea.Name);
+            return true;
+        }
 
         public async Task<bool> Run()
         {
@@ -43,69 +72,92 @@ namespace AllForOne.TryOutNew
                 return false;
             }
 
+            //var maps = new List<Item>();
             var maps = Inventories.StashTabItems
                 .Where(m => m.IsMap() && m.ShouldSell())
                 .OrderBy(m => m.Priority())
                 .ThenBy(m => m.MapTier)
                 .ToList();
 
+            //if (Enabled)
+            //{
+            //    maps = Inventories.StashTabItems
+            //        .Where(m => !Check(m)
+            //                    && !m.ImplicitStats.TryGetValue(StatTypeGGG.MapElderBossVariation, out _) 
+            //                    && !m.ImplicitStats.TryGetValue(StatTypeGGG.MapContainsCitadel,out _)
+            //                    && !m.Metadata.ContainsIgnorecase("SynthesisedWorld")).ToList();
+            //}
+
             if (maps.Count == 0)
                 return false;
 
-            var mapGroups = new List<Item[]>();
+            //if (!Enabled)
+            //{
+                var mapGroups = new List<Item[]>();
 
-            foreach (var mapGroup in maps.GroupBy(m => m.Name))
-            {
-                var groupList = mapGroup.ToList();
-                for (int i = 3; i <= groupList.Count; i += 3)
+                foreach (var mapGroup in maps.GroupBy(m => m.Name))
                 {
-                    var group = new Item[3];
-                    group[0] = groupList[i - 3];
-                    group[1] = groupList[i - 2];
-                    group[2] = groupList[i - 1];
-                    mapGroups.Add(group);
-                }
-            }
-            if (mapGroups.Count == 0)
-            {
-                GlobalLog.Info("[SellMapTask] No map group for sale was found.");
-                return false;
-            }
-
-            GlobalLog.Info($"[SellMapTask] Map groups for sale: {mapGroups.Count}");
-
-            foreach (var mapGroup in mapGroups)
-            {
-                if (Inventories.AvailableInventorySquares < 3)
-                {
-                    GlobalLog.Error("[SellMapTask] Not enough inventory space.");
-                    break;
-                }
-
-                //exclude ignored maps from min map amount check, if sell ignored maps is enabled
-                if (!Settings.SellIgnoredMaps || !mapGroup[0].Ignored())
-                {
-                    int mapAmount = Inventories.StashTabItems.Count(i => i.IsMap() && i.Rarity != Rarity.Unique);
-                    if ((mapAmount - 3) < Settings.MinMapAmount)
+                    var groupList = mapGroup.ToList();
+                    for (int i = 3; i <= groupList.Count; i += 3)
                     {
-                        GlobalLog.Warn($"[SellMapTask] Min map amount is reached {mapAmount}(-3) from required {Settings.MinMapAmount}");
+                        var group = new Item[3];
+                        group[0] = groupList[i - 3];
+                        group[1] = groupList[i - 2];
+                        group[2] = groupList[i - 1];
+                        mapGroups.Add(group);
+                    }
+                }
+
+                if (mapGroups.Count == 0)
+                {
+                    GlobalLog.Info("[SellMapTask] No map group for sale was found.");
+                    return false;
+                }
+
+                GlobalLog.Info($"[SellMapTask] Map groups for sale: {mapGroups.Count}");
+
+                foreach (var mapGroup in mapGroups)
+                {
+                    if (Inventories.AvailableInventorySquares < 3)
+                    {
+                        GlobalLog.Error("[SellMapTask] Not enough inventory space.");
                         break;
                     }
-                }
 
-                for (int i = 0; i < 3; i++)
-                {
-                    var map = mapGroup[i];
-                    GlobalLog.Info($"[SellMapTask] Now getting {i + 1}/{3} \"{map.Name}\".");
-                    if (!await Inventories.FastMoveFromStashTab(map.LocationTopLeft))
+                    //exclude ignored maps from min map amount check, if sell ignored maps is enabled
+                    if (!Settings.SellIgnoredMaps || !mapGroup[0].Ignored())
                     {
-                        ErrorManager.ReportError();
-                        return true;
+                        int mapAmount = Inventories.StashTabItems.Count(i => i.IsMap() && i.Rarity != Rarity.Unique);
+                        if ((mapAmount - 3) < Settings.MinMapAmount)
+                        {
+                            GlobalLog.Warn(
+                                $"[SellMapTask] Min map amount is reached {mapAmount}(-3) from required {Settings.MinMapAmount}");
+                            break;
+                        }
+                    }
+
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var map = mapGroup[i];
+                        GlobalLog.Info($"[SellMapTask] Now getting {i + 1}/{3} \"{map.Name}\".");
+                        if (!await Inventories.FastMoveFromStashTab(map.LocationTopLeft))
+                        {
+                            ErrorManager.ReportError();
+                            return true;
+                        }
                     }
                 }
-            }
+            //}
 
             await Wait.SleepSafe(200);
+            //foreach (var map in maps)
+            //{
+            //    if (!await Inventories.FastMoveFromStashTab(map.LocationTopLeft))
+            //    {
+            //        ErrorManager.ReportError();
+            //        return true;
+            //    }
+            //}
 
             var forSell = Inventories.InventoryItems.Where(i => i.IsMap()).Select(m => m.LocationTopLeft).ToList();
 

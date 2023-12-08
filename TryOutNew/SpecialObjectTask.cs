@@ -37,7 +37,6 @@ namespace AllForOne.TryOutNew
         {
             if (!_enabled || !World.CurrentArea.IsCombatArea)
                 return false;
-
             //var sanc = LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("Metadata/Terrain/Leagues/Sanctum/Objects/SanctumWorldTransition"));
             //if (sanc != null && Available) 
             //{
@@ -55,13 +54,12 @@ namespace AllForOne.TryOutNew
             //    ExilePather.PolyPathfinder.UpdateObstacles();
             //    DeAvailable = false;
             //}
-
             if (_current == null)
             {
                 if ((_current = Objects.ClosestValid()) == null)
                     return false;
             }
-            
+            GlobalLog.Warn("AFTER NULL");
            //   if (_current.Object.Components.TransitionableComponent.Flag1 != 1 && _current.Object.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks"))
            //  {
            //       _current.Ignored = true;
@@ -79,7 +77,7 @@ namespace AllForOne.TryOutNew
                 }
                 return true;
             }
-            
+            GlobalLog.Warn("AFTER POS");
             var obj = _current.Object;
             
             //GlobalLog.Warn((obj.Components.TransitionableComponent.Flag1 != 1 && obj.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks")));
@@ -90,7 +88,7 @@ namespace AllForOne.TryOutNew
                 _current = null;
                 return true;
             }
-            
+            GlobalLog.Warn("AFTER OBJ NULL");
             //var canSee = ExilePather.CanObjectSee(LokiPoe.Me, obj);
             var canReach = ExilePather.PathExistsBetween(LokiPoe.MyPosition, obj.Position);
 
@@ -221,6 +219,8 @@ namespace AllForOne.TryOutNew
 
                 if (!SpecialObjectMetadata.Contains(obj.Name))
                     continue;
+                if (SpecialObjectMetadata.Contains(obj.Name))
+                    GlobalLog.Warn($"{obj.Metadata} and {obj.Position}");
 
                 var id = obj.Id;
                 var cached = Objects.Find(s => s.Id == id);
@@ -287,6 +287,7 @@ namespace AllForOne.TryOutNew
         private static readonly HashSet<string> SpecialObjectMetadata = new HashSet<string>
         {
             "Valve",
+            "Metadata/Terrain/EndGame/MapAtlasMaven/Objects/MavenBossRushObject",
             //"The Envoy",
             //"Metadata/Terrain/Missions/CraftingUnlocks/",
             // Ivory Temple

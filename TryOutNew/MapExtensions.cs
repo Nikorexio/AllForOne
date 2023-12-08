@@ -18,6 +18,17 @@ namespace AllForOne.TryOutNew
             return item.Class == ItemClasses.Map;
         }
 
+        public static bool IsQuestInvitation(this Item item)
+        {
+            return item.Metadata.Contains("Maven/MavenMapAtlas") ||
+                   item.Metadata.Contains("Primordial/QuestCleansingFireKey") ||
+                   item.Metadata.Contains("Primordial/QuestTangleKey");
+        }
+        public static bool IsInvitationOnLesserExarch(this Item item)
+        {
+            return item.Metadata.Contains("MapFragments/Primordial/CurrencyCleansingFireKey");
+        }
+
         public static bool IsSellable(this Item item)
         {
             return item.Class != ItemClasses.StackableCurrency && item.Class != ItemClasses.QuestItem && item.Class != ItemClasses.PantheonSoul && (/*!item.Metadata.Contains("HeistContractQuestKuraiRepeatable")||*/!item.Metadata.Contains("QuestContracts")) && item.Class != ItemClasses.Map && item.Class != ItemClasses.MapFragment && !item.Metadata.Contains("MemoryLine") && !item.Metadata.Contains("/MapFragments/VoidbornVaultKey");
@@ -97,6 +108,23 @@ namespace AllForOne.TryOutNew
                 {
                     GlobalLog.Debug($"[GetBannedAffix] Unknown map affix \"{affixName}\".");
                 }
+            }
+            return null;
+        }
+        public static string GetBannedAffixInvit(this Item map)
+        {
+            var rarity = map.RarityLite();
+
+            if (rarity != Rarity.Magic && rarity != Rarity.Rare)
+                return null;
+
+
+            foreach (var affix in map.ExplicitAffixes)
+            {
+                string affixName = affix.DisplayName;
+
+                if(affixName.ContainsIgnorecase("of stasis") || affixName.ContainsIgnorecase("punishing"))
+                    return affixName;
             }
             return null;
         }

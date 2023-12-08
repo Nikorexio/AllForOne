@@ -12,6 +12,8 @@ using AllForOne.SimpleEXtensions.CachedObjects;
 using InventoryUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.InventoryUi;
 using StashUi = DreamPoeBot.Loki.Game.LokiPoe.InGameState.StashUi;
 using ExSettings = AllForOne.SimpleEXtensions.Settings;
+using DreamPoeBot.Loki.FilesInMemory;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace AllForOne.TryOutNew
 {
@@ -49,6 +51,23 @@ namespace AllForOne.TryOutNew
         {
             if (MapBot.IsOnRun)
                 return false;
+            if (Inventories.InventoryItems.Exists(i => i.IsQuestInvitation()))
+            {
+                ChooseMap(Inventories.InventoryItems.Find(i => i.IsQuestInvitation()).LocationTopLeft);
+                return false;
+            }
+            if (Inventories.InventoryItems.Exists(i => i.IsInvitationOnLesserExarch()))
+            {
+                if (!await Inventories.OpenStashTab("4"))
+                {
+                    ErrorManager.ReportError();
+                    return true;
+                }
+                await HandleInvitation(Inventories.InventoryItems.Find(i => i.IsInvitationOnLesserExarch())
+                    .LocationTopLeft);
+                ChooseMap(Inventories.InventoryItems.Find(i => i.IsInvitationOnLesserExarch()).LocationTopLeft);
+                return false;
+            }
 
             var area = World.CurrentArea;
 
@@ -179,7 +198,7 @@ namespace AllForOne.TryOutNew
 
                 if (map.ImplicitStats.TryGetValue(StatTypeGGG.MapElderBossVariation, out _))
                     continue;
-                if(map.ImplicitStats.TryGetValue(StatTypeGGG.MapContainsCitadel,out _))
+                if (map.ImplicitStats.TryGetValue(StatTypeGGG.MapContainsCitadel,out _))
                     continue;
 
                 if (map.HasBannedAffix())
@@ -235,6 +254,55 @@ namespace AllForOne.TryOutNew
             return sortedMaps[0];
         }
 
+        private static async Task<bool> HandleInvitation(Vector2i invitPos)
+        {
+            var map = InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(invitPos);
+            if (map == null)
+            {
+                GlobalLog.Error($"[HandleNormalMap] Fail to find a map at {invitPos}.");
+                return false;
+            }
+            if (HasRareOrbs)
+            {
+                if (!await ApplyOrb(invitPos, CurrencyNames.Alchemy))
+                    return false;
+
+                return await RerollInvitation(invitPos);
+            }
+            return true;
+        }
+        private static async Task<bool> RerollInvitation(Vector2i invitPos)
+        {
+            while (true)
+            {
+                var map = InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(invitPos);
+                if (map == null)
+                {
+                    GlobalLog.Error($"[RerollRare] Fail to find a map at {invitPos}.");
+                    return false;
+                }
+                var rarity = map.RarityLite();
+                if (rarity != Rarity.Rare)
+                {
+                    GlobalLog.Error($"[TakeMapTask] RerollRare is called on {rarity} map.");
+                    return false;
+                }
+                
+                var affix = map.GetBannedAffixInvit();
+
+                if (affix == null && map.MapItemQuantity >= 70)
+                    return true;
+
+                GlobalLog.Info($"[RerollRare] Rerolling banned \"{affix}\" affix.");
+
+                if (!await ApplyOrb(invitPos, CurrencyNames.Scouring))
+                    return false;
+
+                if (!await ApplyOrb(invitPos, CurrencyNames.Alchemy))
+                    return false;
+
+            }
+        }
         private static async Task<bool> HandleNormalMap(Vector2i mapPos)
         {
             var map = InventoryUi.InventoryControl_Main.Inventory.FindItemByPos(mapPos);

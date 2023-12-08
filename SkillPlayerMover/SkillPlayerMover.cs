@@ -19,6 +19,7 @@ using System.Threading;
 using AllForOne.SimpleEXtensions;
 using AllForOne.SimpleEXtensions.CommonTasks;
 using AllForOne.SimpleEXtensions.Global;
+using DreamPoeBot.Loki.RemoteMemoryObjects;
 
 namespace AllForOne.SkillPlayerMover
 {
@@ -29,6 +30,7 @@ namespace AllForOne.SkillPlayerMover
         private SkillPlayerMoverGui _instance;
 
         #region Implementation of IAuthored
+
         /// <summary> The name of the plugin. </summary>
         public string Name => "SkillPlayerMover";
 
@@ -46,7 +48,9 @@ namespace AllForOne.SkillPlayerMover
         //private Coroutine _coroutine;
 
         private PathfindingCommand _cmd;
+
         private readonly Stopwatch _sw = new Stopwatch();
+
         //private LokiPoe.ConfigManager.NetworkingType _networkingMode = LokiPoe.ConfigManager.NetworkingType.Unknown;
         //private int _pathRefreshRate = 1000;
         private static Vector2i _lastPoint = Vector2i.Zero;
@@ -76,13 +80,14 @@ namespace AllForOne.SkillPlayerMover
             { "FlameBubbleVolatileSpawnDaemon", 20 },
             { "/LeagueArchnemesis/ToxicVolatile", 20 },
             { "Metadata/Monsters/VolatileCore/VolatileCoreArchnemesis", 20 },
-            { "/super_blackhole/rig", 15},
-            { "/ao/meteor_fall.ao", 25},
-            { "/Hydra/frost_bolt/projectile.ao", 10}
+            { "/super_blackhole/rig", 15 },
+            { "/ao/meteor_fall.ao", 25 },
+            { "/Hydra/frost_bolt/projectile.ao", 10 }
         };
 
         private bool _useForceAdjustments;
         private bool _useAct3TownAdjustments;
+
         private LokiPoe.TerrainDataEntry TgtUnderPlayer
         {
             get
@@ -122,22 +127,26 @@ namespace AllForOne.SkillPlayerMover
         }
 
         #region Implementation of IBase
+
         /// <summary>Initializes this object.</summary>
         public void Initialize()
         {
         }
+
         /// <summary>Deinitializes this object. This is called when the object is being unloaded from the bot.</summary>
         public void Deinitialize()
         {
         }
+
         #endregion
 
         #region Implementation of ITickEvents / IStartStopEvents
+
         /// <summary> The mover start callback. Do any initialization here. </summary>
         public void Start()
         {
-
         }
+
         /// <summary> The mover tick callback. Do any update logic here. </summary>
         public void Tick()
         {
@@ -146,7 +155,9 @@ namespace AllForOne.SkillPlayerMover
 
             var cwa = LokiPoe.CurrentWorldArea;
 
-            if (cwa.IsCombatArea && SkillPlayerMoverSettings.Instance.ForceAdjustCombatAreas || SkillPlayerMoverSettings.Instance.ForcedAdjustmentAreas.Any(e => e.Value.Equals(cwa.Name, StringComparison.OrdinalIgnoreCase)))
+            if (cwa.IsCombatArea && SkillPlayerMoverSettings.Instance.ForceAdjustCombatAreas ||
+                SkillPlayerMoverSettings.Instance.ForcedAdjustmentAreas.Any(e =>
+                    e.Value.Equals(cwa.Name, StringComparison.OrdinalIgnoreCase)))
             {
                 _useForceAdjustments = true;
             }
@@ -164,6 +175,7 @@ namespace AllForOne.SkillPlayerMover
                 _useAct3TownAdjustments = false;
             }
         }
+
         /// <summary> The mover stop callback. Do any pre-dispose cleanup here. </summary>
         public void Stop()
         {
@@ -219,10 +231,11 @@ namespace AllForOne.SkillPlayerMover
                     }
                 }
             }
+
             if (id == "dangerdodger_danger_positions")
             {
-
             }
+
             return MessageResult.Unprocessed;
         }
 
@@ -274,6 +287,7 @@ namespace AllForOne.SkillPlayerMover
                 Log.ErrorFormat("[SkillPlayerMover.MoveTowards] Recieved 0,0 as position return false.");
                 return false;
             }
+
             var myPosition = LokiPoe.MyPosition;
 
             if (_casted ||
@@ -281,12 +295,15 @@ namespace AllForOne.SkillPlayerMover
                 _cmd.Path == null ||
                 _cmd.EndPoint != position || // Moving to a new position
                 LokiPoe.CurrentWorldArea.IsTown || // In town, always generate new paths
-                (_sw.IsRunning && _sw.ElapsedMilliseconds > SkillPlayerMoverSettings.Instance.PathRefreshRateMs) || // New paths on interval
+                (_sw.IsRunning &&
+                 _sw.ElapsedMilliseconds >
+                 SkillPlayerMoverSettings.Instance.PathRefreshRateMs) || // New paths on interval
                 _cmd.Path.Count <= 2 || // Not enough points
                 _cmd.Path.All(p => myPosition.Distance(p) > 7))
-            // Try and find a better path to follow since we're off course
+                // Try and find a better path to follow since we're off course
             {
-                _cmd = new PathfindingCommand(myPosition, position, 3, SkillPlayerMoverSettings.Instance.AvoidWallHugging);
+                _cmd = new PathfindingCommand(myPosition, position, 3,
+                    SkillPlayerMoverSettings.Instance.AvoidWallHugging);
                 if (!ExilePather.FindPath(ref _cmd))
                 {
                     _sw.Restart();
@@ -294,9 +311,10 @@ namespace AllForOne.SkillPlayerMover
                         myPosition, position);
                     return false;
                 }
+
                 _sw.Restart();
             }
-            
+
             IEnumerable<CachedNetworkObject> surroundingObjects;
             {
                 surroundingObjects = LokiPoe.ObjectManager.Objects
@@ -331,7 +349,7 @@ namespace AllForOne.SkillPlayerMover
                 specialMoveRange = 19;
             if (cwa.IsTown && cwa.Act == 3)
                 specialMoveRange = 15;
-            if (cwa.Id == "Labyrinth_Airlock")//Aspirant's Plaza
+            if (cwa.Id == "Labyrinth_Airlock") //Aspirant's Plaza
                 specialMoveRange = 15;
             while (_cmd.Path.Count > 1)
             {
@@ -345,10 +363,11 @@ namespace AllForOne.SkillPlayerMover
                     break;
                 }
             }
+
             var point = _cmd.Path[0];
 
             point += new Vector2i(LokiPoe.Random.Next(-2, 3), LokiPoe.Random.Next(-2, 3));
-            
+
             if (_useForceAdjustments)
             {
                 var negX = 0;
@@ -379,6 +398,7 @@ namespace AllForOne.SkillPlayerMover
                     {
                         Log.WarnFormat("[SkillPlayerMover.MoveTowards] X-Adjustments being made!");
                     }
+
                     _cmd.Path[0] = point;
                 }
                 else if (posX > 5 && negX == 0)
@@ -388,6 +408,7 @@ namespace AllForOne.SkillPlayerMover
                     {
                         Log.WarnFormat("[SkillPlayerMover.MoveTowards] X-Adjustments being made!");
                     }
+
                     _cmd.Path[0] = point;
                 }
 
@@ -419,6 +440,7 @@ namespace AllForOne.SkillPlayerMover
                     {
                         Log.WarnFormat("[SkillPlayerMover.MoveTowards] Y-Adjustments being made!");
                     }
+
                     _cmd.Path[0] = point;
                 }
                 else if (posY > 5 && negY == 0)
@@ -428,9 +450,11 @@ namespace AllForOne.SkillPlayerMover
                     {
                         Log.WarnFormat("[SkillPlayerMover.MoveTowards] Y-Adjustments being made!");
                     }
+
                     _cmd.Path[0] = point;
                 }
             }
+
             // Le sigh...
             if (_useAct3TownAdjustments)
             {
@@ -441,12 +465,14 @@ namespace AllForOne.SkillPlayerMover
                     _tgts = LokiPoe.TerrainData.TgtEntries;
                     _tgtSeed = seed;
                 }
+
                 if (TgtUnderPlayer.TgtName.Equals("Art/Models/Terrain/Act3Town/Act3_town_01_01_c16r7.tgt"))
                 {
                     Log.InfoFormat("[SkillPlayerMover.MoveTowards] Act 3 Town force adjustment being made!");
                     point.Y += 5;
                 }
             }
+
             //used to check if there are objects on path
             var pathCheck = ExilePather.Raycast(myPosition, point, out var hitPoint);
             if (!pathCheck)
@@ -459,43 +485,52 @@ namespace AllForOne.SkillPlayerMover
             if (dangerousObjects.Any())
             {
                 var nearestThreat = dangerousObjects.ClosestN();
-                    if (nearestThreat != null && nearestThreat.Distance <= 80)
+                if (nearestThreat != null && nearestThreat.Distance <= 80)
+                {
+                    bool flag = false;
+                    foreach (var VARIABLE in Threats)
                     {
-                        foreach (var VARIABLE in Threats)
+                        if (nearestThreat.Metadata.ContainsIgnorecase(VARIABLE.Key))
+                            dangerRadius = VARIABLE.Value;
+                        if (nearestThreat.AnimatedPropertiesMetadata.ContainsIgnorecase(VARIABLE.Key))
                         {
-                            if (nearestThreat.Metadata.ContainsIgnorecase(VARIABLE.Key))
-                                dangerRadius = VARIABLE.Value;
-                            if (nearestThreat.AnimatedPropertiesMetadata.ContainsIgnorecase(VARIABLE.Key))
-                                dangerRadius = VARIABLE.Value;
+                            flag = true;
+                            dangerRadius = VARIABLE.Value;
                         }
-                        Log.Warn("[SKILLPLAYERMOVER] " +
-                                 $"Name: {nearestThreat.Name}, " +
-                                 $"Metadata: {nearestThreat.Metadata}, " +
-                                 $"Position: {nearestThreat.Position}, " +
-                                 $"Safe Distance: {dangerRadius}");
-                        if (nearestThreat.Distance <= dangerRadius || point.Distance(nearestThreat.Position) <= dangerRadius)
+                    }
+
+                    Log.Warn("[SKILLPLAYERMOVER] " +
+                             $"Name: {nearestThreat.Name}, " +
+                             $"Metadata: {nearestThreat.Metadata}, " +
+                             $"Position: {nearestThreat.Position}, " +
+                             $"Safe Distance: {dangerRadius}");
+                    if (nearestThreat.Distance <= dangerRadius ||
+                        point.Distance(nearestThreat.Position) <= dangerRadius)
+                    {
+                        List<Vector2> positions = dangerousObjects.Select(o => o.Position.ToVector2()).ToList();
+                        Vector2 dangerCenter = getAveragePoint(positions);
+                        Log.Warn($"Danger center {dangerCenter}");
+                        double escapeAngle = GetAngleBetweenPoints(dangerCenter, LokiPoe.Me.Position.ToVector2());
+                        Vector2i newPosition = CalcSafePositionDanger(escapeAngle, dangerRadius + 3);
+                        Log.Warn($"[SKILLPLAYERMOVER] Safe position {newPosition}");
+                        if (newPosition != LokiPoe.Me.Position)
                         {
-                            List<Vector2> positions = dangerousObjects.Select(o => o.Position.ToVector2()).ToList();
-                            Vector2 dangerCenter = getAveragePoint(positions);
-                            Log.Warn($"Danger center {dangerCenter}");
-                            double escapeAngle = GetAngleBetweenPoints(dangerCenter, LokiPoe.Me.Position.ToVector2());
-                            Vector2i newPosition = CalcSafePositionDanger(escapeAngle, dangerRadius+3);
-                            Log.Warn($"[SKILLPLAYERMOVER] Safe position {newPosition}");
-                            if (newPosition != LokiPoe.Me.Position)
+                            //PlayerMoverManager.MoveTowards(newPosition);// Does not seem to work when the character is busy.
+                            if (!flag)
                             {
-                                //PlayerMoverManager.MoveTowards(newPosition);// Does not seem to work when the character is busy.
                                 var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, newPosition, false);
 
                                 if (err1 != LokiPoe.InGameState.UseResult.None)
                                 {
                                 }
-
-                                point = newPosition;
-                                //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
-                                //PlayerMoverManager.Current.MoveTowards(newPosition);
                             }
+
+                            point = newPosition;
+                            //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+                            //PlayerMoverManager.Current.MoveTowards(newPosition);
                         }
                     }
+                }
             }
 
             // If we think we used a movement skill but haven't actually moved, we're stuck.
@@ -557,17 +592,26 @@ namespace AllForOne.SkillPlayerMover
             if (can)
             {
                 List<CachedWorldItem> lootItems = LootItemTask.validItems;
-                if (lootItems != null && lootItems.Count != 0 && lootItems.ClosestValid().Position.PathDistance < 30)
+                if (lootItems != null && lootItems.Count != 0 && lootItems.ClosestValid() != null &&
+                    lootItems.ClosestValid().Position.PathDistance < 30)
                     can = false;
             }
 
-            var monsters = CombatAreaCache.Current.Monsters;//.ConvertAll(t=> t != null ? t.Object:null);
+            var monsters = CombatAreaCache.Current.Monsters; //.ConvertAll(t=> t != null ? t.Object:null);
             var closest = monsters.ClosestF();
 
-            if (closest == null || (closest != null && closest.Position.PathDistance > 60) && can)
+            if (closest == null || ((closest != null && (closest.Position.PathDistance > 60 ||
+                                                         ExilePather.PathDistance(point, closest.Position.AsVector) >
+                                                         20))
+                                    || (closest.Position.PathDistance < 60 && closest.Object != null &&
+                                        (!closest.Object.Name.ContainsIgnorecase("shaper") ||
+                                         !closest.Object.Name.ContainsIgnorecase("star")) &&
+                                        (World.CurrentArea.Name.Contains("Polaric") ||
+                                         World.CurrentArea.Name.Contains("Shaper")))
+                ) && can)
             {
-                if(closest != null)
-                    GlobalLog.Warn(closest.Position.PathDistance);
+                //if(closest != null)
+                //    GlobalLog.Warn(closest.Position.PathDistance);
 
                 _moveSkillSlot = SkillsHelpers.SkillReady(point);
                 if (_moveSkillSlot == -1 || cwa.IsTown || cwa.IsHideoutArea || cwa.IsMapRoom ||
@@ -595,6 +639,7 @@ namespace AllForOne.SkillPlayerMover
                                 //Log.Debug("Something went wrong...GC LOL");
                             }
                         }
+
                         CastSkillToMove(_moveSkillSlot, point, point, myPosition);
                         _casted = true;
                         return true;
@@ -612,6 +657,7 @@ namespace AllForOne.SkillPlayerMover
                                 //Log.Debug("Something went wrong...GC LOL");
                             }
                         }
+
                         _casted = CastSkillToMove(_moveSkillSlot, skillMovePoint, point, myPosition);
                         if (_recievedFleeBroadcast) _recievedFleeBroadcast = false;
                         return true;
@@ -632,7 +678,8 @@ namespace AllForOne.SkillPlayerMover
 
         #endregion
 
-        private Vector2i FindSkillPosition(int moveSkillSlot, Vector2i originalDestination, PathfindingCommand cmd, List<Vector2i> blacklistedLocations)
+        private Vector2i FindSkillPosition(int moveSkillSlot, Vector2i originalDestination, PathfindingCommand cmd,
+            List<Vector2i> blacklistedLocations)
         {
             var myPosition = new Vector2i(LokiPoe.Me.Position.X, LokiPoe.Me.Position.Y);
             var skillName = LokiPoe.InGameState.SkillBarHud.Slot(moveSkillSlot).Name;
@@ -641,13 +688,11 @@ namespace AllForOne.SkillPlayerMover
             var mindist = MoveHelper.GetSkillMinRange(skillName);
 
             var desttest = cmd.Path.Where(
-                        pathVector => !blacklistedLocations.Contains(pathVector) &&
-                                      PathDistanceCheck(pathVector, myPosition, maxdist, mindist, originalDestination)
-                                      
-                                      
+                    pathVector => !blacklistedLocations.Contains(pathVector) &&
+                                  PathDistanceCheck(pathVector, myPosition, maxdist, mindist, originalDestination)
                 )
-                    .OrderBy(x => ExilePather.PathDistance(x, myPosition))
-                    .ToList();
+                .OrderBy(x => ExilePather.PathDistance(x, myPosition))
+                .ToList();
 
             for (var i = desttest.Count - 1; i >= 0; --i)
             {
@@ -660,6 +705,7 @@ namespace AllForOne.SkillPlayerMover
                 {
                     continue;
                 }
+
                 var dest = desttest[i] += new Vector2i(LokiPoe.Random.Next(-2, 2), LokiPoe.Random.Next(-2, 2));
                 return dest;
             }
@@ -667,7 +713,8 @@ namespace AllForOne.SkillPlayerMover
             return Vector2i.Zero;
         }
 
-        private bool PathDistanceCheck(Vector2i pathVector, Vector2i myPosition, int maxdist, int mindist, Vector2i originalDestination)
+        private bool PathDistanceCheck(Vector2i pathVector, Vector2i myPosition, int maxdist, int mindist,
+            Vector2i originalDestination)
         {
             var myposdist = pathVector.Distance(myPosition);
             //var myposdist = ExilePather.PathDistance(myPosition, pathVector);
@@ -678,28 +725,32 @@ namespace AllForOne.SkillPlayerMover
             return true;
         }
 
-        private static bool CastSkillToMove(int moveSkillSlot, Vector2i movingSpellPosition, Vector2i originalPosition, Vector2i myPosition)
+        private static bool CastSkillToMove(int moveSkillSlot, Vector2i movingSpellPosition, Vector2i originalPosition,
+            Vector2i myPosition)
         {
             //if (movingSpellPosition == Vector2i.Zero) return false;
 
             var skillName = LokiPoe.InGameState.SkillBarHud.Slot(moveSkillSlot).Name;
 
-            if (skillName == "Phase Run" )// Withering Step, InternalName: Slither, InternalId: slither
+            if (skillName == "Phase Run") // Withering Step, InternalName: Slither, InternalId: slither
             {
                 if (LokiPoe.Me.Auras.All(x => x.Name != "Phase Run"))
                 {
                     //LokiPoe.ProcessHookManager.ClearAllKeyStates();
                     LokiPoe.InGameState.SkillBarHud.Use(moveSkillSlot, false, false);
                 }
+
                 return BasicMove(myPosition, originalPosition);
             }
-            if (skillName == "Withering Step")// Withering Step, InternalName: Slither, InternalId: slither
+
+            if (skillName == "Withering Step") // Withering Step, InternalName: Slither, InternalId: slither
             {
                 if (LokiPoe.Me.Auras.All(x => x.Name != "Withering Step"))
                 {
                     //LokiPoe.ProcessHookManager.ClearAllKeyStates();
                     LokiPoe.InGameState.SkillBarHud.Use(moveSkillSlot, false, false);
                 }
+
                 return BasicMove(myPosition, originalPosition);
             }
 
@@ -716,7 +767,9 @@ namespace AllForOne.SkillPlayerMover
                     _dashStuckCount = 0;
                     return BasicMove(myPosition, originalPosition);
                 }
-                if (_dashStopwatch.IsRunning && _dashStopwatch.ElapsedMilliseconds <= 1000) return BasicMove(myPosition, originalPosition);
+
+                if (_dashStopwatch.IsRunning && _dashStopwatch.ElapsedMilliseconds <= 1000)
+                    return BasicMove(myPosition, originalPosition);
                 LokiPoe.InGameState.SkillBarHud.Use(moveSkillSlot, false, false);
                 _dashStopwatch.Restart();
                 _dashCashedPosition = myPosition;
@@ -731,7 +784,8 @@ namespace AllForOne.SkillPlayerMover
                 case "Whirling Blades":
                     return SkillsHelpers.CastWirlingBlade(moveSkillSlot, movingSpellPosition);
                 default:
-                    return SkillsHelpers.UseSkillAwareMovementSkill(moveSkillSlot, movingSpellPosition, originalPosition, myPosition);
+                    return SkillsHelpers.UseSkillAwareMovementSkill(moveSkillSlot, movingSpellPosition,
+                        originalPosition, myPosition);
             }
         }
 
@@ -745,14 +799,18 @@ namespace AllForOne.SkillPlayerMover
                     LokiPoe.InGameState.SkillBarHud.Use(skill.Slot, false, false);
                 }
             }
-            if (SkillPlayerMoverSettings.Instance.EnableWsValue && LokiPoe.Me.Auras.All(x => x.Name != "Withering Step"))
+
+            if (SkillPlayerMoverSettings.Instance.EnableWsValue &&
+                LokiPoe.Me.Auras.All(x => x.Name != "Withering Step"))
             {
-                var skill = LokiPoe.Me.AvailableSkills.FirstOrDefault(s => s.Name == "Withering Step" && s.IsOnSkillBar);
+                var skill = LokiPoe.Me.AvailableSkills.FirstOrDefault(s =>
+                    s.Name == "Withering Step" && s.IsOnSkillBar);
                 if (skill != null && skill.CanUse())
                 {
                     LokiPoe.InGameState.SkillBarHud.Use(skill.Slot, false, false);
                 }
             }
+
             //var move = LokiPoe.InGameState.SkillBarHud.LastBoundMoveSkill;
             var move = LokiPoe.InGameState.SkillBarHud.Slot5;
             var submove = LokiPoe.InGameState.SkillBarHud.Slot8;
@@ -760,7 +818,8 @@ namespace AllForOne.SkillPlayerMover
 
             if (move == null)
             {
-                Log.ErrorFormat("[Alcor75PlayerMover.MoveTowards] Please assign the \"Move\" skill to your skillbar, do not use mouse button, use q,w,e,r,t!");
+                Log.ErrorFormat(
+                    "[Alcor75PlayerMover.MoveTowards] Please assign the \"Move\" skill to your skillbar, do not use mouse button, use q,w,e,r,t!");
 
                 BotManager.Stop();
 
@@ -788,7 +847,8 @@ namespace AllForOne.SkillPlayerMover
             //}
             if (LokiPoe.LocalData.WorldArea.IsCombatArea)
             {
-                move = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.InternalName == "CycloneChannelled" && s.IsOnSkillBar);
+                move = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s =>
+                    s.InternalName == "CycloneChannelled" && s.IsOnSkillBar);
                 skillname = "CycloneChannelled";
                 if (submove.CanUse() && !submove.IsOnCooldown)
                 {
@@ -808,21 +868,22 @@ namespace AllForOne.SkillPlayerMover
 
             var currentAction = LokiPoe.Me?.CurrentAction?.Skill;
             if ((LokiPoe.ProcessHookManager.GetKeyState(move.BoundKeys.Last()) & 0x8000) != 0 &&
-                currentAction != null && (currentAction.InternalName.Equals(skillname) || currentAction.InternalName.Equals("DoubleCry")))
+                currentAction != null && (currentAction.InternalName.Equals(skillname) ||
+                                          currentAction.InternalName.Equals("DoubleCry")))
             {
                 //if (myPosition.Distance(point) <= SkillPlayerMoverSettings.Instance.SingleUseDistance)
                 //{
-                    //LokiPoe.ProcessHookManager.ClearAllKeyStates();
-                    //LokiPoe.InGameState.SkillBarHud.UseAt(move.Slots.Last(), false, point);
-                    //if (SkillPlayerMoverSettings.Instance.DebugInputApi)
-                    //{
-                    //    Log.WarnFormat("[SkillBarHud.UseAt] {0}", point);
-                    //}
-                    _lastPoint = point;
+                //LokiPoe.ProcessHookManager.ClearAllKeyStates();
+                //LokiPoe.InGameState.SkillBarHud.UseAt(move.Slots.Last(), false, point);
+                //if (SkillPlayerMoverSettings.Instance.DebugInputApi)
+                //{
+                //    Log.WarnFormat("[SkillBarHud.UseAt] {0}", point);
+                //}
+                _lastPoint = point;
                 //}
                 //else
                 //{
-                    MouseManager.SetMousePos("SkillPlayerMoverSettings.MoveTowards", point, true);
+                MouseManager.SetMousePos("SkillPlayerMoverSettings.MoveTowards", point, true);
                 //}
             }
             else
@@ -830,7 +891,7 @@ namespace AllForOne.SkillPlayerMover
                 //LokiPoe.ProcessHookManager.ClearAllKeyStates();
                 //if (myPosition.Distance(point) <= SkillPlayerMoverSettings.Instance.SingleUseDistance)
                 //{
-                    LokiPoe.InGameState.SkillBarHud.BeginUseAt(move.Slots.Last(), false, point);
+                LokiPoe.InGameState.SkillBarHud.BeginUseAt(move.Slots.Last(), false, point);
                 //    if (SkillPlayerMoverSettings.Instance.DebugInputApi)
                 //    {
                 //        Log.WarnFormat("[SkillBarHud.UseAt] {0}", point);
@@ -845,10 +906,11 @@ namespace AllForOne.SkillPlayerMover
                 //    }
                 //}
             }
+
             return true;
         }
 
-         public static double GetAngleBetweenPoints(Vector2 pt1, Vector2 pt2)
+        public static double GetAngleBetweenPoints(Vector2 pt1, Vector2 pt2)
         {
             return Math.Atan2(pt2.Y - pt1.Y, pt2.X - pt1.X);
         }
@@ -875,7 +937,8 @@ namespace AllForOne.SkillPlayerMover
             for (int angleModificator = 0; angleModificator < 36; angleModificator++)
             {
                 //We prioritize a route as close to our escape angle as possible
-                double angle = escapeAngle + (Math.Ceiling((double)angleModificator / 2) * 0.174533 * (angleModificator % 2 == 0 ? 1 : -1));
+                double angle = escapeAngle + (Math.Ceiling((double)angleModificator / 2) * 0.174533 *
+                                              (angleModificator % 2 == 0 ? 1 : -1));
                 Vector2i pos = GetPointOnCircle(LokiPoe.Me.Position.X, LokiPoe.Me.Position.Y, angle, safeDistance);
                 bool skipPos = false;
                 try
@@ -888,20 +951,23 @@ namespace AllForOne.SkillPlayerMover
                 {
                     skipPos = true;
                 }
+
                 if (skipPos) continue;
                 result = pos;
                 break;
-
             }
+
             return result;
         }
 
-        public static bool ClosedDoorBetween(NetworkObject start, Vector2i end, int distanceFromPoint = 10, int stride = 10, bool dontLeaveFrame = false)
+        public static bool ClosedDoorBetween(NetworkObject start, Vector2i end, int distanceFromPoint = 10,
+            int stride = 10, bool dontLeaveFrame = false)
         {
             return ClosedDoorBetween(start.Position, end, distanceFromPoint, stride, dontLeaveFrame);
         }
 
-        public static bool ClosedDoorBetween(Vector2i start, Vector2i end, int distanceFromPoint = 10, int stride = 10, bool dontLeaveFrame = false)
+        public static bool ClosedDoorBetween(Vector2i start, Vector2i end, int distanceFromPoint = 10, int stride = 10,
+            bool dontLeaveFrame = false)
         {
             // We need to store positions and not objects to avoid frame leaving issues.
             var doorPositions = LokiPoe.ObjectManager.AnyDoors.Where(d => !d.IsOpened).Select(d => d.Position).ToList();

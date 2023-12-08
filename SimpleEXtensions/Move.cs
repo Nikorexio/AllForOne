@@ -14,7 +14,8 @@ namespace AllForOne.SimpleEXtensions
         {
             if (LogInterval.Elapsed)
                 GlobalLog.Debug($"[MoveTowards] Moving towards {destination} at {pos} (distance: {LokiPoe.MyPosition.Distance(pos)})");
-
+            if (pos == null)
+                GlobalLog.Warn($"CHECK WTF {pos}");
             if (!PlayerMoverManager.MoveTowards(pos))
             {
                 GlobalLog.Error($"[MoveTowards] Fail to move towards {destination} at {pos}");

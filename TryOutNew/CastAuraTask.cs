@@ -41,6 +41,7 @@ namespace AllForOne.TryOutNew
             {
                 GlobalLog.Info($"[CastAuraTask] Found {auras.Count} aura(s) for casting.");
                 await CastAuras(auras);
+                await Wait.LatencySleep();
             }
 
             return false;

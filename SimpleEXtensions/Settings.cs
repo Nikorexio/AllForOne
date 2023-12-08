@@ -521,7 +521,7 @@ namespace AllForOne.SimpleEXtensions
 
         #region Stashing
 
-        public List<StashingRule> GeneralStashingRules { get; private set; } = new List<StashingRule>();
+        public List<StashingRule> GeneralStashingRules { get; set; } = new List<StashingRule>();
         public List<TogglableStashingRule> CurrencyStashingRules { get; private set; } = new List<TogglableStashingRule>();
 
         public readonly List<FullTabInfo> FullTabs = new List<FullTabInfo>();
@@ -622,7 +622,7 @@ namespace AllForOne.SimpleEXtensions
             }
         }
 
-        private static List<StashingRule> GetDefaultGeneralStashingRules()
+        public List<StashingRule> GetDefaultGeneralStashingRules()
         {
             return new List<StashingRule>
             {
@@ -642,7 +642,92 @@ namespace AllForOne.SimpleEXtensions
             };
         }
 
-        private static List<TogglableStashingRule> GetDefaultCurrencyStashingRules()
+        public List<StashingRule> GetCurrencyStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Currency, "1")
+            };
+        }
+        public List<StashingRule> GetRareStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Rare, "2")
+            };
+        }
+        public List<StashingRule> GetUniqueStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Unique, "2")
+            };
+        }
+        public List<StashingRule> GetGemStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Gem, "3")
+            };
+        }
+        public List<StashingRule> GetFlaskStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Flasks, "3")
+            };
+        }
+        public List<StashingRule> GetCardStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Card, "3")
+            };
+        }
+        public List<StashingRule> GetEssenseStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Essence, "3")
+            };
+        }
+        public List<StashingRule> GetJewelStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Jewel, "2")
+            };
+        }
+        public List<StashingRule> GetMapStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Map, "4")
+            };
+        }
+        public List<StashingRule> GetFragmentStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Fragment, "4")
+            };
+        }
+        public List<StashingRule> GetLeagueStashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Leaguestone, "4")
+            };
+        }
+        public List<StashingRule> GetOthertashingRules()
+        {
+            return new List<StashingRule>
+            {
+                new StashingRule(StashingCategory.Jewel, "2")
+            };
+        }
+
+        public static List<TogglableStashingRule> GetDefaultCurrencyStashingRules()
         {
             return new List<TogglableStashingRule>
             {

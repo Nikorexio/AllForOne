@@ -125,7 +125,10 @@ namespace AllForOne.SimpleEXtensions
 
         public static T FreshPortal<T>(this T obj) where T : NetworkObject
         {
-            return LokiPoe.ObjectManager.Objects.Find(o => o.Metadata.Contains("MiscellaneousObjects/MultiplexPortal")) as T;
+            return LokiPoe.ObjectManager.Objects.Find(o =>
+                o.Metadata.Contains("MiscellaneousObjects/MultiplexPortal") ||
+                o.Metadata.Contains("MiscellaneousObjects/Portals/PrimordialBossPortal") ||
+                o.Metadata.Contains("MiscellaneousObjects/Portals")) as T;
             //return LokiPoe.ObjectManager.Objects.Find(o => o.Position == obj.Position) as T;
         }
 

@@ -14,7 +14,6 @@ namespace AllForOne.TryOutNew
         private readonly ToolTip _toolTip = new ToolTip();
         private readonly ICollectionView _mapCollectionView;
         private readonly ICollectionView _affixCollectionView;
-
         public Gui()
         {
             InitializeComponent();
@@ -59,6 +58,91 @@ namespace AllForOne.TryOutNew
                 _affixCollectionView.Filter = null;
             }
             _affixCollectionView.Filter = AffixFilter;
+        }
+
+        private void CurrencyTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Currency) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Currency));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Currency, CurrencyTabTextBox.Text));
+        }
+        private void RareTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Rare) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Currency));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Rare, RareTabTextBox.Text));
+        }
+        private void UniqueTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, UniqueTabTextBox.Text));
+        }
+        private void GemTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, GemTabTextBox.Text));
+        }
+        private void FlasksTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, FlaskTabTextBox.Text));
+        }
+        private void CardTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, CardTabTextBox.Text));
+        }
+        private void EssenseTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, EssenseTabTextBox.Text));
+        }
+        private void JewelTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, JewelTabTextBox.Text));
+        }
+        private void MapTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, MapTabTextBox.Text));
+        }
+        private void FragmentTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, FragmentTabTextBox.Text));
+        }
+        private void LeagueTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, LeagueTabTextBox.Text));
+        }
+        private void OtherTabTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique) != null)
+                Settings.Instance.GeneralStashingRules.Remove(
+                    Settings.Instance.GeneralStashingRules.Find(x => x.Name == Settings.StashingCategory.Unique));
+            Settings.Instance.GeneralStashingRules.Add(new Settings.StashingRule(Settings.StashingCategory.Unique, OtherTabTextBox.Text));
         }
 
         private async void MapGrid_BeginningEdit(object sender, DataGridBeginningEditEventArgs e)

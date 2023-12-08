@@ -1,0 +1,156 @@
+• info :: Trial of the Ancestors - v3.22
+• to activate a line, just remove # from it.
+• 移除 # 以啟用該行.
+• чтобы активировать строку, просто удалите из нее #.
+
+• crash fix area
+metadata\effects\microtransactions\aura\lostsouls\epks\lostsouls.epk
+metadata\effects\microtransactions\aura\lavarocks\epk_t1.epk
+metadata\effects\microtransactions\bodyarmours\darkking\epks\body_fx.epk
+metadata\effects\microtransactions\hideout\atlashideout\epks\bonuscomplete.epk
+metadata\effects\microtransactions\misc\uniques\hyrrisire\epk\ice_arrow.epk
+metadata\effects\microtransactions\misc\uniques\mageblood\epk\harvest.epk
+metadata\effects\microtransactions\spells\blood_sand_stance\twilight_sunrise\blood_stance.epk
+metadata\effects\microtransactions\spells\blood_sand_stance\twilight_sunrise\sand_stance.epk
+metadata\effects\microtransactions\spells\misery_shield_charge\shield_hit_flash.epk
+metadata\effects\microtransactions\spells\ri_fire\lightbringer\player.epk
+metadata\effects\microtransactions\spells\snapping_adder\illusionist\empowered_whirling_blades.epk
+metadata\effects\microtransactions\spells\stygian_mines\epks\disarm_fx.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_aristocrat\epk\axe_mace.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_aristocrat\epk\axe_mace_2h.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_aristocrat\epk\bow.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_aristocrat\epk\dwc.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_aristocrat\epk\shield.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_aristocrat\epk\staff.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_phantom\epk\axe_mace.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_phantom\epk\axe_mace_2h.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_phantom\epk\bow.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_phantom\epk\dwc.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_phantom\epk\shield.epk
+metadata\effects\microtransactions\weapon_effects\weapon_effects\masq_phantom\epk\staff.epk
+metadata\effects\spells\focus_fire\empty.epk
+metadata\effects\spells\mamba_strike\mamba_nova_affected_largest.epk
+metadata\effects\spells\mamba_strike\mamba_strike_apply_largest.epk
+metadata\effects\spells\monsters_effects\league_3_9_0\infection\infection.epk
+metadata\effects\spells\monsters_effects\leagueharvest\harvest_monsters\earth_offering\empty.epk
+metadata\effects\spells\monsters_effects\league_expedition\general\epks\end_epk.epk
+metadata\effects\spells\monsters_effects\league_synthesis\bosses\voidsand_charafx.epk
+metadata\items\armours\bodyarmours\ophidianlord\glow_variant\epk\helmet.epk
+metadata\items\armours\bodyarmours\ophidianlord\glow_variant\epk\legs.epk
+
+
+• to keep bloom (remove #)
+#shaders\bloomgather.hlsl
+
+• ultimatum league (add # to remove trials effects)
+#metadata\effects\spells\monsters_effects\league_ultimatum\mechanics\fx
+
+• to keep delirium fog, remove # from next line
+#metadata\effects\environment\league_affliction
+
+• to keep dead bodies, remove # from next line
+#metadata\monsters\monster.ot
+
+• remove # to disable an option (cam zoom - minimap)
+#metadata\characters\character.ot
+#shaders\minimap_visibility_pixel.hlsl
+
+• to remove visible items drop, add # to metadata\items
+• ,.(can also make some equipped items invisible)
+• to keep full micro visible, remove # from all 3 lines
+metadata\items
+#metadata\effects\microtransactions
+#metadata\effects\microtransactions\pets
+#metadata\pet
+
+• keep delve monsters effects
+metadata\particles\monster_effects\league_delve\general
+
+• keep maven effects
+metadata\effects\spells\monsters_effects\atlasofworldsbosses\maven
+
+• keep drox, the warlord (this is also keeping some sounds) effects
+metadata\effects\spells\monsters_effects\atlasexiles\adjudicator
+#metadata\effects\spells\monsters_effects\atlasexiles\adjudicatormonsters
+metadata\particles\monster_effects\atlasexiles\adjudicator
+metadata\particles\monster_effects\atlasexiles\adjudicatormonsters
+
+• keep guardian of the chimera effects
+metadata\effects\spells\ground_effects\chimera_smoke
+metadata\effects\spells\ground_effects\evil
+metadata\effects\spells\ground_effects_v2\smoke_blind_chimera
+metadata\effects\spells\monsters_effects\atlasofworldsbosses\chimera
+metadata\effects\weather_attachments\act4
+metadata\particles\enviro_effects\act3\blood_temple
+metadata\particles\ground_effects_v2\smoke_blind_chimera
+metadata\particles\monster_effects\atlasofworldsbosses\chimera
+
+• keep sirus, awakener of worlds effects
+metadata\effects\spells\monsters_effects\atlasexiles\orion
+metadata\particles\monster_effects\atlasexiles\orion
+
+• keep prophecy effects
+metadata\effects\environment\eclipse_league
+metadata\effects\environment\tempest_league
+metadata\effects\spells\monsters_effects\prophecy_league
+
+• keep visible deadly ground effects
+metadata\effects\spells\ground_effects\caustic
+metadata\effects\spells\ground_effects_v2\caustic_arrow_ground
+metadata\effects\spells\ground_effects_v2\desecrated
+metadata\effects\spells\ground_effects_v2\desecrated_maligaro
+metadata\effects\spells\ground_effects_v2\desecrated_red
+metadata\effects\spells\ground_effects_v3\caustic
+
+• default
+#metadata\effects\environment\abyss_chasm
+metadata\effects\environment\act8
+metadata\effects\environment\aow\elder\elder_portal
+metadata\effects\environment\atlasexiles
+metadata\effects\environment\league_incursion\alva_cazar_altar
+metadata\effects\environment\act5\entrance_portal
+metadata\effects\environment\artifacts
+metadata\effects\environment\breach
+metadata\effects\environment\clickable_objects
+metadata\effects\environment\hideout\waypoint
+metadata\effects\environment\lab_portals
+metadata\effects\environment\labyrinth\traps
+metadata\effects\environment\maps
+metadata\effects\environment\redportal
+metadata\effects\environment\shrine
+metadata\effects\environment\waypoint
+metadata\effects\microtransactions\town_portals
+metadata\effects\spells\curse_aura
+metadata\effects\spells\curses
+metadata\effects\spells\curses_02
+metadata\effects\misc\synthesis_zana_portal
+metadata\particles\curses_02\orbs
+metadata\particles\enviro_effects\league_delve\waypoint
+metadata\particles\enviro_effects\league_delve\waypoint_02
+metadata\particles\enviro_effects\league_incursion
+metadata\particles\enviro_effects\abyss_chasm
+metadata\particles\enviro_effects\dark_shrines
+metadata\particles\enviro_effects\labyrinth
+metadata\particles\enviro_effects\waypoint
+metadata\particles\ground_effects_v2\ice_mercury
+metadata\particles\monster_effects\act4\revenant
+
+• keep all held mtx weapons
+metadata\items\weapons\onehandweapons\claws\microtransactions
+metadata\items\weapons\onehandweapons\claws\uniques
+metadata\items\weapons\onehandweapons\daggers\microtransactions
+metadata\items\weapons\onehandweapons\daggers\uniques
+metadata\items\weapons\onehandweapons\onehandaxes\microtransactions
+metadata\items\weapons\onehandweapons\onehandaxes\uniques
+metadata\items\weapons\onehandweapons\onehandmaces\microtransactions
+metadata\items\weapons\onehandweapons\onehandmaces\uniques
+metadata\items\weapons\onehandweapons\onehandswords\microtransactions
+metadata\items\weapons\onehandweapons\onehandswords\uniques
+metadata\items\weapons\onehandweapons\wands\microtransactions
+metadata\items\weapons\onehandweapons\wands\uniques
+metadata\items\weapons\twohandweapons\bows\microtransactions
+metadata\items\weapons\twohandweapons\twohandaxes\microtransactions
+metadata\items\weapons\twohandweapons\twohandmaces\microtransactions
+metadata\items\weapons\twohandweapons\twohandmaces\uniques
+metadata\items\weapons\twohandweapons\twohandswords\microtransactions
+metadata\items\weapons\twohandweapons\twohandswords\uniques

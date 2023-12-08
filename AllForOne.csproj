@@ -111,6 +111,14 @@
       <DependentUpon>CFMFRoutineGui.xaml</DependentUpon>
     </Compile>
     <Compile Include="CFMFRoutine\CFMFRoutineSettings.cs" />
+    <Compile Include="Delirium\Gui.xaml.cs">
+      <DependentUpon>Gui.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Delirium\HandleDeliriumTask.cs" />
+    <Compile Include="Delirium\DeliriumCache.cs" />
+    <Compile Include="Delirium\DeliriumData.cs" />
+    <Compile Include="Delirium\Delirium.cs" />
+    <Compile Include="Delirium\DeliriumSettings.cs" />
     <Compile Include="DoomRoutine\DoomRoutine.cs" />
     <Compile Include="DoomRoutine\DoomRoutineGui.xaml.cs">
       <DependentUpon>DoomRoutineGui.xaml</DependentUpon>
@@ -539,6 +547,7 @@
     <Compile Include="TryOutNew\CastAuraTask.cs" />
     <Compile Include="TryOutNew\CheckForCurrency.cs" />
     <Compile Include="TryOutNew\CheckFragmentTask.cs" />
+    <Compile Include="TryOutNew\CheckPolaricTask.cs" />
     <Compile Include="TryOutNew\DeviceAreaTask.cs" />
     <Compile Include="TryOutNew\EnterTrialTask.cs" />
     <Compile Include="TryOutNew\FinishMapTask.cs" />
@@ -555,6 +564,7 @@
     <Compile Include="TryOutNew\OpenMapTask.cs" />
     <Compile Include="TryOutNew\OpenShaperRealmTask.cs" />
     <Compile Include="TryOutNew\ProximityTriggerTask.cs" />
+    <Compile Include="TryOutNew\SellExcessMaps.cs" />
     <Compile Include="TryOutNew\SellMapTask.cs" />
     <Compile Include="TryOutNew\SellMiscTask.cs" />
     <Compile Include="TryOutNew\SextantTask.cs" />
@@ -590,6 +600,10 @@
     <Page Include="CFMFRoutine\CFMFRoutineGui.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Delirium\Gui.xaml">
+      <SubType>Designer</SubType>
+      <Generator>XamlIntelliSenseFileGenerator</Generator>
     </Page>
     <Page Include="DoomRoutine\DoomRoutineGui.xaml">
       <SubType>Designer</SubType>

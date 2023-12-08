@@ -80,7 +80,7 @@ namespace AllForOne.ItemFilterEditor
 			var type = (MyEvaluationType) ((int)(type_));
 
 			// Read once, as we may have tons of filters.
-			var cachedItemName = item.Name;
+			var cachedItemName = item.FullName;
 			var cachedItemType = item.Metadata;
 			var cachedItemLevel = item.ItemLevel;
 			var cachedItemRarity = item.Rarity;

@@ -1,7 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using AllForOne.SimpleEXtensions.CachedObjects;
+using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Bot;
+using DreamPoeBot.Loki.Bot.Pathfinding;
 using DreamPoeBot.Loki.Game;
 using DreamPoeBot.Loki.Game.GameData;
 using DreamPoeBot.Loki.Game.Objects;
@@ -19,6 +23,54 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
         {
             if (!World.CurrentArea.IsCombatArea)
                 return false;
+
+
+            IEnumerable<CachedNetworkObject> surroundingObjects;
+            {
+                surroundingObjects = LokiPoe.ObjectManager.Objects
+                    .Where(o => o.Distance <= 120)
+                    .OrderBy(m => m.Distance)
+                    .Select(o => new CachedNetworkObject()
+                    {
+                        Name = o.Name,
+                        Distance = o.Distance,
+                        Position = new Vector2i(o.Position.X, o.Position.Y),
+                        Metadata = o.Metadata,
+                        AnimatedPropertiesMetadata = o.AnimatedPropertiesMetadata
+                    });
+            }
+            
+
+            if (World.CurrentArea.Name == MapNames.PitOfChimera)
+            {
+                var smokeChimera = surroundingObjects.Where(o =>
+                {
+
+                    if (o.AnimatedPropertiesMetadata.ContainsIgnorecase("smoke_blind_chimera"))
+                        return true;
+                    return false;
+                });
+
+                if (smokeChimera.Any())
+                {
+                    var nearestCloud = smokeChimera.ClosestN();
+                    if (nearestCloud != null && nearestCloud.Distance <= 120)
+                    {
+                        //Log.InfoFormat("[DangerDodger] Kiting towards a safer position. CurrentPosition: [{0}], NewPosition: [{1}]", LokiPoe.Me.Position, newPosition);
+                        if (ExilePather.IsWalkable(nearestCloud.Position))
+                        {
+                            var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, false, nearestCloud.Position, false);
+
+                            if (err1 != LokiPoe.InGameState.UseResult.None)
+                            {
+                                return false;
+                            }
+                        }
+
+                        return false;
+                    }
+                }
+            }
 
             Func<NetworkObject> getObj;
             if (AreaSpecificObjects.TryGetValue(World.CurrentArea.Id, out getObj))

@@ -16,6 +16,8 @@ namespace AllForOne.TryOutNew
     public class OpenMapTask : ITask
     {
         internal static bool Enabled;
+        internal static int ExarchCounter = 0;
+        internal static int EaterCounter = 0;
         public async Task<bool> Run()
         {
             if (!Enabled)
@@ -41,7 +43,7 @@ namespace AllForOne.TryOutNew
             return false;
 
             inProperArea:
-            var map = Inventories.InventoryItems.Find(i => i.IsMap());
+            var map = Inventories.InventoryItems.Find(i => i.IsMap() || i.IsQuestInvitation() || i.IsInvitationOnLesserExarch());
 
             if (map == null)
             {
@@ -180,13 +182,21 @@ namespace AllForOne.TryOutNew
                     GlobalLog.Error("[OpenMapTask] Unknown error. Fail to find Map Device in Templar Laboratory.");
                 }
                 GlobalLog.Error("[OpenMapTask] Now stopping the bot because it cannot continue.");
-                BotManager.Stop();
+                
+                Portal portal;
+                portal = LokiPoe.ObjectManager.Objects.Closest<Portal>();
+
+                await PlayerAction.TakePortal(portal);
+                
+                //BotManager.Stop();
                 return false;
             }
 
             GlobalLog.Debug("[OpenMapTask] Now going to open Map Device.");
 
-            await device.WalkablePosition().ComeAtOnce();
+            await device.WalkablePosition(9,9).ComeAtOnce(9);
+
+            await Wait.LatencySleep();
 
             if (await PlayerAction.Interact(device, () => MapDevice.IsOpen, "Map Device opening"))
             {
@@ -281,7 +291,7 @@ namespace AllForOne.TryOutNew
 
             await Wait.SleepSafe(500); // Additional delay to ensure Activate button is targetable
 
-            var map = MapDevice.InventoryControl.Inventory.Items.Find(i=> i.Class == ItemClasses.Map);
+            var map = MapDevice.InventoryControl.Inventory.Items.Find(i=> i.Class == ItemClasses.Map || i.IsQuestInvitation() || i.IsInvitationOnLesserExarch());
             if (map == null)
             {
                 GlobalLog.Error("[OpenMapTask] Unexpected error. There is no map in the Map Device.");
@@ -292,6 +302,8 @@ namespace AllForOne.TryOutNew
 
             if (World.CurrentArea.IsHideoutArea)
             {
+                #region odd
+                /*
                 if (MapSettings.Instance.MapDict.TryGetValue(map.CleanName(), out var data) && data.ZanaMod > 0)
                 {
                     //var modIndex = data.ZanaMod;
@@ -314,30 +326,47 @@ namespace AllForOne.TryOutNew
                     //    activated = LokiPoe.InGameState.MasterDeviceUi.ActivateWithOption(modIndex);
                     //
                     //}
-                    var devicesMods = LokiPoe.InGameState.MasterDeviceUi.ZanaMods;
-                    var usedMod = LokiPoe.InGameState.MasterDeviceUi.ZanaMods[0];
-                    LokiPoe.InGameState.MasterDeviceUi.SelectZanaMod(usedMod);
-
+                    //var devicesMods = LokiPoe.InGameState.MasterDeviceUi.ZanaMods;
+                    //var usedMod = LokiPoe.InGameState.MasterDeviceUi.ZanaMods[0];
+                    //LokiPoe.InGameState.MasterDeviceUi.SelectZanaMod(usedMod);
+                    
                     if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
                         if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
+                        {
                             LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
-                    //if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
-                    //    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
-                    //        LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
+                            ExarchCounter++;
+                        }
+
+                    if (ExarchCounter != 0 && ExarchCounter % (10 + LokiPoe.Random.Next(1,4)) == 0)
+                    {
+                        if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
+                            if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
+                                LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
+                        EaterCounter++;
+                    }
 
                     activated = LokiPoe.InGameState.MasterDeviceUi.Activate();
 
                 }
-                else
+                */
+                #endregion
                 {
-                    //if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
-                    //    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
-                    //        LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
-                    if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
-                        if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
-                            LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
+                        if (ExarchCounter != 0 && (ExarchCounter % (10 + LokiPoe.Random.Next(1, 4)) == 0 || ExarchCounter > 10*EaterCounter))
+                        {
+                            if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
+                                if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
+                                    LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
+                            EaterCounter++;
+                        }
 
-                    activated = LokiPoe.InGameState.MasterDeviceUi.Activate();
+                        if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
+                            if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
+                            {
+                                LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
+                                ExarchCounter++;
+                            }
+
+                        activated = LokiPoe.InGameState.MasterDeviceUi.Activate();
                 }
             }
             else
@@ -345,10 +374,18 @@ namespace AllForOne.TryOutNew
 
                 if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
                     if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
+                    {
                         LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
-                //if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
-                //    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
-                //        LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
+                        ExarchCounter++;
+                    }
+
+                if (ExarchCounter != 0 && (ExarchCounter % (10 + LokiPoe.Random.Next(1, 4)) == 0 || ExarchCounter > 10*EaterCounter))
+                {
+                    if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
+                        if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
+                            LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
+                    EaterCounter++;
+                }
 
                 activated = LokiPoe.InGameState.MapDeviceUi.Activate();
             }

@@ -69,7 +69,7 @@ namespace AllForOne.FlaskPlugin
 
         public void Stop()
         {
-            _currentManager.Remove("ExempleTask");
+            _currentManager.Remove("Flask Task");
         }
 
         private static TaskManager GetCurrentBotTaskManager()

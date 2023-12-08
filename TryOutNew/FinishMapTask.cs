@@ -1,6 +1,9 @@
 ﻿using System.Threading.Tasks;
 using DreamPoeBot.Loki.Bot;
 using AllForOne.SimpleEXtensions;
+using DreamPoeBot.Loki.Components;
+using DreamPoeBot.Loki.Game.Objects;
+using DreamPoeBot.Loki.Game;
 
 namespace AllForOne.TryOutNew
 {
@@ -26,13 +29,26 @@ namespace AllForOne.TryOutNew
 
             GlobalLog.Warn("[FinishMapTask] Now leaving current map.");
 
-            if (!await PlayerAction.TpToTown())
+            var portal = LokiPoe.ObjectManager.Objects.Closest<DreamPoeBot.Loki.Game.Objects.Portal>();
+            if (portal == null)
             {
-                ErrorManager.ReportError();
-                return true;
+                if (!await PlayerAction.TpToTown())
+                {
+                    ErrorManager.ReportError();
+                    return true;
+                }
+            }
+            else
+            {
+                if (!await PlayerAction.TakePortal(portal))
+                {
+                    ErrorManager.ReportError();
+                    return true;
+                }
             }
 
             MapBot.IsOnRun = false;
+
             Statistics.Instance.OnMapFinish();
             GlobalLog.Info("[MapBot] MapFinished event.");
             Utility.BroadcastMessage(this, MapBot.Messages.MapFinished);
@@ -53,6 +69,7 @@ namespace AllForOne.TryOutNew
                     if (areaName == MapNames.ArachnidNest || areaName == MapNames.Lookout)
                         return 8;
                 }
+
                 return 3;
             }
         }
@@ -64,6 +81,7 @@ namespace AllForOne.TryOutNew
                 _pulse = 0;
                 return MessageResult.Processed;
             }
+
             return MessageResult.Unprocessed;
         }
 

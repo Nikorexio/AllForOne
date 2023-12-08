@@ -23,7 +23,7 @@ namespace AllForOne.SimpleEXtensions.Global
                 }
             }
             GlobalLog.Info("[Events] Player resurrected.");
-            var move = LokiPoe.InGameState.SkillBarHud.LastBoundMoveSkill;
+            var move = LokiPoe.InGameState.SkillBarHud.Slot4;//LokiPoe.InGameState.SkillBarHud.LastBoundMoveSkill;
             LokiPoe.InGameState.SkillBarHud.Use(move.Slots.Last(), true);
             Utility.BroadcastMessage(null, Events.Messages.PlayerResurrected);
 

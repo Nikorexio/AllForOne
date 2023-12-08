@@ -1,0 +1,4 @@
+C:\forPoe\folder\AutoLogin\obj\Debug\AutoLogin.csproj.AssemblyReference.cache
+C:\forPoe\folder\AutoLogin\obj\Debug\Gui.g.cs
+C:\forPoe\folder\AutoLogin\obj\Debug\AutoLogin_MarkupCompile.cache
+C:\forPoe\folder\AutoLogin\obj\Debug\AutoLogin_MarkupCompile.lref
