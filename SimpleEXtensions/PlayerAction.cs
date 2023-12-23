@@ -53,6 +53,7 @@ namespace AllForOne.SimpleEXtensions
             }
 
             await Wait.SleepSafe(200);
+            await Wait.LatencySleep();
             return LokiPoe.InGameState.WorldUi.IsOpened;
         }
         public static async Task<bool> Interact(NetworkObject obj, Func<bool> success, string desc, int timeout = 3000)
@@ -147,6 +148,9 @@ namespace AllForOne.SimpleEXtensions
         }
         public static async Task<bool> Logout()
         {
+            GlobalLog.Warn("[PlayerAction-150] Safe exit for now");
+            LokiPoe.EscapeState.ExitGame(50);
+
             GlobalLog.Debug("[Logout] Now going to log out.");
 
             var err = LokiPoe.EscapeState.LogoutToTitleScreen();
@@ -179,10 +183,10 @@ namespace AllForOne.SimpleEXtensions
             bool res = false;
             if ((World.CurrentArea.IsTown || World.CurrentArea.IsMenagerieArea))
             {
-                res = await GoToHideoutViaCommand();
+                res = await GoToHideoutViaWaypoint();
             }
             else
-                res = await GoToHideoutViaWaypoint();
+                res = await GoToHideoutViaCommand();
 
             return res;
         }
@@ -199,6 +203,8 @@ namespace AllForOne.SimpleEXtensions
             if (err != LokiPoe.InGameState.ChatResult.None)
             {
                 GlobalLog.Error($"[GoToHideoutViaCommand] Fail to use /hideout command. Fail-safe activated. Error: \"{err}\".");
+                await Coroutines.CloseBlockingWindows();
+                await Wait.ArtificialDelay();
                 await GoToHideoutViaWaypoint();
                 return false;
             }
@@ -234,6 +240,8 @@ namespace AllForOne.SimpleEXtensions
             if (err != LokiPoe.InGameState.TakeWaypointResult.None)
             {
                 GlobalLog.Error($"[GoToHideoutViaWaypoint] Fail to take a waypoint to hideout. Error: \"{err}\".");
+                await Wait.ArtificialDelay();
+                await GoToHideoutViaCommand();
                 return false;
             }
             return await Wait.ForHOChange();

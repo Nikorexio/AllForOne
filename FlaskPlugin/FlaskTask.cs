@@ -14,7 +14,7 @@ using FlaskHud = DreamPoeBot.Loki.Game.LokiPoe.InGameState.QuickFlaskHud;
 
 namespace AllForOne.FlaskPlugin
 {
-    public class EquipTask : ITask
+    public class FlaskTask : ITask
     {
         Stopwatch limiterSw = new Stopwatch();
         public string Author => "Bibus";
@@ -109,7 +109,7 @@ namespace AllForOne.FlaskPlugin
 
         public void Tick()
         {
-            if (limiterSw.ElapsedMilliseconds < 100) return;
+            if (limiterSw.ElapsedMilliseconds < 75) return;
             limiterSw.Restart();
 
             if (!LokiPoe.IsInGame || !LokiPoe.CurrentWorldArea.IsCombatArea || LokiPoe.Me.IsDead) return;

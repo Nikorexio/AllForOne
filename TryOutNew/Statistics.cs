@@ -8,6 +8,7 @@ using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Game;
 using JetBrains.Annotations;
 using AllForOne.SimpleEXtensions;
+using DreamPoeBot.Loki.Bot;
 
 namespace AllForOne.TryOutNew
 {
@@ -15,6 +16,7 @@ namespace AllForOne.TryOutNew
     {
         private static Statistics _instance;
         public static Statistics Instance => _instance ?? (_instance = new Statistics());
+        private TaskManager _currentManager;
 
         private Statistics()
         {
@@ -136,7 +138,7 @@ namespace AllForOne.TryOutNew
                 if (_uptimeTimer.Elapsed.TotalSeconds >= 46800)
                 {
                     GlobalLog.Warn("Time is come ");
-                    var err = LokiPoe.EscapeState.ExitGame();
+                    var err = LokiPoe.EscapeState.ExitGame(50);
                     if (err != LokiPoe.EscapeState.LogoutError.None)
                     {
                         GlobalLog.Error($"[Statistics] Exit game: \"{err}\".");
@@ -166,6 +168,17 @@ namespace AllForOne.TryOutNew
             _mapTimer.Stop();
             _mapTimings.Add(Round(_mapTimer.Elapsed.TotalSeconds));
             AverageTimeSpent = TimeSpan.FromSeconds(_mapTimings.Average()).ToString("hh\\:mm\\:ss");
+            //ЗДЕСЬ ДОЛЖНА БЫТЬ ЗАДАЧА ПО ПЕРЕТАСОВКЕ ЗАДАЧ.
+            //_currentManager = GetCurrentBotTaskManager();
+            //if (_currentManager == null)
+            //{
+            //    GlobalLog.Error($"[ExamplePlugin] The current TaskManager is null!");
+            //    StopReasonData stopReason = new StopReasonData(id:"666", reason:$"The bot: {BotManager.Current.Name} do not implement GetTaskManager message. ");
+            //    BotManager.Stop(stopReason);
+            //    return;
+            //}
+
+            //_currentManager.
         }
 
         public void Tick()
@@ -198,6 +211,17 @@ namespace AllForOne.TryOutNew
 
             TotalFound = _mapTiersFound.Count;
             AverageTierFound = Round(_mapTiersFound.Average());
+        }
+
+        private static TaskManager GetCurrentBotTaskManager()
+        {
+            var bot = BotManager.Current;
+
+            var msg = new Message("GetTaskManager");
+            bot.Message(msg);
+            var taskManager = msg.GetOutput<TaskManager>();
+
+            return taskManager;
         }
 
         private static int Round(double d)

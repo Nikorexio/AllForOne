@@ -199,7 +199,8 @@ namespace AllForOne.SimpleEXtensions.Global
                 BotManager.Stop();
                 return;
             }
-
+            GlobalLog.Warn("Safe exit");
+            LokiPoe.EscapeState.ExitGame(50);
             var cache = CombatAreaCache.Current;
 
             ++cache.StuckCount;
@@ -222,7 +223,7 @@ namespace AllForOne.SimpleEXtensions.Global
                                $"3 tab full? {Settings.Instance.IsTabFull("3")} " +
                                $"how much fast move errors: {ErrorManager.GetErrorCount("Full Tab")}");
                 GlobalLog.Warn("TOO MUCH ERRORS, LEAVING");
-                LokiPoe.EscapeState.ExitGame();
+                LokiPoe.EscapeState.ExitGame(50);
 
             }
             GlobalLog.Warn("We are here, after checking is Tab Full");

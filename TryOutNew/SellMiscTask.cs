@@ -24,7 +24,7 @@ namespace AllForOne.TryOutNew
 
         private static bool Available = true;
         //private bool AvailableMisc = true;
-        //private bool AvailableCards = true;
+        private bool AvailableCards = true;
         private bool AvailableGems = true;
 
         private static string[] tabsForSale = {"2","3"};
@@ -95,7 +95,7 @@ namespace AllForOne.TryOutNew
             //    return true;
             //}
             GlobalLog.Warn("misc after 2 available");
-            if (/*AvailableCards || */AvailableGems)
+            if (AvailableCards ||AvailableGems)
             {
                 if (!await Inventories.OpenStashTab(tabsForSale[1]))
                 {
@@ -106,11 +106,11 @@ namespace AllForOne.TryOutNew
                 List<int> qualities = new List<int>();
                 if (Inventories.StashTabItems != null && Inventories.StashTabItems.Count != 0)
                 {
-                    //if (AvailableCards)
-                    //{
-                    //    cardsToChange = Inventories.StashTabItems
-                    //        .Where(i => i.HasFullStack && i.Tags.Any(t => t.Contains("divination"))).ToList();
-                    //}
+                    if (AvailableCards)
+                    {
+                        cardsToChange = Inventories.StashTabItems
+                            .Where(i => i.HasFullStack && i.Tags.Any(t => t.Contains("divination"))).ToList();
+                    }
 
                     if (AvailableGems)
                     {
@@ -118,20 +118,20 @@ namespace AllForOne.TryOutNew
                     }
                 }
 
-                //if (AvailableCards)
-                //{
-                //    if (cardsToChange.Count != 0)
-                //    {
-                //        if (!await ChangeCards(cardsToChange))
-                //        {
-                //            ErrorManager.ReportError(
-                //                "SOMETHING WENT WRONG ON CHANGING CARDS, Probably there is no space in inventory");
-                //        }
-                //    }
+                if (AvailableCards)
+                {
+                    if (cardsToChange.Count != 0)
+                    {
+                        if (!await ChangeCards(cardsToChange))
+                        {
+                            ErrorManager.ReportError(
+                                "SOMETHING WENT WRONG ON CHANGING CARDS, Probably there is no space in inventory");
+                        }
+                    }
 
-                //    AvailableCards = false;
-                //    return true;
-                //}
+                    AvailableCards = false;
+                    return true;
+                }
 
                 if (AvailableGems)
                 {
@@ -144,25 +144,25 @@ namespace AllForOne.TryOutNew
                                 "SOMETHING WENT WRONG ON SELLING GCP, Probably there is no space in inventory");
                         }
                     }
-                    //else
-                    //{
-                    //    qualities = GemZeroQualitiesInCurrentTab;
-                    //    if (qualities.Count != 0)
-                    //    {
-                    //        if (!await SellGcp(qualities))
-                    //        {
-                    //            ErrorManager.ReportError(
-                    //                "SOMETHING WENT WRONG ON SELLING zero quality gems, Probably there is no space in inventory");
-                    //        }
-                    //    }
-                    //}
+                    else
+                    {
+                        qualities = GemZeroQualitiesInCurrentTab;
+                        if (qualities.Count != 0)
+                        {
+                            if (!await SellGcp(qualities))
+                            {
+                                ErrorManager.ReportError(
+                                    "SOMETHING WENT WRONG ON SELLING zero quality gems, Probably there is no space in inventory");
+                            }
+                        }
+                    }
 
                     AvailableGems = false;
                     return true;
                 }
             }
 
-            if (/*!AvailableMisc && !AvailableCards && */ !AvailableGems)
+            if (/*!AvailableMisc &&*/ !AvailableCards && !AvailableGems)
                 Available = false;
 
             return true;
@@ -521,7 +521,7 @@ namespace AllForOne.TryOutNew
             {
                 Available = true; 
                 //AvailableMisc = true;
-                //AvailableCards = true;
+                AvailableCards = true;
                 AvailableGems = true;
             }
             return MessageResult.Unprocessed;
