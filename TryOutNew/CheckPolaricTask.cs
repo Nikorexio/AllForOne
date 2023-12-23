@@ -11,6 +11,7 @@ using AllForOne.SimpleEXtensions.CachedObjects;
 using DreamPoeBot.BotFramework;
 using DreamPoeBot.Common;
 using DreamPoeBot.Loki.Game.Objects;
+using DreamPoeBot.Loki.Game;
 using static DreamPoeBot.Loki.Game.LokiPoe.InGameState;
 
 namespace AllForOne.TryOutNew
@@ -24,7 +25,7 @@ namespace AllForOne.TryOutNew
         {
             if (MapBot.IsOnRun)
                 return false;
-
+            
             var area = World.CurrentArea;
 
             if (!area.IsHideoutArea)
@@ -32,12 +33,13 @@ namespace AllForOne.TryOutNew
 
             if (!Available)
                 return false;
-
+            
             var fragmentTab = "Frag";
-
+             
             if (!await Inventories.OpenStashTab(fragmentTab))
             {
                 ErrorManager.ReportError();
+                Available = false;
                 return true;
             }
             var invit = LokiPoe.InGameState.StashUi.FragmentTab.EldrichMaven.EldrichInventory.Inventory.Items.Find(x =>

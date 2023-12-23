@@ -64,7 +64,7 @@ namespace AllForOne.FlaskPlugin
                 return;
             }
 
-            _currentManager.AddAtFront(new EquipTask());
+            _currentManager.AddAtFront(new FlaskTask());
         }
 
         public void Stop()

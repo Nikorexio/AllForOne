@@ -119,6 +119,8 @@ namespace AllForOne.TryOutNew
                 ErrorManager.ReportError();
                 return true;
             }
+
+            await Wait.ArtificialDelay();
             if (!await Wait.For(() => (map = Inventories.InventoryItems.Find(i => i.IsMap())) != null, "map appear in inventory"))
             {
                 GlobalLog.Error("[TakeMapTask] Unexpected error. Map did not appear in player's inventory after fast move from stash.");

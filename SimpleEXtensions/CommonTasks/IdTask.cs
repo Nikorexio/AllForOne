@@ -88,6 +88,9 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                     ErrorManager.ReportError();
                     return true;
                 }
+
+                await Wait.LatencySleep();
+                await Wait.ArtificialDelay();
             }
             await Coroutines.CloseBlockingWindows();
             return true;

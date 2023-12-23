@@ -25,18 +25,18 @@ namespace AllForOne.SimpleEXtensions
         public static readonly List<string> DivToDestroy = new List<string>()
         {
             //В начале лиги убрать из фильтра и выключить здесь 100%
-            //"Rain of Chaos",
+            "Rain of Chaos",
             "The Scholar",
-            //"Loyalty",
-            //"The Gemcutter",
+            "Loyalty",
+            "The Gemcutter",
             "Alivia's Grace",
-            //"Dialla's Subjugation",
-            //"Gemcutter's Promise",
-            //"Lost Worlds",
-            //"The Master",
-            //"The Surveyor",
-            //"The Trial",
-            //"The Doppelganger",
+            "Dialla's Subjugation",
+            "Gemcutter's Promise",
+            "Lost Worlds",
+            "The Master",
+            "The Surveyor",
+            "The Trial",
+            "The Doppelganger",
 
             "A Dab of Ink",
             "Audacity",
@@ -195,6 +195,76 @@ namespace AllForOne.SimpleEXtensions
             "The Enthusiasts",
             "The Dreamer",
             "A Mother's Parting Gift"
+        };
+
+        public static readonly List<string> DivNotToDestroy = new List<string>()
+        {
+            "Abandoned Wealth",
+            "Alluring Bounty",
+            "Brother's Gift",
+            "Brother's Stash",
+            "Brush, Paint and Palette",
+            "Chaotic Disposition",
+            "Choking Guilt",
+            "Darker Half",
+            "Deadly Joy",
+            "Dementophobia",
+            "Desecrated Virtue",
+            "Divine Beauty",
+            "Doryani's Epiphany",
+            "Fire Of Unknown Origin",
+            "House of Mirrors",
+            "Love Through Ice",
+            "Matryoshka",
+            "Seven Years Bad Luck",
+            "The Apothecary",
+            "The Artist",
+            "The Cartographer",
+            "The Catalyst",
+            "The Cheater",
+            "The Chosen",
+            "The Demon",
+            "The Doctor",
+            "The Dragon's Heart",
+            "The Endless Darkness",
+            "The Enlightened",
+            "The Fiend",
+            "The Fortunate",
+            "The Immortal",
+            "The Insane Cat",
+            "The Inventor",
+            "The Nurse",
+            "The Patient",
+            "The Price of Devotion",
+            "The Price of Loyalty",
+            "The Saint's Treasure",
+            "The Scout",
+            "The Samurai's Eye",
+            "The Sephirot",
+            "The Shieldbearer",
+            "The Undaunted",
+            "The Valkyrie",
+            "Underground Forest",
+            "Unrequited Love",
+            "Wealth and Power",
+            "The Destination",
+            "Luminous Trove",
+            "The One That Got Away",
+            "Imperfect Memories",
+            "The Enforcer",
+            "The Destination",
+            "Magnum Opus",
+            "Beauty Through Death",
+            "Broken Promises",
+            "The Gulf",
+            "Eternal Bonds",
+            "A Fate Worse Than Death",
+            "The Samurai's Eye",
+            "Darker Half",
+            "Winter's Embrace",
+            "The Astromancer",
+            "Succor of the Sinless",
+            "Home"  
         };
 
         public static readonly TownNpc DyingExile = new TownNpc(new WalkablePosition("Dying Exile", 329, 660));
@@ -403,6 +473,7 @@ namespace AllForOne.SimpleEXtensions
                 if (!await Inventories.FastMoveToVendor(itemPos))
                     return false;
                 await Wait.LatencySleep();
+                await Wait.ArtificialDelay();
             }
 
             var gainedItems = new List<CachedItem>();
@@ -473,23 +544,32 @@ namespace AllForOne.SimpleEXtensions
                     if (LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items.FirstOrDefault().Tags
                         .Any(t => t.Contains("divination")))
                     {
+                        GlobalLog.Warn($"[TownNpcs~476] {LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items.FirstOrDefault().FullName} is in DivToDestroy list {DivToDestroy.Contains(LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items.FirstOrDefault().FullName)}");
                         if (DivToDestroy.Contains(LokiPoe.InGameState.CardTradeUi.InventoryControl.Inventory.Items
                                 .FirstOrDefault().FullName))
                         {
-                            LokiPoe.InGameState.CardTradeUi.InventoryControl.Pickup();
-                            await Coroutines.LatencyWait(2);
-                            LokiPoe.InGameState.ChatPanel.Commands.destroy();
+                            var err0 =LokiPoe.InGameState.CardTradeUi.InventoryControl.Pickup();
+                            if (err0 != PickupResult.None)
+                                GlobalLog.Debug("Somehow didn't pickup card from vendor to destroy it");
+                            await Wait.LatencySleep();
+                            var err1 = LokiPoe.InGameState.ChatPanel.Commands.destroy();
+                            if (err1 != LokiPoe.InGameState.ChatResult.None)
+                                GlobalLog.Debug("Item didn't destroyed, FAIL");
                         }
                         else
                         {
                             await Wait.LatencySleep();
-                            LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+                            var err0 = LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+                            if (err0 != FastMoveResult.None)
+                                GlobalLog.Debug("Somehow didn't fastmoved card from vendor");
                         }
                     }
                     else
                     {
                         await Wait.LatencySleep();
-                        LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+                        var err0 = LokiPoe.InGameState.CardTradeUi.InventoryControl.FastMove();
+                        if (err0 != FastMoveResult.None)
+                            GlobalLog.Debug("Somehow didn't fastmoved item from vendor");
                     }
                 }
 
@@ -520,7 +600,7 @@ namespace AllForOne.SimpleEXtensions
             // game needs some time do despawn sold items from inventory
             await Wait.SleepSafe(200);
 
-            GlobalLog.Info($"[Events] Items sold ({changeItems.Count})");
+            GlobalLog.Info($"[Events] Cards changed ({changeItems.Count})");
             return true;
         }
     }

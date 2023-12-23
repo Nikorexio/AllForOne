@@ -141,6 +141,8 @@ namespace AllForOne.SimpleEXtensions.CommonTasks
                 }
                 GlobalLog.Info($"[Events] Item stashed ({item.FullName})");
                 Utility.BroadcastMessage(this, Events.Messages.ItemStashedEvent, item);
+                await Wait.LatencySleep();
+                await Wait.ArtificialDelay();
             }
             await Coroutines.CloseBlockingWindows();
             return true;

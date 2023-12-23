@@ -311,7 +311,7 @@ namespace AllForOne.TryOutNew
             //_taskManager.Add(new CurrencyRestockTask());// viklychi
             //_taskManager.Add(new SortInventoryTask());
             //_taskManager.Add(new CheckForGCP());
-            //_taskManager.Add(new CheckForCurrency());
+            _taskManager.Add(new CheckForCurrency());
             //_taskManager.Add(new VendorTask());
             _taskManager.Add(new SellMiscTask());
             //_taskManager.Add(new SellMiscTask());
@@ -319,7 +319,7 @@ namespace AllForOne.TryOutNew
             //_taskManager.Add(new SextantTask());
             //_taskManager.Add(new SellExcessMapsTask());
             //_taskManager.Add(new CheckFragmentTask());
-            _taskManager.Add(new CheckPolaricTask());
+            //_taskManager.Add(new CheckPolaricTask());
             _taskManager.Add(new TakeMapTask());
             //_taskManager.Add(new TravelToLabTask());
             _taskManager.Add(new CastAuraTask());
