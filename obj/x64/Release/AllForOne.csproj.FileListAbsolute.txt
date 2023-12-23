@@ -80,3 +80,4 @@ C:\forPoe\AllForOne\obj\x64\Release\AllForOne.csproj.CoreCompileInputs.cache
 C:\forPoe\AllForOne\obj\x64\Release\AllForOne.csproj.CopyComplete
 C:\forPoe\AllForOne\obj\x64\Release\AllForOne.dll
 C:\forPoe\AllForOne\obj\x64\Release\AllForOne.pdb
+C:\Users\danil\source\repos\AllForOne\obj\x64\Release\AllForOne.csproj.AssemblyReference.cache

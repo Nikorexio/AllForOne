@@ -499,17 +499,17 @@ namespace AllForOne.SimpleEXtensions.Global
                         .FirstOrDefault(t =>
                             !t.Ignored && !t.Unwalkable &&
                             t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack &&
-                            t.Position.Name == Settings.PriorityTransition /*&& !t.Name.ContainsIgnorecase("Sanctum")*/);
+                            t.Position.Name == Settings.PriorityTransition && !t.Name.ContainsIgnorecase("wildwood"));
 
                     if (transition != null)
                         return transition;
                 }
-                return CombatAreaCache.Current.AreaTransitions.ClosestValid(t => t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack /*&& !t.Name.Contains("Sanctum")*/);
+                return CombatAreaCache.Current.AreaTransitions.ClosestValid(t => t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack && !t.Name.Contains("wildwood"));
             }
         }
 
         private static CachedTransition BackTransition => CombatAreaCache.Current.AreaTransitions
-            .Where(t => t.Type == TransitionType.Local && !t.Visited /*&& !t.Name.ContainsIgnorecase("Sanctum")*/)
+            .Where(t => t.Type == TransitionType.Local && !t.Visited && !t.Name.ContainsIgnorecase("wildwood"))
             .ClosestValid();
 
         private class SettingsProvider
