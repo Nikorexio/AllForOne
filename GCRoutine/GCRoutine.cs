@@ -43,7 +43,7 @@ namespace AllForOne.GCRoutine
         private readonly Stopwatch _totemtwoStopwatch = Stopwatch.StartNew();
         private readonly Stopwatch _movementStopwatch = Stopwatch.StartNew();
 
-        private readonly Stopwatch _moltenShellStopwatch = Stopwatch.StartNew();
+        //private readonly Stopwatch _moltenShellStopwatch = Stopwatch.StartNew();
 
         private readonly Stopwatch _shaperBeamDuration = Stopwatch.StartNew();
         private readonly Stopwatch _shaperSlamBeforeTp = Stopwatch.StartNew();
@@ -886,7 +886,7 @@ namespace AllForOne.GCRoutine
                             if (point1 != bestTarget.CurrentAction.Destination)
                             {
                                 Log.Debug($"Calculated safeplace по формуле... {point1}");
-                                if (_moltenShellSlot != -1 && _moltenShellStopwatch.ElapsedMilliseconds >= 4000)
+                                if (_moltenShellSlot != -1 /*&& _moltenShellStopwatch.ElapsedMilliseconds >= 4000*/)
                                 {
                                     var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
                                     if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse())
@@ -898,7 +898,7 @@ namespace AllForOne.GCRoutine
                                             var err2 = LokiPoe.InGameState.SkillBarHud.Use(_moltenShellSlot, false,
                                                 false);
 
-                                            _moltenShellStopwatch.Restart();
+                                            //_moltenShellStopwatch.Restart();
 
                                             if (err2 != LokiPoe.InGameState.UseResult.None)
                                             {
@@ -988,7 +988,7 @@ namespace AllForOne.GCRoutine
                         if (((point.X - LokiPoe.Me.Position.X) ^ 2 + (point.Y - LokiPoe.Me.Position.Y) ^
                              2) <= 36)
                         {
-                            if (_moltenShellSlot != -1 && _moltenShellStopwatch.ElapsedMilliseconds >= 4000)
+                            if (_moltenShellSlot != -1 /*&& _moltenShellStopwatch.ElapsedMilliseconds >= 4000*/)
                             {
                                 var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
                                 if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse())
@@ -999,7 +999,7 @@ namespace AllForOne.GCRoutine
 
                                         var err2 = LokiPoe.InGameState.SkillBarHud.Use(_moltenShellSlot, false, false);
 
-                                        _moltenShellStopwatch.Restart();
+                                        //_moltenShellStopwatch.Restart();
 
                                         if (err2 != LokiPoe.InGameState.UseResult.None)
                                         {
@@ -1063,7 +1063,7 @@ namespace AllForOne.GCRoutine
                         Vector2i point = GetPointOnCircle(bestTarget.Position.X, bestTarget.Position.Y, escapeAngle,
                             47);
                         Log.Debug($"Where we going... {point}");
-                        if (_moltenShellSlot != -1 && _moltenShellStopwatch.ElapsedMilliseconds >= 4000)
+                        if (_moltenShellSlot != -1 /*&& _moltenShellStopwatch.ElapsedMilliseconds >= 4000*/)
                         {
                             var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
                             if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse())
@@ -1074,7 +1074,7 @@ namespace AllForOne.GCRoutine
 
                                     var err2 = LokiPoe.InGameState.SkillBarHud.Use(_moltenShellSlot, false, false);
 
-                                    _moltenShellStopwatch.Restart();
+                                    //_moltenShellStopwatch.Restart();
 
                                     if (err2 != LokiPoe.InGameState.UseResult.None)
                                     {
@@ -1510,7 +1510,7 @@ namespace AllForOne.GCRoutine
                     _berserkSlot = bs.Slot;
                 }
 
-                var mc = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.Name == "FireShield");
+                var mc = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.Name == "Molten Shell");
                 if (IsCastableHelper(mc))
                 {
                     _moltenShellSlot = mc.Slot;

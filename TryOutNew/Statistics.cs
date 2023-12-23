@@ -16,7 +16,8 @@ namespace AllForOne.TryOutNew
     {
         private static Statistics _instance;
         public static Statistics Instance => _instance ?? (_instance = new Statistics());
-        private TaskManager _currentManager;
+        //Для перетасовки задач
+        //private TaskManager _currentManager;
 
         private Statistics()
         {

@@ -13,7 +13,7 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
 {
     public class OpenChestTask : ITask
     {
-        private const int MaxChestAttempts = 3;
+       // private const int MaxChestAttempts = 3;
         private const int MaxStrongboxAttempts = 5;
         private const int MaxShrineAttempts = 5;
         private const int MaxSpecialChestAttempts = 10;
@@ -27,7 +27,7 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
         private static readonly Dictionary<int, Stopwatch> TemporaryIgnoredObjects = new Dictionary<int, Stopwatch>();
         private static readonly TimeSpan IgnoringTime = TimeSpan.FromSeconds(30);
 
-        private static CachedObject _chest;
+        //private static CachedObject _chest;
         private static CachedObject _specialChest;
         private static CachedObject _shrine;
         private static CachedStrongbox _strongbox;
@@ -384,7 +384,7 @@ namespace AllForOne.SimpleEXtensionsSimulacrum.CommonTasks
         {
             if (message.Id == Events.Messages.AreaChanged)
             {
-                _chest = null;
+                //_chest = null;
                 _specialChest = null;
                 _strongbox = null;
                 _shrine = null;

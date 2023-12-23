@@ -25,10 +25,10 @@ namespace AllForOne.GemLeveler
 		public string Description => "A plugin to automatically level skill gems.";
 
 		/// <summary>The author of the plugin.</summary>
-		public string Author => "Bossland GmbH";
+		public string Author => "BBB";
 
 		/// <summary>The version of the plugin.</summary>
-		public string Version => "0.0.1.1";
+		public string Version => "0.1.1";
 
 		/// <summary>Initializes this plugin.</summary>
 		public void Initialize()

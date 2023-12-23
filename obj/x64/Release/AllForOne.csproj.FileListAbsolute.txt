@@ -3,7 +3,6 @@ C:\forPoe\AllForOne\bin\x64\Release\AllForOne.pdb
 C:\forPoe\AllForOne\bin\x64\Release\log4net.dll
 C:\forPoe\AllForOne\bin\x64\Release\MahApps.Metro.dll
 C:\forPoe\AllForOne\bin\x64\Release\Newtonsoft.Json.dll
-C:\forPoe\AllForOne\bin\x64\Release\Tlaprof.exe
 C:\forPoe\AllForOne\bin\x64\Release\System.Windows.Interactivity.dll
 C:\forPoe\AllForOne\bin\x64\Release\SharpDX.Mathematics.dll
 C:\forPoe\AllForOne\bin\x64\Release\Microsoft.Scripting.dll
@@ -34,7 +33,6 @@ C:\forPoe\AllForOne\obj\x64\Release\Delirium\Gui.g.cs
 C:\forPoe\AllForOne\obj\x64\Release\DoomRoutine\DoomRoutineGui.g.cs
 C:\forPoe\AllForOne\obj\x64\Release\ChaosExaltRecipe\Gui.g.cs
 C:\forPoe\AllForOne\obj\x64\Release\ChaosRecipe\Gui.g.cs
-C:\forPoe\AllForOne\obj\x64\Release\ExampleRoutine\ExampleRoutineGui.g.cs
 C:\forPoe\AllForOne\obj\x64\Release\FlaskPlugin\Gui.g.cs
 C:\forPoe\AllForOne\obj\x64\Release\GCRoutine\GCRoutineGui.g.cs
 C:\forPoe\AllForOne\obj\x64\Release\GemLeveler\Gui.g.cs
@@ -61,7 +59,6 @@ C:\forPoe\AllForOne\obj\x64\Release\Delirium\Gui.baml
 C:\forPoe\AllForOne\obj\x64\Release\DoomRoutine\DoomRoutineGui.baml
 C:\forPoe\AllForOne\obj\x64\Release\ChaosExaltRecipe\Gui.baml
 C:\forPoe\AllForOne\obj\x64\Release\ChaosRecipe\Gui.baml
-C:\forPoe\AllForOne\obj\x64\Release\ExampleRoutine\ExampleRoutineGui.baml
 C:\forPoe\AllForOne\obj\x64\Release\FlaskPlugin\Gui.baml
 C:\forPoe\AllForOne\obj\x64\Release\GCRoutine\GCRoutineGui.baml
 C:\forPoe\AllForOne\obj\x64\Release\GemLeveler\Gui.baml
@@ -80,3 +77,6 @@ C:\forPoe\AllForOne\obj\x64\Release\AllForOne.csproj.CoreCompileInputs.cache
 C:\forPoe\AllForOne\obj\x64\Release\AllForOne.csproj.CopyComplete
 C:\forPoe\AllForOne\obj\x64\Release\AllForOne.dll
 C:\forPoe\AllForOne\obj\x64\Release\AllForOne.pdb
+C:\forPoe\AllForOne\obj\x64\Release\BSRoutine\BSRoutineGui.g.cs
+C:\forPoe\AllForOne\obj\x64\Release\BSRoutine\BSRoutineGui.baml
+C:\forPoe\AllForOne\bin\x64\Release\Devamp.exe

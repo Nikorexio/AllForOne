@@ -13,7 +13,7 @@ namespace AllForOne.TryOutNew
     public class SellMapTask : ITask
     {
         private static readonly GeneralSettings Settings = GeneralSettings.Instance;
-        private static bool Enabled = true;
+        //private static bool Enabled = true;
         List<string> _neededMaps = new List<string>()
         {
             "Carcass",

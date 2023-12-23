@@ -31,7 +31,7 @@ namespace AllForOne.SimpleEXtensions.Global
 
         // to prevent previous level explorer from ticking while we are taking transition to next level 
         private bool _disableTick;
-        private bool _sanctum = false;
+        //private bool _sanctum = false;
 
         // to detect external exploration interruption (chicken, disconnect) in multilevel areas
         private WorldPosition _myLastPos;
@@ -302,7 +302,7 @@ namespace AllForOne.SimpleEXtensions.Global
             CombatAreaCache.Tick(); //ensure that area transition list is updated
 
             var backTransition = CombatAreaCache.Current.AreaTransitions
-                .Where(a => a.Type == TransitionType.Local && !a.LeadsBack && !a.Visited && a.Position.Distance <= 50)
+                .Where(a => a.Type == TransitionType.Local && !a.LeadsBack && !a.Visited && a.Position.Distance <= 50 && !a.Name.ContainsIgnorecase("wildwood"))
                 .OrderBy(a => a.Position.DistanceSqr)
                 .FirstOrDefault();
 
@@ -341,11 +341,11 @@ namespace AllForOne.SimpleEXtensions.Global
                             GlobalLog.Warn(transition.Name);
                             GlobalLog.Warn(transition.Position);
                             GlobalLog.Warn($"Me - {LokiPoe.Me.Position}");
-                            _sanctum = true;
+                            //_sanctum = true;
 
                             await EnterTransition();
 
-                            _sanctum = false;
+                            //_sanctum = false;
 
                             await Coroutines.FinishCurrentAction();
 
@@ -499,7 +499,7 @@ namespace AllForOne.SimpleEXtensions.Global
                         .FirstOrDefault(t =>
                             !t.Ignored && !t.Unwalkable &&
                             t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack &&
-                            t.Position.Name == Settings.PriorityTransition /*&& !t.Name.ContainsIgnorecase("Sanctum")*/);
+                            t.Position.Name == Settings.PriorityTransition && !t.Name.ContainsIgnorecase("wildwood"));
 
                     if (transition != null)
                         return transition;
@@ -509,7 +509,7 @@ namespace AllForOne.SimpleEXtensions.Global
         }
 
         private static CachedTransition BackTransition => CombatAreaCache.Current.AreaTransitions
-            .Where(t => t.Type == TransitionType.Local && !t.Visited /*&& !t.Name.ContainsIgnorecase("Sanctum")*/)
+            .Where(t => t.Type == TransitionType.Local && !t.Visited && !t.Name.ContainsIgnorecase("wildwood"))
             .ClosestValid();
 
         private class SettingsProvider

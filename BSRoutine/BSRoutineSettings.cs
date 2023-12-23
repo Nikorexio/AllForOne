@@ -5,15 +5,15 @@ using DreamPoeBot.Loki;
 using DreamPoeBot.Loki.Common;
 using Newtonsoft.Json;
 
-namespace AllForOne.ExampleRoutine
+namespace AllForOne.BSRoutine
 {
-    class ExampleRoutineSettings : JsonSettings
+    class BSRoutineSettings : JsonSettings
     {
-        private static ExampleRoutineSettings _instance;
-        public static ExampleRoutineSettings Instance => _instance ?? (_instance = new ExampleRoutineSettings());
+        private static BSRoutineSettings _instance;
+        public static BSRoutineSettings Instance => _instance ?? (_instance = new BSRoutineSettings());
 
-        private ExampleRoutineSettings()
-            : base(GetSettingsFilePath(Configuration.Instance.Name, "ExampleRoutine.json"))
+        private BSRoutineSettings()
+            : base(GetSettingsFilePath(Configuration.Instance.Name, "BSRoutine.json"))
         {
             // You should initialize your collection in here, the component will read the json file and set the old settings
             // and after that execute this lines, so on first execution or adding new settings to future versions, you should always initialize collection to ensure they are not null.
@@ -31,6 +31,7 @@ namespace AllForOne.ExampleRoutine
         private int _fallbackSlot;
         //private int _movementSlot;
         private int _totemSlotOne;
+        private int _totemSlotTwo;
         private int _combatRange;
         private int _maxMeleeRange;
         private int _maxRangeRange;
@@ -39,7 +40,9 @@ namespace AllForOne.ExampleRoutine
         private int _aoePackSize;
         private bool _alwaysAttackInPlace;
         private int _totemOneDelay;
+        private int _totemTwoDelay;
         private int _totemOneMax;
+        private int _totemTwoMax;
 
         /// <summary>
         /// The skill slot to use in melee range.
@@ -143,6 +146,20 @@ namespace AllForOne.ExampleRoutine
                 NotifyPropertyChanged(() => TotemSlotOne);
             }
         }
+        [DefaultValue(-1)]
+        public int TotemSlotTwo
+        {
+            get { return _totemSlotTwo; }
+            set
+            {
+                if (value.Equals(_totemSlotTwo))
+                {
+                    return;
+                }
+                _totemSlotTwo = value;
+                NotifyPropertyChanged(() => TotemSlotTwo);
+            }
+        }
 
         /// <summary>
         /// Only attack mobs within this range.
@@ -214,6 +231,20 @@ namespace AllForOne.ExampleRoutine
                 NotifyPropertyChanged(() => TotemOneMax);
             }
         }
+        [DefaultValue(1)]
+        public int TotemTwoMax
+        {
+            get { return _totemTwoMax; }
+            set
+            {
+                if (value.Equals(_totemTwoMax))
+                {
+                    return;
+                }
+                _totemTwoMax = value;
+                NotifyPropertyChanged(() => TotemTwoMax);
+            }
+        }
 
         [DefaultValue(false)]
         public bool SkipShrines
@@ -277,6 +308,20 @@ namespace AllForOne.ExampleRoutine
                 }
                 _totemOneDelay = value;
                 NotifyPropertyChanged(() => TotemOneDelay);
+            }
+        }
+        [DefaultValue(1500)]
+        public int TotemTwoDelay
+        {
+            get { return _totemTwoDelay; }
+            set
+            {
+                if (value.Equals(_totemTwoDelay))
+                {
+                    return;
+                }
+                _totemTwoDelay = value;
+                NotifyPropertyChanged(() => TotemTwoDelay);
             }
         }
 

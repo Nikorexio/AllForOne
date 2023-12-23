@@ -22,12 +22,12 @@ namespace AllForOne.TryOutNew
 
         private static readonly List<CachedObject> Objects = new List<CachedObject>();
         
-        private static bool Available = true;
-        private static bool DeAvailable = true;
+        //private static bool Available = true;
+        //private static bool DeAvailable = true;
 
-        private static bool crucibleBlocked = false;
-        private static bool crucibleRestart = false;
-        private readonly Stopwatch _crucible = Stopwatch.StartNew();
+        //private static bool crucibleBlocked = false;
+        //private static bool crucibleRestart = false;
+        //private readonly Stopwatch _crucible = Stopwatch.StartNew();
 
         private static bool _enabled = true;
         private static CachedObject _current;
@@ -59,7 +59,7 @@ namespace AllForOne.TryOutNew
                 if ((_current = Objects.ClosestValid()) == null)
                     return false;
             }
-            GlobalLog.Warn("AFTER NULL");
+            //GlobalLog.Warn("AFTER NULL");
            //   if (_current.Object.Components.TransitionableComponent.Flag1 != 1 && _current.Object.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks"))
            //  {
            //       _current.Ignored = true;
@@ -77,7 +77,7 @@ namespace AllForOne.TryOutNew
                 }
                 return true;
             }
-            GlobalLog.Warn("AFTER POS");
+            //GlobalLog.Warn("AFTER POS");
             var obj = _current.Object;
             
             //GlobalLog.Warn((obj.Components.TransitionableComponent.Flag1 != 1 && obj.Metadata.Contains("Metadata/Terrain/Missions/CraftingUnlocks")));
@@ -88,7 +88,7 @@ namespace AllForOne.TryOutNew
                 _current = null;
                 return true;
             }
-            GlobalLog.Warn("AFTER OBJ NULL");
+            //GlobalLog.Warn("AFTER OBJ NULL");
             //var canSee = ExilePather.CanObjectSee(LokiPoe.Me, obj);
             var canReach = ExilePather.PathExistsBetween(LokiPoe.MyPosition, obj.Position);
 
@@ -131,7 +131,7 @@ namespace AllForOne.TryOutNew
             //    _current = null;
             //    return true;
             //}
-            GlobalLog.Warn("Here???");
+            //GlobalLog.Warn("Here???");
             if (await PlayerAction.Interact(obj,
                     () => !obj.Fresh().IsTargetable,
                     $"\"{name}\" interaction", 1000))
@@ -396,9 +396,9 @@ namespace AllForOne.TryOutNew
 
                 Reset(message.GetInput<string>());
 
-                Available = true;
-                DeAvailable = true;
-                crucibleRestart = false;
+                //Available = true;
+                //DeAvailable = true;
+                //crucibleRestart = false;
 
                 if (_enabled)
                     GlobalLog.Info("[SpecialObjectTask] Enabled.");

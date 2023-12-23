@@ -32,7 +32,7 @@ namespace AllForOne.Simulacrum
         private bool AvailableCatalysts = true;
         private bool AvailableEssences = true;
         private bool changeCatalysts = false;
-        private bool changeEssences = false;
+        //private bool changeEssences = false;
         private bool AvailableGems = true;
 
         private List<string> oilsNotToCount = new List<string>

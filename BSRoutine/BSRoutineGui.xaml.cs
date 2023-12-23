@@ -13,14 +13,14 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace AllForOne.ExampleRoutine
+namespace AllForOne.BSRoutine
 {
     /// <summary>
-    /// Interaction logic for ExampleRoutineGui.xaml
+    /// Interaction logic for BSRoutineGui.xaml
     /// </summary>
-    public partial class ExampleRoutineGui : UserControl
+    public partial class BSRoutineGui : UserControl
     {
-        public ExampleRoutineGui()
+        public BSRoutineGui()
         {
             InitializeComponent();
         }

@@ -351,43 +351,44 @@ namespace AllForOne.TryOutNew
                 */
                 #endregion
                 {
-                        if (ExarchCounter != 0 && (ExarchCounter % (10 + LokiPoe.Random.Next(1, 4)) == 0 || ExarchCounter > 10*EaterCounter))
-                        {
+                        //if (ExarchCounter != 0 && (ExarchCounter % (10 + LokiPoe.Random.Next(1, 4)) == 0 || ExarchCounter > 10*EaterCounter))
+                        //{
                             if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
                                 if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
                                     LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
-                            EaterCounter++;
-                        }
+                        //    EaterCounter++;
+                        //}
 
-                        if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
-                            if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
-                            {
-                                LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
-                                ExarchCounter++;
-                            }
-
+                        //if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
+                        //    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
+                        //    {
+                        //        LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
+                        //        ExarchCounter++;
+                        //    }
+                        await Wait.ArtificialDelay();
                         activated = LokiPoe.InGameState.MasterDeviceUi.Activate();
                 }
             }
             else
             {
 
-                if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
-                    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
-                    {
-                        LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
-                        ExarchCounter++;
-                    }
+                //if (LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchVisible)
+                //    if (!LokiPoe.InGameState.MasterDeviceUi.IsTheSearingExarchEnabled)
+                //    {
+                //        LokiPoe.InGameState.MasterDeviceUi.EnableTheSearingExarch();
+                //        ExarchCounter++;
+                //    }
 
-                if (ExarchCounter != 0 && (ExarchCounter % (10 + LokiPoe.Random.Next(1, 4)) == 0 || ExarchCounter > 10*EaterCounter))
-                {
+                //if (ExarchCounter != 0 && (ExarchCounter % (10 + LokiPoe.Random.Next(1, 4)) == 0 || ExarchCounter > 10*EaterCounter))
+                //{
                     if (LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsVisible)
                         if (!LokiPoe.InGameState.MasterDeviceUi.IsTheEaterOfWorldsEnabled)
                             LokiPoe.InGameState.MasterDeviceUi.EnableTheEaterOfWorlds();
                     EaterCounter++;
-                }
-
+                //}
+                await Wait.ArtificialDelay();
                 activated = LokiPoe.InGameState.MapDeviceUi.Activate();
+                await Wait.ArtificialDelay();
             }
 
             if (activated != LokiPoe.InGameState.ActivateResult.None)
@@ -418,6 +419,7 @@ namespace AllForOne.TryOutNew
             GlobalLog.Debug($"[FastMoveFromDevice] Fast moving \"{itemName}\" at {itemPos} from Map Device.");
 
             FastMoveResult moved = MapDevice.InventoryControl.FastMove(item.LocalId);
+            await Wait.ArtificialDelay();
             if (moved != FastMoveResult.None)
             {
                 GlobalLog.Error($"[FastMoveFromDevice] Fast move error: \"{moved}\".");
@@ -491,8 +493,8 @@ namespace AllForOne.TryOutNew
 
         public string Name => "OpenMapTask";
         public string Description => "Task for opening maps via Map Device.";
-        public string Author => "ExVault";
-        public string Version => "1.0";
+        public string Author => "BBB";
+        public string Version => "1.1";
 
         #endregion
     }

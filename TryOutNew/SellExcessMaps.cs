@@ -9,10 +9,11 @@ using ExSettings = AllForOne.SimpleEXtensions.Settings;
 
 namespace AllForOne.TryOutNew
 {
+    //ЗАДАЧА ДЛЯ БОССРАША/ПРОДАЖИ НЕ НУЖНЫХ МАП(ДИМА ПРОСИЛ)
     public class SellExcessMapsTask : ITask
     {
         private static readonly GeneralSettings Settings = GeneralSettings.Instance;
-        private static bool Enabled = true;
+        //private static bool Enabled = true;
 
         List<string> _neededMaps = new List<string>()
         {

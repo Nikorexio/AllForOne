@@ -30,7 +30,7 @@ namespace AllForOne.DefaultMover
 
         private PathfindingCommand _cmd;
 
-        private static TaskManager _botTaskManager;
+        //private static TaskManager _botTaskManager;
 
         private readonly Stopwatch _pathRefreshSw = new Stopwatch();
 
@@ -42,8 +42,8 @@ namespace AllForOne.DefaultMover
         
         private uint _tgtSeed;
 
-        private const int BEACON_COOLDOWN = 1000;
-        private const int SUICIDE_COOLDOWN = 1000;
+        //private const int BEACON_COOLDOWN = 1000;
+        //private const int SUICIDE_COOLDOWN = 1000;
         private const int SCAN_RADIUS = 60;
         int dangerRadius = 0;
 

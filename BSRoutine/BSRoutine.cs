@@ -21,21 +21,23 @@ using DreamPoeBot.Loki.Game.Objects;
 using log4net;
 
 
-namespace AllForOne.ExampleRoutine
+namespace AllForOne.BSRoutine
 {
-    public class ExampleRoutine: IRoutine
+    public class BSRoutine: IRoutine
     {
-        private ExampleRoutineGui _gui;
+        private BSRoutineGui _gui;
 
         private int _bloodRageSlot = -1;
         private int _steelSkinSlot = -1;
-        private int _totemSlot = -1;
+        private int _moltenShellSlot = -1;
+        private int _berserkSlot = -1;
         
 
         private bool _needsUpdate;
-        private readonly Stopwatch _totemoneStopwatch = Stopwatch.StartNew();
+        private readonly Stopwatch _totemOneStopwatch = Stopwatch.StartNew();
+        private readonly Stopwatch _totemTwoStopwatch = Stopwatch.StartNew();
         private readonly Stopwatch _fuelCartStopwatch = Stopwatch.StartNew();
-        private readonly Stopwatch _moltenShellStopwatch = Stopwatch.StartNew();
+        //private readonly Stopwatch _moltenShellStopwatch = Stopwatch.StartNew();
         private readonly Stopwatch _isOnPlace = Stopwatch.StartNew();
         private Stopwatch suicideStopwatch = Stopwatch.StartNew();
         public static readonly Dictionary<int, Stopwatch> TemporaryIgnoredObjects = new Dictionary<int, Stopwatch>();
@@ -64,11 +66,11 @@ namespace AllForOne.ExampleRoutine
             { "/Hydra/frost_bolt/projectile.ao", 10}
         };
 
-        public JsonSettings Settings => ExampleRoutineSettings.Instance;
-        public UserControl Control => _gui ?? (_gui = new ExampleRoutineGui());
-        public string Author => "Alcor75";
-        public string Description => "An Example Routine";
-        public string Name => "ExampleRoutine";
+        public JsonSettings Settings => BSRoutineSettings.Instance;
+        public UserControl Control => _gui ?? (_gui = new BSRoutineGui());
+        public string Author => "Bibus";
+        public string Description => "An BS Routine";
+        public string Name => "BSRoutine";
         public string Version => "1.0";
         public void Deinitialize()
         {
@@ -283,7 +285,7 @@ namespace AllForOne.ExampleRoutine
                 }
 
                 // Prevent combat loops from happening by preventing combat outside CombatRange.
-                if (pathDistance > ExampleRoutineSettings.Instance.CombatRange && !skipPathing)
+                if (pathDistance > BSRoutineSettings.Instance.CombatRange && !skipPathing)
                 {
                     await EnableAlwaysHiglight();
 
@@ -322,10 +324,30 @@ namespace AllForOne.ExampleRoutine
                     }
                 }
 
+                if (_moltenShellSlot != -1)
+                {
+                    var skill = LokiPoe.InGameState.SkillBarHud.Slot(_moltenShellSlot);
+                    if (!LokiPoe.Me.HasMoltenShellBuff && skill.CanUse() && bestTarget.Distance <= 50)
+                    {
+                        if (NumberOfMobsNear(LokiPoe.Me, GCRoutineSettings.Instance.MaxMeleeRange) > 0)
+                        {
+                            var err1 = LokiPoe.InGameState.SkillBarHud.Use(_moltenShellSlot, false, false);
+
+                            if (err1 != LokiPoe.InGameState.UseResult.None)
+                            {
+                                await Coroutines.FinishCurrentAction(false);
+
+                                return LogicResult.Unprovided;
+                            }
+                            //_moltenShellStopwatch.Restart();
+                        }
+                    }
+                }
+
                 if (_bloodRageSlot != -1)
                 {
                     var skill = LokiPoe.InGameState.SkillBarHud.Slot(_bloodRageSlot);
-                    if (skill.CanUse() && !LokiPoe.Me.HasBloodRageBuff && cachedTargetDistance < ExampleRoutineSettings.Instance.CombatRange)
+                    if (skill.CanUse() && !LokiPoe.Me.HasBloodRageBuff && cachedTargetDistance < BSRoutineSettings.Instance.CombatRange)
                     {
                         var err1 = LokiPoe.InGameState.SkillBarHud.Use(_bloodRageSlot, false, false);
                         if (err1 != LokiPoe.InGameState.UseResult.None)
@@ -335,18 +357,14 @@ namespace AllForOne.ExampleRoutine
                     }
                 }
 
-                if (_steelSkinSlot != -1 /*&& _moltenShellStopwatch.ElapsedMilliseconds >= 4000*/)
+                if (_steelSkinSlot != -1)
                 {
                     var skill = LokiPoe.InGameState.SkillBarHud.Slot(_steelSkinSlot);
                     if (!LokiPoe.Me.HasAura("Steelskin") && skill.CanUse() && bestTarget.Distance <= 30)
                     {
                         if (NumberOfMobsNear(LokiPoe.Me, GCRoutineSettings.Instance.MaxMeleeRange) > 0)
                         {
-                            //await Coroutines.FinishCurrentAction(false);
-
                             var err1 = LokiPoe.InGameState.SkillBarHud.Use(_steelSkinSlot, false, false);
-
-                            //_moltenShellStopwatch.Restart();
 
                             if (err1 != LokiPoe.InGameState.UseResult.None)
                             {
@@ -358,6 +376,21 @@ namespace AllForOne.ExampleRoutine
                     }
                 }
 
+                if (_berserkSlot != -1)
+                {
+                    var skill = LokiPoe.InGameState.SkillBarHud.Slot(_berserkSlot);
+                    if (!LokiPoe.Me.HasAura("Berserk") && LokiPoe.Me.HasAura("Rage"))
+                        if (LokiPoe.Me.GetBuff(BuffDefinitionsEnum.rage).Charges >= 15 && skill.CanUse() &&
+                            cachedRarity >= Rarity.Rare && bestTarget.Distance <= 50)
+                        {
+                            var err1 = LokiPoe.InGameState.SkillBarHud.Use(_berserkSlot, false, false);
+                            if (err1 != LokiPoe.InGameState.UseResult.None)
+                            {
+                                return LogicResult.Unprovided;
+                            }
+                        }
+                }
+
                 // Here we decide what skil to use based on configuration and current situation:
                 var aip = false;
                 var aoe = false;
@@ -365,10 +398,10 @@ namespace AllForOne.ExampleRoutine
                 int slot = -1;
 
                 // Logic for figuring out if we should use an AoE skill instead.
-                if (myPos.Distance(cachedTargetPosition) < ExampleRoutineSettings.Instance.MaxMeleeRange)
+                if (myPos.Distance(cachedTargetPosition) < BSRoutineSettings.Instance.MaxMeleeRange)
                 {
                     melee = true;
-                    if (cachedNumberOfMobsNearTarget >= ExampleRoutineSettings.Instance.AoePackSize)
+                    if (cachedNumberOfMobsNearTarget >= BSRoutineSettings.Instance.AoePackSize)
                     {
                         aoe = true;
                     }
@@ -383,12 +416,12 @@ namespace AllForOne.ExampleRoutine
                 slot = skillAndRange.Key;
                 melee = skillAndRange.Value;
 
-                if (ExampleRoutineSettings.Instance.AlwaysAttackInPlace)
+                if (BSRoutineSettings.Instance.AlwaysAttackInPlace)
                     aip = true;
 
                 if (slot == -1)
                 {
-                    slot = ExampleRoutineSettings.Instance.FallbackSlot;
+                    slot = BSRoutineSettings.Instance.FallbackSlot;
                     melee = true;
                 }
 
@@ -439,7 +472,7 @@ namespace AllForOne.ExampleRoutine
                 if (melee)
                 {
                     var dist = LokiPoe.MyPosition.Distance(cachedTargetPosition);
-                    if (dist > ExampleRoutineSettings.Instance.MaxMeleeRange)
+                    if (dist > BSRoutineSettings.Instance.MaxMeleeRange)
                     {
                         if (skipPathing)
                         {
@@ -455,7 +488,7 @@ namespace AllForOne.ExampleRoutine
                         }
 
                         Log.InfoFormat("[Logic] Now moving towards {0} because [dist ({1}) > MaxMeleeRange ({2})]",
-                            cachedTargetPosition, dist, ExampleRoutineSettings.Instance.MaxMeleeRange);
+                            cachedTargetPosition, dist, BSRoutineSettings.Instance.MaxMeleeRange);
                         LokiPoe.ProcessHookManager.ClearAllKeyStates();
                         if (ExilePather.IsWalkable(cachedTargetPosition))
                         {
@@ -476,7 +509,7 @@ namespace AllForOne.ExampleRoutine
                 else
                 {
                     var dist = LokiPoe.MyPosition.Distance(cachedTargetPosition);
-                    if (dist > ExampleRoutineSettings.Instance.MaxRangeRange)
+                    if (dist > BSRoutineSettings.Instance.MaxRangeRange)
                     {
                         if (skipPathing)
                         {
@@ -492,7 +525,7 @@ namespace AllForOne.ExampleRoutine
                         }
 
                         Log.InfoFormat("[Logic] Now moving towards {0} because [dist ({1}) > MaxRangeRange ({2})]",
-                            cachedTargetPosition, dist, ExampleRoutineSettings.Instance.MaxRangeRange);
+                            cachedTargetPosition, dist, BSRoutineSettings.Instance.MaxRangeRange);
                         LokiPoe.ProcessHookManager.ClearAllKeyStates();
 
                         if (ExilePather.IsWalkable(cachedTargetPosition))
@@ -527,21 +560,21 @@ namespace AllForOne.ExampleRoutine
                 }
 
                 #region Totems
-                if (_totemSlot != -1)
+                if (BSRoutineSettings.Instance.TotemSlotOne != -1)
                 {
-                    int totemslotone = _totemSlot;
-                    if (_totemoneStopwatch.ElapsedMilliseconds >= ExampleRoutineSettings.Instance.TotemOneDelay && bestTarget != null && (bestTarget.Rarity == Rarity.Unique || bestTarget.Rarity == Rarity.Rare || cachedNumberOfMobsNearTarget >= 3))
+                    int totemslotone = -1;
+                    if (_totemOneStopwatch.ElapsedMilliseconds >= BSRoutineSettings.Instance.TotemOneDelay && bestTarget != null && (bestTarget.Rarity == Rarity.Unique || bestTarget.Rarity == Rarity.Rare || cachedNumberOfMobsNearTarget >= 3))
                         //(!bestTarget.HasCurrentAction || (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null)) /*&& !bestTarget.CurrentAction.Skill.InternalName.Contains("rojectile")*/ /*!bestTarget.CurrentAction.Skill.InternalName.Contains("eam") &&*/ )
                     {
-                        totemslotone = EnsurceCast(_totemSlot);
+                        totemslotone = EnsurceCast(BSRoutineSettings.Instance.TotemSlotOne);
                         if (totemslotone != -1)
                         {
                             var totemskillone = LokiPoe.InGameState.SkillBarHud.Slot(totemslotone);
                             if (totemskillone.CanUse() && (totemskillone.DeployedObjects != null)
                                                        && /*(totemskillone.DeployedObjects.Count != 0)*/
                                                        (totemskillone.DeployedObjects.Select(o => o as Monster)
-                                                            .Count(t => t != null && !t.IsDead && t.Distance < 30) <
-                                                        ExampleRoutineSettings.Instance.TotemOneMax))
+                                                            .Count(t => !t.IsDead && t.Distance < 30) <
+                                                        BSRoutineSettings.Instance.TotemOneMax))
                             {
                                 if (ExilePather.IsWalkable(
                                         LokiPoe.MyPosition.GetPointAtDistanceAfterThis(cachedTargetPosition,
@@ -557,14 +590,13 @@ namespace AllForOne.ExampleRoutine
                                         return LogicResult.Unprovided;
                                     }
 
-                                    _totemoneStopwatch.Restart();
+                                    _totemOneStopwatch.Restart();
                                 }
                                 else
                                 {
                                     await Coroutines.FinishCurrentAction();
-                                    var err2 = LokiPoe.InGameState.SkillBarHud.UseAt(totemslotone, true,
-                                        LokiPoe.MyPosition + new Vector2i(LokiPoe.Random.Next(-5, 5),
-                                            LokiPoe.Random.Next(-5, 5)));
+                                    var pos = CalcSafePosition(0, LokiPoe.Random.Next(5, 10), LokiPoe.MyPosition);
+                                    var err2 = LokiPoe.InGameState.SkillBarHud.UseAt(totemslotone, true, pos);
 
                                     //LokiPoe.ProcessHookManager.ClearAllKeyStates();
                                     Log.Warn(err2);
@@ -573,7 +605,61 @@ namespace AllForOne.ExampleRoutine
                                         return LogicResult.Unprovided;
                                     }
 
-                                    _totemoneStopwatch.Restart();
+                                    _totemOneStopwatch.Restart();
+                                }
+
+                                //await Coroutines.FinishCurrentAction(false);
+                            }
+                        }
+                    }
+                }
+
+                if (BSRoutineSettings.Instance.TotemSlotTwo != -1)
+                {
+                    int totemslottwo = -1;
+                    if (_totemTwoStopwatch.ElapsedMilliseconds >= BSRoutineSettings.Instance.TotemTwoDelay && bestTarget != null && (bestTarget.Rarity == Rarity.Unique || bestTarget.Rarity == Rarity.Rare || cachedNumberOfMobsNearTarget >= 3))
+                        //(!bestTarget.HasCurrentAction || (bestTarget.HasCurrentAction && bestTarget.CurrentAction.Skill != null)) /*&& !bestTarget.CurrentAction.Skill.InternalName.Contains("rojectile")*/ /*!bestTarget.CurrentAction.Skill.InternalName.Contains("eam") &&*/ )
+                    {
+                        totemslottwo = EnsurceCast(BSRoutineSettings.Instance.TotemSlotTwo);
+                        if (totemslottwo != -1)
+                        {
+                            var totemskilltwo = LokiPoe.InGameState.SkillBarHud.Slot(totemslottwo);
+                            if (totemskilltwo.CanUse() && (totemskilltwo.DeployedObjects != null)
+                                                       && /*(totemskillone.DeployedObjects.Count != 0)*/
+                                                       (totemskilltwo.DeployedObjects.Select(o => o as Monster)
+                                                            .Count(t => !t.IsDead && t.Distance < 30) <
+                                                        BSRoutineSettings.Instance.TotemOneMax))
+                            {
+                                if (ExilePather.IsWalkable(
+                                        LokiPoe.MyPosition.GetPointAtDistanceAfterThis(cachedTargetPosition,
+                                            cachedTargetDistance / 2)))
+                                {
+                                    await Coroutines.FinishCurrentAction();
+                                    var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(totemslottwo, true,
+                                        LokiPoe.MyPosition.GetPointAtDistanceAfterThis(cachedTargetPosition,
+                                            cachedTargetDistance / 2));
+                                    Log.Warn(err1);
+                                    if (err1 != LokiPoe.InGameState.UseResult.None)
+                                    {
+                                        return LogicResult.Unprovided;
+                                    }
+
+                                    _totemTwoStopwatch.Restart();
+                                }
+                                else
+                                {
+                                    await Coroutines.FinishCurrentAction();
+                                    var pos = CalcSafePosition(0, LokiPoe.Random.Next(5, 10), LokiPoe.MyPosition);
+                                    var err2 = LokiPoe.InGameState.SkillBarHud.UseAt(totemslottwo, true, pos);
+
+                                    //LokiPoe.ProcessHookManager.ClearAllKeyStates();
+                                    Log.Warn(err2);
+                                    if (err2 != LokiPoe.InGameState.UseResult.None)
+                                    {
+                                        return LogicResult.Unprovided;
+                                    }
+
+                                    _totemTwoStopwatch.Restart();
                                 }
 
                                 //await Coroutines.FinishCurrentAction(false);
@@ -607,7 +693,7 @@ namespace AllForOne.ExampleRoutine
                             Log.Warn($"Danger center {dangerCenter}");
                             double escapeAngle = GetAngleBetweenPoints(dangerCenter, LokiPoe.Me.Position.ToVector2());
                             Vector2i newPosition = CalcSafePositionDanger(escapeAngle, dangerRadius+2);
-                            Log.Warn($"[DOOMROUTINE]Safe position {newPosition}");
+                            Log.Warn($"[ROUTINE]Safe position {newPosition}");
                             if (newPosition != LokiPoe.Me.Position)
                             {
                                 if (bestTarget != null && bestTarget.Position.Distance(nearestThreat.Position) <= dangerRadius)
@@ -644,7 +730,7 @@ namespace AllForOne.ExampleRoutine
 
                 var randomPos = cachedTargetPosition + new Vector2i(LokiPoe.Random.Next(-3, 3), LokiPoe.Random.Next(-3, 3));
 
-                var err = LokiPoe.InGameState.SkillBarHud.UseAt(slot, aip, randomPos);
+                var err = LokiPoe.InGameState.SkillBarHud.BeginUseAt(slot, aip, randomPos);
                 if (err != LokiPoe.InGameState.UseResult.None)
                 {
                     Log.WarnFormat("[Logic] BeginUseAt returned {0}.", err);
@@ -761,20 +847,20 @@ namespace AllForOne.ExampleRoutine
                         if (attempts > MaxKillAttempts)
                         {
                             GlobalLog.Error(
-                                "[DoomRoutine] All attempts to kill current monster have been spent. Now ignoring it.");
+                                "[Routine] All attempts to kill current monster have been spent. Now ignoring it.");
                             Blacklist.Add(bestTarget.Id, TimeSpan.FromMinutes(4), "BUG");
                             attemptss = 0;
                         }
 
-                        if (attempts == 5)
-                        {
-                            var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, bestTarget.Position, true);
+                        //if (attempts == 5)
+                        //{
+                        //    var err1 = LokiPoe.InGameState.SkillBarHud.UseAt(3, true, bestTarget.Position, true);
 
-                            if (err1 != LokiPoe.InGameState.UseResult.None)
-                            {
-                                GlobalLog.Error("OH NOOOOOOOOOOOOOOOOOOOOO");
-                            }
-                        }
+                        //    if (err1 != LokiPoe.InGameState.UseResult.None)
+                        //    {
+                        //        GlobalLog.Error("OH NOOOOOOOOOOOOOOOOOOOOO");
+                        //    }
+                        //}
 
                         GlobalLog.Debug(
                             $"[DoomRoutine] Alive monster is nearby, this is our {attempts}/{MaxKillAttempts} attempt to kill it.");
@@ -832,13 +918,13 @@ namespace AllForOne.ExampleRoutine
             if (message.Id == "SetCombatRange")
             {
                 var range = message.GetInput<int>();
-                ExampleRoutineSettings.Instance.CombatRange = range;
-                Log.Info($"[ExampleRoutine] Combat range is set to {range}");
+                BSRoutineSettings.Instance.CombatRange = range;
+                Log.Info($"[BSRoutine] Combat range is set to {range}");
                 return MessageResult.Processed;
             }
             if (message.Id == "GetCombatRange")
             {
-                message.AddOutput(this, ExampleRoutineSettings.Instance.CombatRange);
+                message.AddOutput(this, BSRoutineSettings.Instance.CombatRange);
                 return MessageResult.Processed;
             }
             if (message.Id == "SetFlaskHook")
@@ -849,6 +935,41 @@ namespace AllForOne.ExampleRoutine
                 return MessageResult.Processed;
             }
             return MessageResult.Unprocessed;
+        }
+
+        Vector2i CalcSafePosition(double escapeAngle, int safeDistance, Vector2i position)
+        {
+            Vector2i result = new Vector2i();
+            for (int angleModificator = 0 /*26*/; angleModificator < 39 /*34*/; angleModificator++)
+            {
+                //We prioritize a route as close to our escape angle as possible
+                //Изменение угла на (до) +-180 градусов (было по стандарту) - стало от +-100 до 150
+                double angle = escapeAngle + angleModificator * 0.08726646259971647 *
+                    (angleModificator % 2 == 0 ? 1 : -1);
+                //Log.Debug(angle);
+                Vector2i pos = GetPointOnCircle(position.X, position.Y, angle,
+                    safeDistance);
+                //+1.5708
+                bool skipPos = false;
+                try
+                {
+                    skipPos = !ExilePather.IsWalkable(pos) ||
+                              !ExilePather.CanObjectSee(LokiPoe.Me, pos, true);
+
+                    // ||ClosedDoorBetween(LokiPoe.Me, pos, 10, 10, true)
+                }
+                catch
+                {
+                    skipPos = true;
+                }
+
+                if (skipPos) continue;
+                result = pos;
+                break;
+
+            }
+
+            return result;
         }
 
         public static double GetAngleBetweenPoints(Vector2 pt1, Vector2 pt2)
@@ -953,15 +1074,15 @@ namespace AllForOne.ExampleRoutine
 
         public void Start()
         {
-            if (ExampleRoutineSettings.Instance.SingleTargetMeleeSlot == -1 &&
-                ExampleRoutineSettings.Instance.SingleTargetRangedSlot == -1 &&
-                ExampleRoutineSettings.Instance.AoeMeleeSlot == -1 &&
-                ExampleRoutineSettings.Instance.AoeRangedSlot == -1 &&
-                ExampleRoutineSettings.Instance.FallbackSlot == -1
+            if (BSRoutineSettings.Instance.SingleTargetMeleeSlot == -1 &&
+                BSRoutineSettings.Instance.SingleTargetRangedSlot == -1 &&
+                BSRoutineSettings.Instance.AoeMeleeSlot == -1 &&
+                BSRoutineSettings.Instance.AoeRangedSlot == -1 &&
+                BSRoutineSettings.Instance.FallbackSlot == -1
             )
             {
                 Log.ErrorFormat(
-                    "[Start] Please configure the ExampleRoutine settings (Settings -> ExampleRoutine) before starting!");
+                    "[Start] Please configure the BSRoutine settings (Settings -> BSRoutine) before starting!");
                 BotManager.Stop();
             }
             _needsUpdate = true;
@@ -986,7 +1107,8 @@ namespace AllForOne.ExampleRoutine
             {
                 _bloodRageSlot = -1;
                 _steelSkinSlot = -1;
-                _totemSlot = -1;
+                _moltenShellSlot = -1;
+                _berserkSlot = -1;
                 var br = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.Name == "Blood Rage");
                 if (IsCastableHelper(br))
                 {
@@ -997,10 +1119,17 @@ namespace AllForOne.ExampleRoutine
                 {
                     _steelSkinSlot = ss.Slot;
                 }
-                var ts = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.Name == "Ancestral Protector");
-                if (IsCastableHelper(ts))
+                var bs = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.Name == "Berserk");
+                if (IsCastableHelper(br))
                 {
-                    _totemSlot = ts.Slot;
+                    _berserkSlot = bs.Slot;
+                }
+
+                var mc = LokiPoe.InGameState.SkillBarHud.Skills.FirstOrDefault(s => s.Name == "Molten Shell");
+                
+                if (IsCastableHelper(mc))
+                {
+                    _moltenShellSlot = mc.Slot;
                 }
             }
         }
@@ -1208,7 +1337,7 @@ namespace AllForOne.ExampleRoutine
         private async Task<bool> HandleShrines()
         {
             // If the user wants to avoid shrine logic due to stuck issues, simply return without doing anything.
-            if (ExampleRoutineSettings.Instance.SkipShrines)
+            if (BSRoutineSettings.Instance.SkipShrines)
                 return false;
 
             // TODO: Shrines need speical CR logic, because it's now the CRs responsibility for handling all combaat situations,
@@ -1377,7 +1506,7 @@ namespace AllForOne.ExampleRoutine
                     return false;
 
                 // Ignore mobs that are too far to care about.
-                if (m.Distance > (_currentLeashRange != -1 ? _currentLeashRange : ExampleRoutineSettings.Instance.CombatRange))
+                if (m.Distance > (_currentLeashRange != -1 ? _currentLeashRange : BSRoutineSettings.Instance.CombatRange))
                     return false;
 
                 // Ignore mobs with special aura/buffs
@@ -1814,29 +1943,29 @@ namespace AllForOne.ExampleRoutine
             {
                 if (melee)
                 {
-                    if (ExampleRoutineSettings.Instance.AoeMeleeSlot != -1)
+                    if (BSRoutineSettings.Instance.AoeMeleeSlot != -1)
                     {
-                        _slot = EnsurceCast(ExampleRoutineSettings.Instance.AoeMeleeSlot);
+                        _slot = EnsurceCast(BSRoutineSettings.Instance.AoeMeleeSlot);
                     }
                     if (_slot == -1)
                     {
-                        if (ExampleRoutineSettings.Instance.SingleTargetMeleeSlot != -1)
+                        if (BSRoutineSettings.Instance.SingleTargetMeleeSlot != -1)
                         {
-                            _slot = EnsurceCast(ExampleRoutineSettings.Instance.SingleTargetMeleeSlot);
+                            _slot = EnsurceCast(BSRoutineSettings.Instance.SingleTargetMeleeSlot);
                         }
                         if (_slot == -1)
                         {
-                            if (ExampleRoutineSettings.Instance.AoeRangedSlot != -1)
+                            if (BSRoutineSettings.Instance.AoeRangedSlot != -1)
                             {
                                 _melee = false;
-                                _slot = EnsurceCast(ExampleRoutineSettings.Instance.AoeRangedSlot);
+                                _slot = EnsurceCast(BSRoutineSettings.Instance.AoeRangedSlot);
                             }
                             if (_slot == -1)
                             {
-                                if (ExampleRoutineSettings.Instance.SingleTargetRangedSlot != -1)
+                                if (BSRoutineSettings.Instance.SingleTargetRangedSlot != -1)
                                 {
                                     _melee = false;
-                                    _slot = EnsurceCast(ExampleRoutineSettings.Instance.SingleTargetRangedSlot);
+                                    _slot = EnsurceCast(BSRoutineSettings.Instance.SingleTargetRangedSlot);
                                 }
                             }
                         }
@@ -1844,29 +1973,29 @@ namespace AllForOne.ExampleRoutine
                 }
                 else
                 {
-                    if (ExampleRoutineSettings.Instance.AoeRangedSlot != -1)
+                    if (BSRoutineSettings.Instance.AoeRangedSlot != -1)
                     {
-                        _slot = EnsurceCast(ExampleRoutineSettings.Instance.AoeRangedSlot);
+                        _slot = EnsurceCast(BSRoutineSettings.Instance.AoeRangedSlot);
                     }
                     if (_slot == -1)
                     {
-                        if (ExampleRoutineSettings.Instance.SingleTargetRangedSlot != -1)
+                        if (BSRoutineSettings.Instance.SingleTargetRangedSlot != -1)
                         {
-                            _slot = EnsurceCast(ExampleRoutineSettings.Instance.SingleTargetRangedSlot);
+                            _slot = EnsurceCast(BSRoutineSettings.Instance.SingleTargetRangedSlot);
                         }
                         if (_slot == -1)
                         {
-                            if (ExampleRoutineSettings.Instance.AoeMeleeSlot != -1)
+                            if (BSRoutineSettings.Instance.AoeMeleeSlot != -1)
                             {
                                 _melee = true;
-                                _slot = EnsurceCast(ExampleRoutineSettings.Instance.AoeMeleeSlot);
+                                _slot = EnsurceCast(BSRoutineSettings.Instance.AoeMeleeSlot);
                             }
                             if (_slot == -1)
                             {
-                                if (ExampleRoutineSettings.Instance.SingleTargetMeleeSlot != -1)
+                                if (BSRoutineSettings.Instance.SingleTargetMeleeSlot != -1)
                                 {
                                     _melee = true;
-                                    _slot = EnsurceCast(ExampleRoutineSettings.Instance.SingleTargetMeleeSlot);
+                                    _slot = EnsurceCast(BSRoutineSettings.Instance.SingleTargetMeleeSlot);
                                 }
                             }
                         }
@@ -1877,29 +2006,29 @@ namespace AllForOne.ExampleRoutine
             {
                 if (melee)
                 {
-                    if (ExampleRoutineSettings.Instance.SingleTargetMeleeSlot != -1)
+                    if (BSRoutineSettings.Instance.SingleTargetMeleeSlot != -1)
                     {
-                        _slot = EnsurceCast(ExampleRoutineSettings.Instance.SingleTargetMeleeSlot);
+                        _slot = EnsurceCast(BSRoutineSettings.Instance.SingleTargetMeleeSlot);
                     }
                     if (_slot == -1)
                     {
-                        if (ExampleRoutineSettings.Instance.AoeMeleeSlot != -1)
+                        if (BSRoutineSettings.Instance.AoeMeleeSlot != -1)
                         {
-                            _slot = EnsurceCast(ExampleRoutineSettings.Instance.AoeMeleeSlot);
+                            _slot = EnsurceCast(BSRoutineSettings.Instance.AoeMeleeSlot);
                         }
                         if (_slot == -1)
                         {
-                            if (ExampleRoutineSettings.Instance.SingleTargetRangedSlot != -1)
+                            if (BSRoutineSettings.Instance.SingleTargetRangedSlot != -1)
                             {
                                 _melee = false;
-                                _slot = EnsurceCast(ExampleRoutineSettings.Instance.SingleTargetRangedSlot);
+                                _slot = EnsurceCast(BSRoutineSettings.Instance.SingleTargetRangedSlot);
                             }
                             if (_slot == -1)
                             {
-                                if (ExampleRoutineSettings.Instance.AoeRangedSlot != -1)
+                                if (BSRoutineSettings.Instance.AoeRangedSlot != -1)
                                 {
                                     _melee = false;
-                                    _slot = EnsurceCast(ExampleRoutineSettings.Instance.AoeRangedSlot);
+                                    _slot = EnsurceCast(BSRoutineSettings.Instance.AoeRangedSlot);
                                 }
                             }
                         }
@@ -1907,29 +2036,29 @@ namespace AllForOne.ExampleRoutine
                 }
                 else
                 {
-                    if (ExampleRoutineSettings.Instance.SingleTargetRangedSlot != -1)
+                    if (BSRoutineSettings.Instance.SingleTargetRangedSlot != -1)
                     {
-                        _slot = EnsurceCast(ExampleRoutineSettings.Instance.SingleTargetRangedSlot);
+                        _slot = EnsurceCast(BSRoutineSettings.Instance.SingleTargetRangedSlot);
                     }
                     if (_slot == -1)
                     {
-                        if (ExampleRoutineSettings.Instance.AoeRangedSlot != -1)
+                        if (BSRoutineSettings.Instance.AoeRangedSlot != -1)
                         {
-                            _slot = EnsurceCast(ExampleRoutineSettings.Instance.AoeRangedSlot);
+                            _slot = EnsurceCast(BSRoutineSettings.Instance.AoeRangedSlot);
                         }
                         if (_slot == -1)
                         {
-                            if (ExampleRoutineSettings.Instance.SingleTargetMeleeSlot != -1)
+                            if (BSRoutineSettings.Instance.SingleTargetMeleeSlot != -1)
                             {
                                 _melee = true;
-                                _slot = EnsurceCast(ExampleRoutineSettings.Instance.SingleTargetMeleeSlot);
+                                _slot = EnsurceCast(BSRoutineSettings.Instance.SingleTargetMeleeSlot);
                             }
                             if (_slot == -1)
                             {
-                                if (ExampleRoutineSettings.Instance.AoeMeleeSlot != -1)
+                                if (BSRoutineSettings.Instance.AoeMeleeSlot != -1)
                                 {
                                     _melee = true;
-                                    _slot = EnsurceCast(ExampleRoutineSettings.Instance.AoeMeleeSlot);
+                                    _slot = EnsurceCast(BSRoutineSettings.Instance.AoeMeleeSlot);
                                 }
                             }
                         }
@@ -1976,7 +2105,7 @@ namespace AllForOne.ExampleRoutine
 
             // Automatically handle all settings
 
-            PropertyInfo[] properties = typeof(ExampleRoutineSettings).GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            PropertyInfo[] properties = typeof(BSRoutineSettings).GetProperties(BindingFlags.Public | BindingFlags.Instance);
             foreach (PropertyInfo p in properties)
             {
                 // Only work with ints
@@ -2008,13 +2137,13 @@ namespace AllForOne.ExampleRoutine
 
                 _exposedSettings.Add("Set" + p.Name, param =>
                 {
-                    p.SetValue(ExampleRoutineSettings.Instance, param[0]);
+                    p.SetValue(BSRoutineSettings.Instance, param[0]);
                     return null;
                 });
 
                 _exposedSettings.Add("Get" + p.Name, param =>
                 {
-                    return p.GetValue(ExampleRoutineSettings.Instance);
+                    return p.GetValue(BSRoutineSettings.Instance);
                 });
             }
         }

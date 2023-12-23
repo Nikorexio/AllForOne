@@ -49,6 +49,9 @@
     <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Devamp">
+      <HintPath>..\DreamPoeBot\Devamp.exe</HintPath>
+    </Reference>
     <Reference Include="log4net">
       <HintPath>..\DreamPoeBot\log4net.dll</HintPath>
     </Reference>
@@ -70,10 +73,6 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
-    <Reference Include="Tlaprof, Version=0.3.20.36, Culture=neutral, processorArchitecture=AMD64">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\DreamPoeBot\Tlaprof.exe</HintPath>
-    </Reference>
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
@@ -148,11 +147,11 @@
     <Compile Include="ChaosRecipe\SellRecipeTask.cs" />
     <Compile Include="ChaosRecipe\Settings.cs" />
     <Compile Include="ChaosRecipe\StashRecipeTask.cs" />
-    <Compile Include="ExampleRoutine\ExampleRoutine.cs" />
-    <Compile Include="ExampleRoutine\ExampleRoutineGui.xaml.cs">
-      <DependentUpon>ExampleRoutineGui.xaml</DependentUpon>
+    <Compile Include="BSRoutine\BSRoutine.cs" />
+    <Compile Include="BSRoutine\BSRoutineGui.xaml.cs">
+      <DependentUpon>BSRoutineGui.xaml</DependentUpon>
     </Compile>
-    <Compile Include="ExampleRoutine\ExampleRoutineSettings.cs" />
+    <Compile Include="BSRoutine\BSRoutineSettings.cs" />
     <Compile Include="FlaskPlugin\FlaskPlugin.cs" />
     <Compile Include="FlaskPlugin\FlaskPluginSettings.cs" />
     <Compile Include="FlaskPlugin\Flasks.cs" />
@@ -617,7 +616,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="ExampleRoutine\ExampleRoutineGui.xaml">
+    <Page Include="BSRoutine\BSRoutineGui.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -676,7 +675,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="DefaultSkillPlayerMover\SkillPlayerMoverGui.baml" />
-    <None Include="ExampleRoutine\ExampleRoutineGui.baml" />
+    <None Include="BSRoutine\BSRoutineGui.baml" />
     <None Include="QuestBot\Gui.baml" />
     <None Include="SkillPlayerMover\SkillPlayerMoverGui.baml" />
   </ItemGroup>
