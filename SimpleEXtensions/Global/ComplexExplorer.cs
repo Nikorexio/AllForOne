@@ -504,7 +504,7 @@ namespace AllForOne.SimpleEXtensions.Global
                     if (transition != null)
                         return transition;
                 }
-                return CombatAreaCache.Current.AreaTransitions.ClosestValid(t => t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack /*&& !t.Name.Contains("Sanctum")*/);
+                return CombatAreaCache.Current.AreaTransitions.ClosestValid(t => t.Type == TransitionType.Local && !t.Visited && !t.LeadsBack && !t.Name.Contains("wildwood"));
             }
         }
 
